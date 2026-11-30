@@ -84,10 +84,10 @@
 [ext_resource type="Script" uid="uid://bwhvodqpialir" path="res://world/shop_life.gd" id="shop_life_script"]
 [ext_resource type="Script" uid="uid://w83wf1mkiod5" path="res://world/schedule_stop.gd" id="stop_script"]
 [ext_resource type="Script" uid="uid://dbjdxjdmuvloq" path="res://world/time_of_day.gd" id="tod_script"]
+[ext_resource type="Script" uid="uid://b043c7v61843i" path="res://world/town_gate.gd" id="town_gate_script"]
 [ext_resource type="Script" uid="uid://db2vbs67yn6cp" path="res://world/window_glow.gd" id="window_glow_script"]
 [ext_resource type="PackedScene" uid="uid://81wxfed5n0k3" path="res://assets/npcs/Yule.glb" id="yule_model"]
 [ext_resource type="Script" uid="uid://cqm40rgc7tlpf" path="res://world/npc.gd" id="yule_npc_script"]
-[ext_resource type="Script" path="res://world/town_gate.gd" id="town_gate_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7dut"]
 albedo_color = Color(0.30980393, 0.72156864, 0.05882353, 1)
@@ -172,15 +172,15 @@ top_radius = 10.0
 bottom_radius = 10.0
 height = 0.693
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_4w1ob"]
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_051eq"]
 friction = 0.3
 bounce = 0.55
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_051eq"]
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ev8s4"]
 friction = 0.8
 bounce = 0.15
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ev8s4"]
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_kt3kv"]
 friction = 0.8
 bounce = 0.15
 
@@ -402,8 +402,14 @@ transform = Transform3D(-1.005886e-06, 0, 13.110991, 0, 60.63038, 0, -23.011986,
 [node name="rock_terrain76" parent="Terrain" unique_id=1382454047 instance=ExtResource("26_lybmh")]
 transform = Transform3D(-6.286787e-07, 0, 13.110991, 0, 15.157594, 0, -14.382491, 0, -5.7309956e-07, -71.8, 2.8248787, 35.362396)
 
+[node name="rock_terrain97" parent="Terrain" unique_id=1968459022 instance=ExtResource("26_lybmh")]
+transform = Transform3D(-6.286787e-07, 0, 3.9332974, 0, 15.157594, 0, -14.382491, 0, -1.7192987e-07, -71.8, 32.82488, 35.362396)
+
 [node name="rock_terrain77" parent="Terrain" unique_id=101384968 instance=ExtResource("26_lybmh")]
 transform = Transform3D(-6.286787e-07, 0, 13.110991, 0, 15.157594, 0, -14.382491, 0, -5.7309956e-07, -69.8, 2.8248787, -27.637604)
+
+[node name="rock_terrain98" parent="Terrain" unique_id=1802272469 instance=ExtResource("26_lybmh")]
+transform = Transform3D(-1.8860362e-07, 0, 5.2443953, 0, 15.157594, 0, -4.3147473, 0, -2.2923979e-07, -73.8, 32.82488, -24.637604)
 
 [node name="rock_terrain43" parent="Terrain" unique_id=1497631030 instance=ExtResource("26_lybmh")]
 transform = Transform3D(8.0325, 0, 0, 0, 8.255519, 0, 0, 0, 6.4320006, -38.000008, 5.1244802, 34.3624)
@@ -423,7 +429,7 @@ transform = Transform3D(3.4079013, -1.702225, 0, 3.4079013, 1.7022251, 0, 0, 0, 
 [node name="rock_terrain44" parent="Terrain" unique_id=1588436242 instance=ExtResource("26_lybmh")]
 transform = Transform3D(4.8195004, 0, 0, 0, 4.9533114, 0, 0, 0, 6.4320006, -38.000008, 2.6478245, 21.498398)
 
-[node name="rock_terrain91" parent="Terrain" unique_id=1968459022 instance=ExtResource("26_lybmh")]
+[node name="rock_terrain91" parent="Terrain" unique_id=980750409 instance=ExtResource("26_lybmh")]
 transform = Transform3D(4.8195004, 0, 0, 0, 0.9906622, 0, 0, 0, 2.3155203, -47.000008, 0.9478245, 0.49839783)
 
 [node name="rock_terrain94" parent="Terrain" unique_id=1260047989 instance=ExtResource("26_lybmh")]
@@ -2249,7 +2255,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.1, -2)
 collision_layer = 128
 collision_mask = 129
 mass = 0.5
-physics_material_override = SubResource("PhysicsMaterial_4w1ob")
+physics_material_override = SubResource("PhysicsMaterial_051eq")
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, 0.28, 0)
 freeze = true
@@ -2261,7 +2267,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.1, -10)
 collision_layer = 128
 collision_mask = 129
 mass = 1.2
-physics_material_override = SubResource("PhysicsMaterial_051eq")
+physics_material_override = SubResource("PhysicsMaterial_ev8s4")
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, 0.17, 0)
 freeze = true
@@ -2274,7 +2280,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, -10)
 collision_layer = 128
 collision_mask = 129
 mass = 1.2
-physics_material_override = SubResource("PhysicsMaterial_ev8s4")
+physics_material_override = SubResource("PhysicsMaterial_kt3kv")
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, 0.17, 0)
 freeze = true
@@ -2487,13 +2493,18 @@ script = ExtResource("91_butterflies")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 2, 28)
 script = ExtResource("91_butterflies")
 
-[node name="FieldGateArch" type="Node3D" parent="."]
+[node name="FieldGateArch" type="Node3D" parent="." unique_id=447429923]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -71.5, 2.95, 0.55)
 script = ExtResource("town_gate_script")
 passage_width = 5.6
-wall_length_left = 5.7
+gatehouse_height = 50.64
+tower_height = 53.045
+wall_length_left = 11.38
 wall_length_right = 12.3
+wall_height = 51.565
 foundation_depth = 7.0
+roof_color = Color(1, 0, 0, 1)
+banner_color = Color(1, 0, 0, 1)
 
 [node name="FieldGate" type="Area3D" parent="." unique_id=1900000010]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -72, 2.95, 0.55)
