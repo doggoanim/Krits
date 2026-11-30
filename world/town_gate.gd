@@ -11,6 +11,12 @@ extends Node3D
 ## RegionGate (or nothing) in the passage yourself; this node only builds the stonework and
 ## its collision. Every look is set from the exports below and rebuilds live in the editor.
 
+const MIST_SHADER := preload("res://shading/gate_mist.gdshader")
+const CREAK := preload("res://sounds/SFX/chest_opening.wav")
+const THUD := preload("res://sounds/SFX/others/wood_chop.ogg")
+const RATTLE := preload("res://sounds/SFX/others/hammer_tink.ogg")
+const PLAYER_LAYER := 1 << 1
+const NOTICE_COOLDOWN := 4.0
 const DARKEN := 0.22   ## plinths, footings and the arch lining are the main colour this much darker
 const CHEESE := Color(0.98, 0.82, 0.3)
 const SLIT := Color(0.12, 0.1, 0.12)
@@ -70,11 +76,32 @@ const SLIT := Color(0.12, 0.1, 0.12)
 	set(v): banner_offset = v; _queue_rebuild()
 
 @export_group("Gate")
-@export var doors_open := true:
-	set(v): doors_open = v; _queue_rebuild()
+## On: the doors swing open as the player walks up from the inside, and close again behind
+## them. Off: the gate is locked; the doors stay shut and solid, and say so.
+@export var can_open := false:
+	set(v): can_open = v; _queue_rebuild()
+@export var open_distance := 7.0          ## how far in front of the inside face the doors notice you
+@export var open_time := 1.2              ## seconds for the doors to swing fully open
+@export var locked_text := "The gate is locked."
+
+@export_group("Mist")
+## A white mist just outside the gate that hides whatever is beyond (the level edge, when the
+## gate leads to another level).
+@export var show_mist := true:
+	set(v): show_mist = v; _queue_rebuild()
+@export var mist_color := Color(1, 1, 1, 1):
+	set(v): mist_color = v; _queue_rebuild()
+@export var mist_depth := 4.0:            ## how far out the layers reach
+	set(v): mist_depth = v; _queue_rebuild()
 
 var _root: Node3D
 var _rebuild_queued := false
+var _leaves: Array[Node3D] = []        ## door hinges; rotation.y swings them (see _door_angle)
+var _approach: Area3D
+var _open_t := 0.0                     ## 0 = shut, 1 = fully open
+var _was_moving := false
+var _last_step := -1
+var _notice_left := 0.0
 
 func _ready() -> void:
 	_rebuild()
@@ -97,8 +124,9 @@ func _rebuild() -> void:
 	_gatehouse()
 	_arch()
 	_portcullis()
-	if doors_open:
-		_doors()
+	_doors()
+	if show_mist:
+		_mist()
 	for side: float in [-1.0, 1.0]:
 		_tower(side)
 		if _wall_length(side) > 0.0:
@@ -115,6 +143,7 @@ func _rebuild() -> void:
 	_root.add_child(sway)
 	if not Engine.is_editor_hint():
 		_collision()
+		_approach_zone()
 
 # ------------------------------------------------------------------ geometry
 
@@ -209,26 +238,124 @@ func _portcullis() -> void:
 		HouseParts.box(_root, Vector3(span, 0.09, 0.12), metal_color, Vector3(0, y, z))
 		y += 0.7
 
-## Two oak leaves swung open flat against the passage walls.
+## Two oak leaves hung on the INSIDE face. Shut, they close the passage (and are solid); open,
+## they swing outward and lie flat against the passage walls. Each leaf is an AnimatableBody3D
+## on a hinge pivot, so it pushes the player properly while it moves.
 func _doors() -> void:
+	_leaves.clear()
 	var half := passage_width * 0.5
-	var leaf_w := minf(half, depth - 0.6)
-	var leaf_h := arch_spring - 0.2
+	var leaf_w := half - 0.05
+	var leaf_h := arch_spring - 0.15
+	var hinge_z := depth * 0.5 - 0.35
 	for side: float in [-1.0, 1.0]:
-		var leaf := Node3D.new()
-		_root.add_child(leaf)
-		leaf.position = Vector3(side * (half - 0.12), 0, -depth * 0.5 + 0.4 + leaf_w * 0.5)
-		leaf.rotation.y = PI * 0.5 * side
+		var hinge := Node3D.new()
+		hinge.name = "Hinge"
+		hinge.position = Vector3(side * (half - 0.08), 0, hinge_z)
+		_root.add_child(hinge)
+		var leaf := AnimatableBody3D.new()
+		leaf.position = Vector3(-side * leaf_w * 0.5, 0, 0)   # the leaf reaches from the hinge to the middle
+		hinge.add_child(leaf)
 		var planks := 5
 		for i in planks:
 			var px := -leaf_w * 0.5 + (i + 0.5) * leaf_w / planks
 			HouseParts.box(leaf, Vector3(leaf_w / planks - 0.03, leaf_h, 0.14), door_color.lightened(0.04 * (i % 2)), Vector3(px, leaf_h * 0.5, 0))
 		for by: float in [0.6, leaf_h * 0.5, leaf_h - 0.6]:
-			HouseParts.box(leaf, Vector3(leaf_w, 0.16, 0.18), metal_color, Vector3(0, by, 0))
-			for k in 4:
-				PlayProps._ball(leaf, 0.05, metal_color.lightened(0.2), Vector3(-leaf_w * 0.4 + k * leaf_w * 0.27, by, 0.1))
-		var ring := PlayProps._ball(leaf, 0.14, gold_color.darkened(0.25), Vector3(side * leaf_w * 0.32, leaf_h * 0.45, 0.14), Vector3(1, 1, 0.3))
-		ring.name = "Ring"
+			for face: float in [-1.0, 1.0]:
+				HouseParts.box(leaf, Vector3(leaf_w, 0.16, 0.05), metal_color, Vector3(0, by, face * 0.09))
+				for k in 4:
+					PlayProps._ball(leaf, 0.05, metal_color.lightened(0.2), Vector3(-leaf_w * 0.4 + k * leaf_w * 0.27, by, face * 0.12))
+		for face: float in [-1.0, 1.0]:
+			PlayProps._ball(leaf, 0.14, gold_color.darkened(0.25), Vector3(-side * leaf_w * 0.38, leaf_h * 0.45, face * 0.14), Vector3(1, 1, 0.3))
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(leaf_w, leaf_h, 0.2)
+		shape.shape = box
+		shape.position.y = leaf_h * 0.5
+		leaf.add_child(shape)
+		hinge.set_meta(&"side", side)
+		_leaves.append(hinge)
+	_pose_doors()
+
+## Open angle for a leaf: it swings outward (toward -Z) until it lies along its wall.
+func _door_angle(side: float) -> float:
+	return -side * PI * 0.5 * _ease(_open_t)
+
+static func _ease(t: float) -> float:
+	return t * t * (3.0 - 2.0 * t)
+
+func _pose_doors() -> void:
+	for hinge in _leaves:
+		if is_instance_valid(hinge):
+			hinge.rotation.y = _door_angle(float(hinge.get_meta(&"side")))
+
+## Watches for the player in front of the inside face and in the passage.
+func _approach_zone() -> void:
+	_approach = Area3D.new()
+	_approach.name = "Approach"
+	_approach.collision_layer = 0
+	_approach.collision_mask = PLAYER_LAYER
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	var reach := depth + open_distance
+	box.size = Vector3(passage_width + 2.0, arch_spring + 2.0, reach)
+	shape.shape = box
+	shape.position = Vector3(0, box.size.y * 0.5, -depth * 0.5 + reach * 0.5)
+	_approach.add_child(shape)
+	_root.add_child(_approach)
+	_approach.body_entered.connect(_on_approach)
+
+func _on_approach(body: Node3D) -> void:
+	if body is Player and not can_open and _notice_left <= 0.0:
+		_notice_left = NOTICE_COOLDOWN
+		Events.notice.emit(locked_text)
+		PropSfx.play_at(self, RATTLE, global_transform * Vector3(0, 1.5, depth * 0.5), Vector2(0.45, 0.55), -4.0)
+
+func _player_near() -> bool:
+	if _approach == null:
+		return false
+	var p := get_tree().get_first_node_in_group(&"player") as Node3D
+	return p != null and _approach.overlaps_body(p)
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or _leaves.is_empty():
+		return
+	_notice_left = maxf(_notice_left - delta, 0.0)
+	var target := 1.0 if can_open and _player_near() else 0.0
+	var before := _open_t
+	_open_t = move_toward(_open_t, target, delta / maxf(open_time, 0.05))
+	var moving := _open_t != before
+	if moving and not _was_moving:
+		PropSfx.play_at(self, CREAK, global_transform * Vector3(0, 2.0, depth * 0.5), Vector2(0.5, 0.6) if target > 0.5 else Vector2(0.42, 0.5), -2.0)
+	if not moving and _was_moving and _open_t == 0.0:
+		PropSfx.play_at(self, THUD, global_transform * Vector3(0, 1.0, depth * 0.5), Vector2(0.45, 0.55), -2.0)
+	_was_moving = moving
+	var step := Choppy.index()
+	if step != _last_step:   # held poses, like every other animated thing (see Choppy)
+		_last_step = step
+		_pose_doors()
+
+## Stacked mist curtains just outside the outer face: wispy in front, solid at the back.
+func _mist() -> void:
+	var w := passage_width + 1.0
+	var h := _crown() + 1.2
+	var layers := 4
+	for k in layers:
+		var f := float(k) / float(layers - 1)
+		var quad := QuadMesh.new()
+		quad.size = Vector2(w + f * 2.0, h + f * 1.0)
+		var mat := ShaderMaterial.new()
+		mat.shader = MIST_SHADER
+		mat.set_shader_parameter(&"mist_color", mist_color)
+		mat.set_shader_parameter(&"density", lerpf(0.35, 1.6, f))
+		mat.set_shader_parameter(&"seed", float(k) * 1.7)
+		mat.set_shader_parameter(&"drift", 0.04 + 0.02 * k)
+		var mi := MeshInstance3D.new()
+		mi.mesh = quad
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3(0, quad.size.y * 0.5 - 0.6, -depth * 0.5 - 0.3 - f * mist_depth)
+		mi.sorting_offset = -f * 10.0   # farther layers draw first
+		_root.add_child(mi)
 
 ## A round tower with arrow slits, a crenellated rim and a red cone roof with a pennant.
 func _tower(side: float) -> void:

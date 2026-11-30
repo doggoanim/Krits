@@ -2505,6 +2505,7 @@ wall_height = 51.565
 foundation_depth = 7.0
 roof_color = Color(1, 0, 0, 1)
 banner_color = Color(1, 0, 0, 1)
+can_open = true
 
 [node name="FieldGate" type="Area3D" parent="." unique_id=1900000010]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -72, 2.95, 0.55)
