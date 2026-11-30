@@ -255,10 +255,17 @@ func _doors() -> void:
 		var leaf := AnimatableBody3D.new()
 		leaf.position = Vector3(-side * leaf_w * 0.5, 0, 0)   # the leaf reaches from the hinge to the middle
 		hinge.add_child(leaf)
-		var planks := 5
+		# planks follow the arch: each one is as tall as the curve above where it stands when shut,
+		# so the closed pair fills the whole opening (an iron cap on each top traces the curve)
+		var planks := 10
+		var pw := leaf_w / planks
+		var hinge_x := side * (half - 0.08)
 		for i in planks:
-			var px := -leaf_w * 0.5 + (i + 0.5) * leaf_w / planks
-			HouseParts.box(leaf, Vector3(leaf_w / planks - 0.03, leaf_h, 0.14), door_color.lightened(0.04 * (i % 2)), Vector3(px, leaf_h * 0.5, 0))
+			var px := -leaf_w * 0.5 + (i + 0.5) * pw
+			var d := absf(hinge_x - side * leaf_w * 0.5 + px)   # distance from the passage middle, shut
+			var top := _arch_height(d, half) - 0.1
+			HouseParts.box(leaf, Vector3(pw - 0.02, top, 0.14), door_color.lightened(0.04 * (i % 2)), Vector3(px, top * 0.5, 0))
+			HouseParts.box(leaf, Vector3(pw + 0.01, 0.12, 0.2), metal_color, Vector3(px, top - 0.06, 0))
 		for by: float in [0.6, leaf_h * 0.5, leaf_h - 0.6]:
 			for face: float in [-1.0, 1.0]:
 				HouseParts.box(leaf, Vector3(leaf_w, 0.16, 0.05), metal_color, Vector3(0, by, face * 0.09))
@@ -268,13 +275,18 @@ func _doors() -> void:
 			PlayProps._ball(leaf, 0.14, gold_color.darkened(0.25), Vector3(-side * leaf_w * 0.38, leaf_h * 0.45, face * 0.14), Vector3(1, 1, 0.3))
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = Vector3(leaf_w, leaf_h, 0.2)
+		var full_h := _crown() - 0.2
+		box.size = Vector3(leaf_w, full_h, 0.2)
 		shape.shape = box
-		shape.position.y = leaf_h * 0.5
+		shape.position.y = full_h * 0.5
 		leaf.add_child(shape)
 		hinge.set_meta(&"side", side)
 		_leaves.append(hinge)
 	_pose_doors()
+
+## Height of the arch's underside at `d` metres from the middle of an opening of half-width `half`.
+func _arch_height(d: float, half: float) -> float:
+	return arch_spring + sqrt(maxf(0.0, half * half - d * d))
 
 ## Open angle for a leaf: it swings outward (toward -Z) until it lies along its wall.
 func _door_angle(side: float) -> float:
