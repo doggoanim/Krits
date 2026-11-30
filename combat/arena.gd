@@ -1089,6 +1089,8 @@ func _build_post(pos: Vector3, warm: bool) -> Node3D:
 	stage_root.add_child(root)
 	var mesh := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
+	cap.radial_segments = 12   # the default is far too dense for a prop
+	cap.rings = 2
 	cap.radius = POST_RADIUS
 	cap.height = POST_HEIGHT
 	mesh.mesh = cap

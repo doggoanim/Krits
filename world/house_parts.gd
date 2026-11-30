@@ -47,6 +47,14 @@ static func cylinder(parent: Node3D, radius: float, height: float, color: Color,
 	mesh.radial_segments = 14
 	return _part(parent, mesh, color, pos)
 
+## A unit-ish sphere (radius 0.5) with a prop-sized vertex count; Godot's SphereMesh default
+## (64 x 32) is about 4,000 triangles, far too dense for a pebble.
+static func sphere_mesh() -> SphereMesh:
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 16
+	mesh.rings = 8
+	return mesh
+
 ## Runs `start` each time `node` enters the tree (tweens and the like can't be made before).
 static func when_in_tree(node: Node, start: Callable) -> void:
 	node.tree_entered.connect(start)

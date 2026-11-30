@@ -83,6 +83,8 @@ func _disc_mesh(color: Color) -> MeshInstance3D:
 func _dome_mesh(color: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
+	sphere.radial_segments = 16   # the default is far too dense for a prop
+	sphere.rings = 8
 	sphere.radius = 1.0
 	sphere.height = 2.0
 	sphere.is_hemisphere = true

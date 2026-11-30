@@ -76,6 +76,8 @@ func _update_editor_marker() -> void:
 	mat.no_depth_test = true
 	mat.render_priority = 100
 	var dot := SphereMesh.new()
+	dot.radial_segments = 16   # the default is far too dense for a prop
+	dot.rings = 8
 	dot.radius = 0.08
 	dot.height = 0.16
 	var dot_mi := MeshInstance3D.new()

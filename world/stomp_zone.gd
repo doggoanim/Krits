@@ -44,6 +44,20 @@ func _ready() -> void:
 	if squash_target == null:
 		squash_target = _parent
 	_setup(box)
+	# Only runs while the player is in the zone (see _on_body_entered).
+	set_physics_process(false)
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+func _on_body_entered(body: Node3D) -> void:
+	if body is Player:
+		_prev_vy = (body as Player).velocity.y
+		set_physics_process(true)
+
+func _on_body_exited(body: Node3D) -> void:
+	if body is Player:
+		_cool = 0.0
+		set_physics_process(false)
 
 ## Bounds of the parent's first collision shape, in the parent's local space.
 func _head_box() -> AABB:

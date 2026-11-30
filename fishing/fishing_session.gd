@@ -388,6 +388,8 @@ func _release() -> void:
 func _build_visuals() -> void:
 	_bobber = MeshInstance3D.new()
 	var ball := SphereMesh.new()
+	ball.radial_segments = 16   # the default is far too dense for a prop
+	ball.rings = 8
 	ball.radius = 0.13
 	ball.height = 0.26
 	_bobber.mesh = ball
@@ -431,6 +433,8 @@ func _advance_cast(delta: float) -> void:
 func _ripple(at: Vector3, final_scale: float) -> void:
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
+	torus.rings = 16   # the default is far too dense for a prop
+	torus.ring_segments = 6
 	torus.inner_radius = 0.45
 	torus.outer_radius = 0.5
 	ring.mesh = torus

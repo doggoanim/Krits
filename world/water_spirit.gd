@@ -101,6 +101,8 @@ func _make_drops() -> CPUParticles3D:
 	p.initial_velocity_max = 0.4
 	p.gravity = Vector3.ZERO
 	var mesh := SphereMesh.new()
+	mesh.radial_segments = 16   # the default is far too dense for a prop
+	mesh.rings = 8
 	mesh.radius = 0.03
 	mesh.height = 0.06
 	var mat := StandardMaterial3D.new()

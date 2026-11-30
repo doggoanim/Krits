@@ -26,6 +26,8 @@ func _ready() -> void:
 	add_child(cs)
 	var m := MeshInstance3D.new()
 	var sm := SphereMesh.new()
+	sm.radial_segments = 16   # the default is far too dense for a prop
+	sm.rings = 8
 	sm.radius = radius
 	sm.height = radius * 2.0
 	m.mesh = sm

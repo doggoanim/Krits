@@ -23,6 +23,10 @@ const TENTACLE_TIP := Color(1.0, 0.25, 0.75)
 const EYE_CALM := Color(0.85, 1.0, 0.2)
 const EYE_ANGRY := Color(1.0, 0.12, 0.08)
 const BONE := Color(0.92, 0.9, 0.78)
+## Beyond this (from the camera) it's hidden and stops writhing: 140-odd parts aren't worth
+## drawing or posing when it's a speck under the water.
+const AWAKE_DISTANCE := 45.0
+const AWAKE_CHECK := 0.5   ## seconds between distance checks
 
 var length := 1.8
 var flesh := Color(0.26, 0.1, 0.32)
@@ -35,6 +39,7 @@ var _pose_step := -1           ## Choppy pose index last applied
 var _core: Node3D              ## everything but the tentacles' roots sway with this
 var _eye_mat: StandardMaterial3D
 var _big_eye: Node3D
+var _awake_check := 0.0
 var _tentacles: Array[Dictionary] = []   ## {segments, phase, calm_dir, hunt_dir, root, long}
 
 static func create(body_length: float, flesh_color: Color) -> EldritchBody:
@@ -209,6 +214,14 @@ func _process(delta: float) -> void:
 	if _core == null:
 		return
 	_pending += delta
+	if not Engine.is_editor_hint():
+		_awake_check -= delta
+		if _awake_check <= 0.0:
+			_awake_check = AWAKE_CHECK
+			var cam := get_viewport().get_camera_3d()
+			_core.visible = cam == null or cam.global_position.distance_to(global_position) < AWAKE_DISTANCE
+		if not _core.visible:
+			return
 	var step := Choppy.index()
 	if step == _pose_step:
 		return

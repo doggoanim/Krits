@@ -112,6 +112,8 @@ func _ready() -> void:
 	add_child(cs)
 
 	var sm := SphereMesh.new()
+	sm.radial_segments = 16   # the default is far too dense for a prop
+	sm.rings = 8
 	sm.radius = CORE_RADIUS
 	sm.height = CORE_RADIUS * 2.0
 	_mesh = MeshInstance3D.new()
@@ -135,6 +137,8 @@ func _ready() -> void:
 	_outline_mat = _mesh_outline.material_override
 
 	var tm := TorusMesh.new()
+	tm.rings = 16   # the default is far too dense for a prop
+	tm.ring_segments = 6
 	tm.inner_radius = RING_INNER_RADIUS
 	tm.outer_radius = RING_OUTER_RADIUS
 	_ring = MeshInstance3D.new()

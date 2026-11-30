@@ -40,6 +40,8 @@ static func spawn(parent: Node, pos: Vector3, color: Color, hit_dir := Vector3.Z
 	# Splat: a flat blob that bursts open and fades.
 	var splat := MeshInstance3D.new()
 	var disc := SphereMesh.new()
+	disc.radial_segments = 16   # the default is far too dense for a prop
+	disc.rings = 8
 	disc.radius = 0.4
 	disc.height = 0.8
 	splat.mesh = disc

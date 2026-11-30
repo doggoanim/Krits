@@ -344,6 +344,29 @@ ignore_texture_size = true
 stretch_mode = 5
 metadata/setting = &"graphics/shadows"
 
+[node name="ShadowQualityRow" type="HBoxContainer" parent="Content/Pages/GraphicsPage/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="Label" type="Label" parent="Content/Pages/GraphicsPage/Scroll/Rows/ShadowQualityRow"]
+custom_minimum_size = Vector2(450, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "Shadow Quality"
+
+[node name="ShadowQuality" type="OptionButton" parent="Content/Pages/GraphicsPage/Scroll/Rows/ShadowQualityRow"]
+custom_minimum_size = Vector2(520, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+item_count = 3
+popup/item_0/text = "Low"
+popup/item_0/id = 0
+popup/item_1/text = "Medium"
+popup/item_1/id = 1
+popup/item_2/text = "High"
+popup/item_2/id = 2
+metadata/setting = &"graphics/shadow_quality"
+
 [node name="SsaoRow" type="HBoxContainer" parent="Content/Pages/GraphicsPage/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 40

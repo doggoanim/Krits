@@ -235,6 +235,8 @@ static func _loaves(root: Node3D, rng: RandomNumberGenerator, span: float, y: fl
 		else:                      # a long loaf, lying down
 			var length := rng.randf_range(0.5, 0.75)
 			var cap := CapsuleMesh.new()
+			cap.radial_segments = 12   # the default is far too dense for a prop
+			cap.rings = 2
 			cap.radius = 0.1
 			cap.height = length
 			_mesh(root, cap, toon_mat(crust), Vector3(x + length * 0.5, y + 0.1, 0.05), Vector3(0, 0, 90))
@@ -398,6 +400,8 @@ static func chandelier(drop: float) -> Node3D:
 	root.name = "Chandelier"
 	HouseParts.cylinder(root, 0.03, drop, IRON, Vector3(0, -drop * 0.5, 0))
 	var ring := TorusMesh.new()
+	ring.rings = 16   # the default is far too dense for a prop
+	ring.ring_segments = 6
 	ring.inner_radius = 0.7
 	ring.outer_radius = 0.8
 	_mesh(root, ring, toon_mat(GOLD), Vector3(0, -drop, 0))
@@ -522,6 +526,8 @@ static func cushion(color: Color) -> Node3D:
 	root.name = "Cushion"
 	HouseParts.cylinder(root, 0.46, 0.14, color.lightened(0.15), Vector3(0, 0.07, 0))
 	var rim := TorusMesh.new()
+	rim.rings = 16   # the default is far too dense for a prop
+	rim.ring_segments = 6
 	rim.inner_radius = 0.34
 	rim.outer_radius = 0.56
 	_mesh(root, rim, toon_mat(color), Vector3(0, 0.14, 0))

@@ -138,6 +138,8 @@ static func _cat(root: Node3D) -> void:
 		_add(root, _disc(0.015, 0.2), DARK, Vector3(0.0, 0.5 + s * 0.04, 0.12 + s * 0.04),
 				Vector3(90.0, 0.0, 0.0), Vector3(1.0, 1.0, 1.0))   # back stripes
 	var tail := CapsuleMesh.new()
+	tail.radial_segments = 12   # the default is far too dense for a prop
+	tail.rings = 2
 	tail.radius = 0.05
 	tail.height = 0.5
 	_add(root, tail, ORANGE, Vector3(0.22, 0.3, 0.28), Vector3(-30.0, 0.0, 35.0))

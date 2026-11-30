@@ -37,6 +37,7 @@ const DEFAULTS := {
 	&"graphics/resolution_scale": 100,  ## 3D render resolution, percent of the window (UI stays sharp) — see GraphicsQuality
 	&"graphics/msaa": 0,                ## anti-aliasing samples: 0 (off), 2 or 4
 	&"graphics/shadows": true,          ## sun and light shadows
+	&"graphics/shadow_quality": 2,      ## sun shadow cascades: 0 low (2, unblended), 1 medium (4, unblended), 2 high (4, blended)
 	&"graphics/ssao": true,             ## ambient occlusion
 	&"graphics/volumetric_fog": true,   ## fog and light shafts, where a level uses them (the well does)
 	&"graphics/water_detail": true,     ## water sparkle and wave lines, and the player's foam ring at the waterline

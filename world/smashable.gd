@@ -61,6 +61,11 @@ func _arm() -> void:
 	shape.position = box.get_center()
 	_sensor.add_child(shape)
 	add_child(_sensor)
+	# Only watch the player's move while they're actually inside the sensor (most of the
+	# time nobody is, and a town has dozens of these).
+	set_physics_process(false)
+	_sensor.body_entered.connect(func(b: Node3D) -> void: if b is Player: set_physics_process(true))
+	_sensor.body_exited.connect(func(b: Node3D) -> void: if b is Player: set_physics_process(false))
 
 ## Bounds of the first collision shape, in this body's local space.
 func _bounds() -> AABB:

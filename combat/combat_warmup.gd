@@ -97,6 +97,8 @@ func _warm_enemies() -> void:
 			fx.set_active(effect, true)
 	var ball := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
+	sphere.radial_segments = 16   # the default is far too dense for a prop
+	sphere.rings = 8
 	ball.mesh = sphere
 	var mat := StandardMaterial3D.new()
 	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON

@@ -112,6 +112,7 @@ func _ready() -> void:
 	var first_scene: PackedScene = load(start_level_path) if starting_indoors else level_scene
 	level = first_scene.instantiate() if first_scene else TestLevel.new()
 	add_child(level)
+	DrawDistance.apply(level)   # small things stop drawing far away (see DrawDistance)
 	_apply_level_lighting(level)
 	_apply_level_music(level)
 
@@ -248,6 +249,7 @@ func _swap_level(next_level: PackedScene, spawn_id: StringName) -> void:
 		level.queue_free()   # deferred — see _find_spawn_in()'s doc comment for why that matters here
 	level = next_level.instantiate()
 	add_child(level)
+	DrawDistance.apply(level)
 	_apply_level_lighting(level)
 	_apply_level_music(level)
 	_bell.set_indoors(level.is_in_group(INTERIOR_GROUP))
@@ -428,8 +430,11 @@ func _apply_environment_config(cfg: EnvironmentConfig) -> void:
 	# separate shadow map and their edges show as blocks that shift as the camera
 	# turns. Blending the cascades hides the seams; the bias keeps surfaces from
 	# self-shadowing in stripes at the finer resolution.
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	_sun.directional_shadow_blend_splits = true
+	# Shadow quality (Graphics settings): High is the look above; Medium drops the blending (every
+	# caster near a seam is otherwise drawn into two cascades); Low uses two cascades.
+	var quality := int(Settings.get_value(&"graphics/shadow_quality"))
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if quality >= 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_blend_splits = quality >= 2
 	_sun.directional_shadow_split_1 = 0.08
 	_sun.directional_shadow_split_2 = 0.2
 	_sun.directional_shadow_split_3 = 0.45

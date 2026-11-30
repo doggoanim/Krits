@@ -46,6 +46,8 @@ func _ready() -> void:
 func _make_body(mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
+	mesh.radial_segments = 16   # the default is far too dense for a prop
+	mesh.rings = 8
 	mesh.radius = bat_size * 0.14
 	mesh.height = bat_size * 0.36
 	mi.mesh = mesh

@@ -84,6 +84,8 @@ func _ready() -> void:
 	else:
 		var mi := MeshInstance3D.new()
 		var sm := SphereMesh.new()
+		sm.radial_segments = 16   # the default is far too dense for a prop
+		sm.rings = 8
 		sm.radius = 0.7 * data.size
 		sm.height = 1.4 * data.size
 		mi.mesh = sm

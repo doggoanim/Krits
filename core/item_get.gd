@@ -223,6 +223,8 @@ func _make_shape(entry: Dictionary) -> Node3D:
 		return sprite
 	var orb := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
+	mesh.radial_segments = 16   # the default is far too dense for a prop
+	mesh.rings = 8
 	mesh.radius = PROP_HEIGHT * 0.4
 	mesh.height = PROP_HEIGHT * 0.8
 	orb.mesh = mesh

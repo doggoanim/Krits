@@ -65,6 +65,8 @@ static func wall_ropes(length := 4.0) -> Node3D:
 	y = -0.05
 	for i in maxi(int(drop / 0.13) - 3, 3):
 		var link := TorusMesh.new()
+		link.rings = 16   # the default is far too dense for a prop
+		link.ring_segments = 6
 		link.inner_radius = 0.035
 		link.outer_radius = 0.058
 		var l := HouseParts._part(root, link, iron.lightened(0.08), Vector3(0.18, y - 0.04, 0.1), Vector3(90, 0 if i % 2 == 0 else 90, 0))
@@ -81,6 +83,8 @@ static func wall_moss() -> Node3D:
 	for i in patches.size():
 		var spec: Array = patches[i]
 		var blob := SphereMesh.new()
+		blob.radial_segments = 16   # the default is far too dense for a prop
+		blob.rings = 8
 		blob.radius = 0.5
 		blob.height = 1.0
 		var m := HouseParts._part(root, blob, MOSS.darkened(0.08 * i).lightened(0.05), spec[0] + Vector3(0, 0, 0.01 + 0.004 * i))
@@ -139,6 +143,8 @@ static func hanging_roots(length := 4.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "HangingRoots"
 	var clump := SphereMesh.new()
+	clump.radial_segments = 16   # the default is far too dense for a prop
+	clump.rings = 8
 	clump.radius = 0.5
 	clump.height = 1.0
 	var c := HouseParts._part(root, clump, ROOT.darkened(0.1), Vector3(0, 0.02, 0))
@@ -197,7 +203,7 @@ static func cobwebs() -> Node3D:
 	web.name = "Web"
 	web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(web)
-	var spider := HouseParts._part(root, SphereMesh.new(), Color(0.1, 0.09, 0.1), Vector3(0.6, -0.17, 0.4))   # its owner, small and still
+	var spider := HouseParts._part(root, HouseParts.sphere_mesh(), Color(0.1, 0.09, 0.1), Vector3(0.6, -0.17, 0.4))   # its owner, small and still
 	(spider.mesh as SphereMesh).radius = 0.03
 	(spider.mesh as SphereMesh).height = 0.06
 	spider.name = "Spider"
@@ -213,6 +219,8 @@ static func hanging_lantern(length := 4.0) -> Node3D:
 	var links := maxi(int((length - 0.9) / 0.1), 2)
 	for i in links:
 		var link := TorusMesh.new()
+		link.rings = 16   # the default is far too dense for a prop
+		link.ring_segments = 6
 		link.inner_radius = 0.025
 		link.outer_radius = 0.042
 		var l := HouseParts._part(root, link, iron.lightened(0.08), Vector3(0, -0.08 - i * 0.1, 0), Vector3(90, 0 if i % 2 == 0 else 90, 0))

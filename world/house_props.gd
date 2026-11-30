@@ -350,12 +350,16 @@ static func bucket() -> Node3D:
 	HouseParts.cylinder(root, 0.2, 0.05, HouseParts.IRON, Vector3(0, 0.29, 0)).name = "BandHigh"
 	HouseParts.cylinder(root, 0.175, 0.02, Color(0.2, 0.38, 0.5), Vector3(0, 0.3, 0)).name = "Water"
 	var handle := TorusMesh.new()   # the rope handle, flopped over to one side
+	handle.rings = 16   # the default is far too dense for a prop
+	handle.ring_segments = 6
 	handle.inner_radius = 0.17
 	handle.outer_radius = 0.19
 	var h := HouseParts._part(root, handle, Color(0.45, 0.36, 0.24), Vector3(0, 0.36, 0), Vector3(90, 0, 0))
 	h.name = "Handle"
 	h.scale = Vector3(1.0, 1.0, 0.6)
 	var coil := TorusMesh.new()   # a coil of rope on the ground
+	coil.rings = 16   # the default is far too dense for a prop
+	coil.ring_segments = 6
 	coil.inner_radius = 0.08
 	coil.outer_radius = 0.17
 	var c := HouseParts._part(root, coil, Color(0.5, 0.4, 0.27), Vector3(0.45, 0.03, 0.1))
@@ -369,13 +373,13 @@ static func bone_pile() -> Node3D:
 	var root := Node3D.new()
 	root.name = "BonePile"
 	var bone := Color(0.86, 0.83, 0.72)
-	var skull := HouseParts._part(root, SphereMesh.new(), bone, Vector3(0.28, 0.13, 0.05))
+	var skull := HouseParts._part(root, HouseParts.sphere_mesh(), bone, Vector3(0.28, 0.13, 0.05))
 	(skull.mesh as SphereMesh).radius = 0.13
 	(skull.mesh as SphereMesh).height = 0.26
 	skull.name = "Skull"
 	skull.scale = Vector3(1.0, 0.9, 1.1)
 	for side in [-1.0, 1.0]:   # eye sockets
-		var eye := HouseParts._part(root, SphereMesh.new(), Color(0.08, 0.07, 0.06), Vector3(0.28 + side * 0.05, 0.16, 0.16))
+		var eye := HouseParts._part(root, HouseParts.sphere_mesh(), Color(0.08, 0.07, 0.06), Vector3(0.28 + side * 0.05, 0.16, 0.16))
 		(eye.mesh as SphereMesh).radius = 0.03
 		(eye.mesh as SphereMesh).height = 0.06
 		eye.name = "EyeSocket"
@@ -383,6 +387,8 @@ static func bone_pile() -> Node3D:
 	jaw.name = "Jaw"
 	for i in 5:   # ribs: arcs lying on their side, getting shorter toward the bottom
 		var rib := TorusMesh.new()
+		rib.rings = 16   # the default is far too dense for a prop
+		rib.ring_segments = 6
 		rib.inner_radius = 0.2 - i * 0.02
 		rib.outer_radius = rib.inner_radius + 0.03
 		var r := HouseParts._part(root, rib, bone, Vector3(-0.2 - i * 0.1, 0.1, -0.05 + i * 0.015), Vector3(0, 0, 90))
@@ -404,6 +410,8 @@ static func rope_and_planks() -> Node3D:
 	var rope := Color(0.5, 0.4, 0.27)
 	for i in 3:   # the coil: a few turns stacked
 		var turn := TorusMesh.new()
+		turn.rings = 16   # the default is far too dense for a prop
+		turn.ring_segments = 6
 		turn.inner_radius = 0.12 - i * 0.015
 		turn.outer_radius = turn.inner_radius + 0.045
 		var t := HouseParts._part(root, turn, rope, Vector3(0.35, 0.025 + i * 0.04, 0.1))
@@ -431,6 +439,8 @@ static func broken_pots() -> Node3D:
 	HouseParts.cylinder(root, 0.03, 0.5, HouseParts.IRON, Vector3(-0.5, 0.025, -0.4)).rotation_degrees = Vector3(0, 40, 90)   # a loose hoop piece
 	var clay := Color(0.7, 0.4, 0.26)
 	var pot := SphereMesh.new()
+	pot.radial_segments = 16   # the default is far too dense for a prop
+	pot.rings = 8
 	pot.radius = 0.18
 	pot.height = 0.32
 	var p := HouseParts._part(root, pot, clay, Vector3(0.45, 0.12, -0.05), Vector3(0, 0, 70))   # tipped on its side
@@ -469,6 +479,8 @@ static func dropped_lantern() -> Node3D:
 	pane.material_override = flame
 	body.add_child(pane)
 	var arc := TorusMesh.new()   # the carry handle
+	arc.rings = 16   # the default is far too dense for a prop
+	arc.ring_segments = 6
 	arc.inner_radius = 0.1
 	arc.outer_radius = 0.115
 	var handle := HouseParts._part(body, arc, iron, Vector3(0, 0.27, 0), Vector3(90, 0, 0))
