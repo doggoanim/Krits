@@ -428,6 +428,9 @@ Everything that makes Chesburg and the well feel alive is a small, separate piec
 - **Neighbour chats** — `NpcChat` (`world/npc_chat.gd`): two NPCs walk to either side of a meeting spot, face each other and trade lines (`data/chats.cfg`) in a window of the day, once both quests are done (`require_flags`). Henry and Fenn meet at `NPCs/Routes/ChatSpot_HenryFenn` from 15:00 to 17:30; move that marker if a path is blocked (the output says so). `NpcSchedule` has `begin_chat` / `end_chat` for this; `NpcBarks.say()` shows the lines.
 - **Jumping fish** — `FishJumps` (`world/fish_jumps.gd`, `Props/LakeFish`): fish leap out of the lake with ripple rings, spray and a soft plip, mostly at dawn and dusk. Point `volume_path` at another lake's WaterVolume to add more.
 
+### Merged prop meshes (performance)
+Procedural props are built from many little `HouseParts` / `PlayProps` meshes, and each one is a draw call (plus one per sun shadow split). `MeshMerge.merge(root)` (`world/mesh_merge.gd`) folds the static toon parts under a node into one mesh, with each part's colour baked into its vertices (the toon shader's `use_vertex_color` + `vertex_color_is_srgb`). It is opt-in per builder: the town gate (and each door leaf), prop slots (except notice boards and chickens), swinging signs, smashables, kickables, seats and gatherables call it. Don't call it over plain `Node3D` pivots a script turns later (a bell, a critter's head); a subtree can opt out with the meta `no_merge`. Cloud shadows bake each cloud into one shadow-only mesh the same way.
+
 ### Stepped (choppy) animation
 
 All the ambient animation (chickens, birds, NPC walk bob, signs, lanterns, chimes, weathervanes, flames, cloth, star twinkle, particles) is shown in held poses, like Blender's stepped interpolation: a new pose every 2 frames at 24 fps (12 poses a second, "on 2s"). Movement stays smooth; only poses are held.

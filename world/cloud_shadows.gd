@@ -36,8 +36,7 @@ func _ready() -> void:
 		var cloud := Node3D.new()
 		var footprint := blob_size * randf_range(0.7, 1.3)
 		var count := randi_range(pieces_per_cloud.x, pieces_per_cloud.y)
-		for k in count:
-			cloud.add_child(_make_piece(footprint))
+		cloud.add_child(_clump(footprint, count))
 		cloud.position = Vector3(
 			randf_range(-drift_area.x * 0.5, drift_area.x * 0.5),
 			height,
@@ -45,6 +44,20 @@ func _ready() -> void:
 		)
 		add_child(cloud)
 		_clouds.append(cloud)
+
+## All of a cloud's pieces baked into one shadow-only mesh: one cloud costs one draw per
+## shadow split instead of one per piece.
+func _clump(footprint: Vector2, count: int) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in count:
+		var piece := _make_piece(footprint)
+		st.append_from(piece.mesh, 0, piece.transform)
+		piece.free()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	return mi
 
 ## One shadow-only primitive somewhere inside the cloud's footprint, at a
 ## random yaw, with a random height so the pieces genuinely stack.

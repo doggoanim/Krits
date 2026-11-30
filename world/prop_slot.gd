@@ -52,6 +52,12 @@ func _rebuild() -> void:
 		return
 	visual.name = VISUAL   # no owner: rebuilt on load, never saved
 	add_child(visual)
+	if not kind in UNMERGED:
+		MeshMerge.merge(visual)   # dozens of little parts -> a few draw calls
+
+## Kinds whose parts change on their own (notes shown/hidden by story flags, moving
+## animals), so they keep their separate meshes. Everything else is merged (see MeshMerge).
+const UNMERGED := [Kind.NOTICE_BOARD, Kind.CHICKENS, Kind.BIRD_PERCH]
 
 ## In the editor only: a small bright dot, drawn through walls and in the dark, so
 ## every slot can be found and picked even in a dim cave. Never saved, never in the game.

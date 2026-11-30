@@ -36,6 +36,7 @@ func _rebuild() -> void:
 	_visual = _build_visual()
 	_visual.name = "Visual"
 	add_child(_visual)
+	MeshMerge.merge(_visual)   # its little parts -> one mesh (see MeshMerge)
 	var spec: Vector2 = BODY[kind]
 	var shape := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()

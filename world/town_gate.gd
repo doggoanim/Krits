@@ -141,6 +141,7 @@ func _rebuild() -> void:
 	_crest(1.0)
 	var sway := ClothSway.new()
 	_root.add_child(sway)
+	MeshMerge.merge(_root)   # hundreds of stone/wood/iron parts -> one mesh, a surface per colour
 	if not Engine.is_editor_hint():
 		_collision()
 		_approach_zone()
@@ -283,6 +284,7 @@ func _doors() -> void:
 		shape.shape = box
 		shape.position.y = full_h * 0.5
 		leaf.add_child(shape)
+		MeshMerge.merge(leaf)   # the leaf's planks, bands and studs swing together: one mesh
 		hinge.set_meta(&"side", side)
 		_leaves.append(hinge)
 	_pose_doors()

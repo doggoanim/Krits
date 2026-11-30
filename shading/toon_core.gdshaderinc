@@ -42,6 +42,7 @@
 uniform sampler2D albedo_texture : source_color;
 uniform vec4 albedo_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform bool use_vertex_color = false;   // multiply in the mesh's own vertex colors, matching BaseMaterial3D.vertex_color_use_as_albedo
+uniform bool vertex_color_is_srgb = false;   // vertex colors were written in sRGB (like albedo_color), so convert them when lighting is linear; matches BaseMaterial3D.vertex_color_is_srgb (see world/mesh_merge.gd)
 uniform float texture_flatten : hint_range(0.0, 1.0) = 0.0;   // evens out brightness baked into the texture (painted-in highlights/shading) so the toon lighting does the shading instead; 0 = off
 #include "res://shading/toon_light.gdshaderinc"
 
@@ -73,7 +74,11 @@ void fragment() {
 	tex.rgb *= mix(1.0, clamp(0.5 / tex_lum, 0.65, 1.5), texture_flatten);
 	vec3 color = albedo_color.rgb;
 	if (use_vertex_color) {
-		color *= COLOR.rgb;
+		vec3 vc = COLOR.rgb;
+		if (vertex_color_is_srgb && !OUTPUT_IS_SRGB) {
+			vc = mix(pow((vc + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), vc * (1.0 / 12.92), lessThan(vc, vec3(0.04045)));
+		}
+		color *= vc;
 	}
 	ALBEDO = tex.rgb * color * mix(vec3(1.0), level_tint.rgb, level_tint_amount);
 	ALPHA = tex.a * albedo_color.a;

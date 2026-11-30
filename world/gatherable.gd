@@ -46,6 +46,7 @@ func _rebuild() -> void:
 	_visual = match_visual()
 	_visual.name = "Visual"
 	add_child(_visual)
+	MeshMerge.merge(_visual)   # its little parts -> one mesh (see MeshMerge)
 	prompt_text = VERB[kind]
 
 func match_visual() -> Node3D:

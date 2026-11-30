@@ -28,6 +28,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_physics_process(false)
 		return
+	MeshMerge.merge(self)   # the whole board swings as one, so its parts can be one mesh
 	_phase = randf() * 100.0
 	_omega = randf_range(-0.15, 0.15)   # not every sign starts perfectly still
 	_player = get_tree().get_first_node_in_group(&"player") as Node3D

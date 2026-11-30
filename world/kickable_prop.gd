@@ -40,6 +40,7 @@ func _rebuild() -> void:
 	_visual = PlayProps.ball() if kind == Kind.BALL else PlayProps.bucket()
 	_visual.name = "Visual"
 	add_child(_visual)
+	MeshMerge.merge(_visual)   # its little parts -> one mesh (see MeshMerge)
 	var shape := CollisionShape3D.new()
 	if kind == Kind.BALL:
 		var s := SphereShape3D.new()

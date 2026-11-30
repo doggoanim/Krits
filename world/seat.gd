@@ -44,6 +44,7 @@ func _rebuild() -> void:
 		_visual.queue_free()
 	_visual = PlayProps.bench() if kind == Kind.BENCH else PlayProps.log_seat()
 	add_child(_visual)
+	MeshMerge.merge(_visual)   # its little parts -> one mesh (see MeshMerge)
 
 func _exit_tree() -> void:
 	if _sitting:
