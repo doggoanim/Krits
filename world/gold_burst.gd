@@ -61,7 +61,7 @@ static func give_to_player(amount: int) -> void:
 static func chime(host: Node, amount: int) -> void:
 	if amount <= 0 or host == null or not host.is_inside_tree():
 		return
-	var count := clampi(ceili(amount / 5.0), 1, 8)
+	var count := clampi(ceili(amount / 3.0), 1, 8)
 	var tween := host.create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	for i in count:

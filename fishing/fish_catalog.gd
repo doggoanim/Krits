@@ -111,8 +111,11 @@ static func roll_size() -> float:
 ## weight would (a colossal one is ~40x, not ~1700x).
 const PRICE_EXPONENT := 1.5
 
+## Capped, so a colossal fish is a great day (6x) rather than a jackpot (40x).
+const PRICE_MULT_MAX := 6.0
+
 static func price_mult(size: float) -> float:
-	return pow(maxf(size, 0.0), PRICE_EXPONENT)
+	return minf(pow(maxf(size, 0.0), PRICE_EXPONENT), PRICE_MULT_MAX)
 
 ## Gold one fish is worth: its base `sell_price` scaled by size (at least 1).
 static func sell_value(base_price: int, size: float) -> int:

@@ -24,7 +24,7 @@ static func water_for_the_desert() -> QuestData:
 		QuestObjective.make(QuestObjective.Kind.REACH, &"desert_town"),
 		QuestObjective.make(QuestObjective.Kind.FLAG, &"delivered_water_spirits"),
 	]
-	q.reward_gold = 200
+	q.reward_gold = 50
 	_texts(q)
 	return q
 
@@ -37,7 +37,7 @@ static func yules_ball() -> QuestData:
 		QuestObjective.make(QuestObjective.Kind.COLLECT, &"yule_ball", 1, true),
 		QuestObjective.make(QuestObjective.Kind.FLAG, &"yule_got_ball"),
 	]
-	q.reward_gold = 60
+	q.reward_gold = 15
 	q.reward_items = {&"health_potion": 2}
 	_texts(q)
 	return q
@@ -51,7 +51,7 @@ static func goo_for_marta() -> QuestData:
 		QuestObjective.make(QuestObjective.Kind.COLLECT, &"slime_goo", 3, true),
 		QuestObjective.make(QuestObjective.Kind.FLAG, &"marta_got_goo"),
 	]
-	q.reward_gold = 80
+	q.reward_gold = 20
 	q.reward_items = {&"shield_restore": 1}
 	_texts(q)
 	return q
@@ -66,7 +66,7 @@ static func overgrown_ledges() -> QuestData:
 		QuestObjective.make(QuestObjective.Kind.COLLECT, &"hiker_pack", 1, true),
 		QuestObjective.make(QuestObjective.Kind.FLAG, &"henry_got_pack"),
 	]
-	q.reward_gold = 100
+	q.reward_gold = 25
 	q.reward_items = {&"health_potion": 2}
 	_texts(q)
 	return q
@@ -87,7 +87,7 @@ static func missing_cat() -> QuestData:
 		QuestObjective.make(QuestObjective.Kind.FLAG, &"cat_found"),
 		QuestObjective.make(QuestObjective.Kind.FLAG, &"vael_got_cat"),
 	]
-	q.reward_gold = 90
+	q.reward_gold = 22
 	q.reward_items = {&"health_potion": 1, &"shield_restore": 1}
 	_texts(q)
 	return q
@@ -102,7 +102,7 @@ static func fenns_stew() -> QuestData:
 		QuestObjective.make(QuestObjective.Kind.COLLECT, &"perch", 3, true),
 		QuestObjective.make(QuestObjective.Kind.FLAG, &"fenn_got_fish"),
 	]
-	q.reward_gold = 100
+	q.reward_gold = 25
 	q.reward_items = {&"health_potion": 2}
 	_texts(q)
 	return q

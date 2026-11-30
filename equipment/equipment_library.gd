@@ -28,7 +28,7 @@ static func tunic() -> ArmorData:
 static func leather_armor() -> ArmorData:
 	var a := ArmorData.new()
 	a.id = &"leather_armor"
-	a.price = 50
+	a.price = 12
 	a.hp_bonus = 40.0
 	a.display_name = Descriptions.text("names", a.id)
 	return a
@@ -36,7 +36,7 @@ static func leather_armor() -> ArmorData:
 static func iron_plate() -> ArmorData:
 	var a := ArmorData.new()
 	a.id = &"iron_plate"
-	a.price = 150
+	a.price = 40
 	a.hp_bonus = 90.0
 	a.display_name = Descriptions.text("names", a.id)
 	return a
@@ -48,7 +48,7 @@ static func all_armors() -> Array[ArmorData]:
 static func wooden_shield() -> ShieldData:
 	var s := ShieldData.new()
 	s.id = &"wooden_shield"
-	s.price = 25   # the player starts owning one; this lets the shop sell a spare
+	s.price = 6   # the player starts owning one; this lets the shop sell a spare
 	s.shield_bonus = 10.0
 	_look(s, "shield_wooden", 0.26, Vector3.ZERO, Vector3.ZERO)
 	s.display_name = Descriptions.text("names", s.id)
@@ -57,7 +57,7 @@ static func wooden_shield() -> ShieldData:
 static func round_shield() -> ShieldData:
 	var s := ShieldData.new()
 	s.id = &"round_shield"
-	s.price = 50
+	s.price = 12
 	s.shield_bonus = 30.0
 	s.display_name = Descriptions.text("names", s.id)
 	return s
@@ -65,7 +65,7 @@ static func round_shield() -> ShieldData:
 static func tower_shield() -> ShieldData:
 	var s := ShieldData.new()
 	s.id = &"tower_shield"
-	s.price = 150
+	s.price = 40
 	s.shield_bonus = 70.0
 	s.display_name = Descriptions.text("names", s.id)
 	return s
@@ -90,7 +90,7 @@ static func wooden_sword() -> WeaponData:
 static func steel_sword() -> WeaponData:
 	var w := WeaponData.new()
 	w.id = &"steel_sword"
-	w.price = 60
+	w.price = 15
 	w.kind = WeaponData.Kind.SWORD
 	w.damage_bonus = 1.0
 	# Same mounting as the wooden sword (pommel at the glb's origin, blade along +Y).
@@ -101,7 +101,7 @@ static func steel_sword() -> WeaponData:
 static func wooden_bow() -> WeaponData:
 	var w := WeaponData.new()
 	w.id = &"wooden_bow"
-	w.price = 80
+	w.price = 20
 	w.kind = WeaponData.Kind.BOW
 	w.damage_bonus = 1.0
 	# The glb is ~2 units tall, centred on its grip, limbs along +/-Y. Hung by
@@ -113,7 +113,7 @@ static func wooden_bow() -> WeaponData:
 static func apprentice_staff() -> WeaponData:
 	var w := WeaponData.new()
 	w.id = &"apprentice_staff"
-	w.price = 80
+	w.price = 20
 	w.kind = WeaponData.Kind.STAFF
 	w.damage_bonus = 0.75
 	# The glb's origin is the butt of the staff, the head ~2.2 units up +Y.
