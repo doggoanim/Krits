@@ -248,11 +248,14 @@ func _doors() -> void:
 	var leaf_h := arch_spring - 0.15
 	var hinge_z := depth * 0.5 - 0.35
 	for side: float in [-1.0, 1.0]:
-		var hinge := Node3D.new()
+		# The body itself sits on the hinge and is the thing that turns (a parent node's rotation
+		# does not reach the physics server, so the collision would stay shut).
+		var hinge := AnimatableBody3D.new()
 		hinge.name = "Hinge"
 		hinge.position = Vector3(side * (half - 0.08), 0, hinge_z)
 		_root.add_child(hinge)
-		var leaf := AnimatableBody3D.new()
+		var leaf := Node3D.new()
+		leaf.name = "Leaf"
 		leaf.position = Vector3(-side * leaf_w * 0.5, 0, 0)   # the leaf reaches from the hinge to the middle
 		hinge.add_child(leaf)
 		# planks follow the arch: each one is as tall as the curve above where it stands when shut,
