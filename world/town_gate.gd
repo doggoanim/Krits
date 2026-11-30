@@ -277,7 +277,7 @@ func _banners() -> void:
 			HouseParts.box(_root, Vector3(1.8, 0.12, 0.12), GOLD, Vector3(x, top + 0.05, z))
 			for cap: float in [-1.0, 1.0]:
 				PlayProps._ball(_root, 0.1, GOLD, Vector3(x + cap * 0.95, top + 0.05, z))
-			var cloth := HouseProps._cloth_sheet(_root, Vector2(1.5, 4.2), banner_color, Vector3(x, top - 0.05, z + face * 0.03), randf() * TAU, 0.06)
+			var cloth := HouseProps._cloth_sheet(_root, Vector2(1.5, 4.2), banner_color, Vector3(x, top - 2.15, z + face * 0.03), randf() * TAU, 0.06)   # mesh is centred: hang it below the rod
 			if face < 0.0:
 				cloth.rotation.y = PI
 			# a cheese-wedge charge on each banner (Chesburg!), set just in front of the cloth
