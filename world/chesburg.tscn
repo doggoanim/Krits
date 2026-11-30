@@ -87,6 +87,7 @@
 [ext_resource type="Script" uid="uid://db2vbs67yn6cp" path="res://world/window_glow.gd" id="window_glow_script"]
 [ext_resource type="PackedScene" uid="uid://81wxfed5n0k3" path="res://assets/npcs/Yule.glb" id="yule_model"]
 [ext_resource type="Script" uid="uid://cqm40rgc7tlpf" path="res://world/npc.gd" id="yule_npc_script"]
+[ext_resource type="Script" path="res://world/town_gate.gd" id="town_gate_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7dut"]
 albedo_color = Color(0.30980393, 0.72156864, 0.05882353, 1)
@@ -2486,16 +2487,25 @@ script = ExtResource("91_butterflies")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 2, 28)
 script = ExtResource("91_butterflies")
 
+[node name="FieldGateArch" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -71.5, 2.95, 0.55)
+script = ExtResource("town_gate_script")
+passage_width = 5.6
+wall_length_left = 12.3
+wall_length_right = 5.7
+foundation_depth = 7.0
+
 [node name="FieldGate" type="Area3D" parent="." unique_id=1900000010]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 5, 0.29999995)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -72, 2.95, 0.55)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("oz_gate")
 target_level = "res://world/hub_field.tscn"
 target_spawn_id = &"from_chesburg"
+width = 5.4
 
 [node name="FromFieldSpawn" type="Node3D" parent="." unique_id=1900000011]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 5, 0.29999995)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 3.1, 0.55)
 script = ExtResource("47_door_spawn")
 spawn_id = &"from_field"
 
