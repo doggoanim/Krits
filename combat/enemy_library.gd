@@ -14,6 +14,16 @@ const SLIME_SHOOT: Array[AudioStream] = [
 const SLIME_LEAP: AudioStream = preload(SLIME_SFX_DIR + "slime_leap.wav")
 const SLIME_LAND: AudioStream = preload(SLIME_SFX_DIR + "slime_land.wav")
 
+## Every enemy template, for anything that lists them (the Bestiary).
+static func all() -> Array[EnemyData]:
+	return [green_slime(), spinner(), piercer()]
+
+static func by_id(id: StringName) -> EnemyData:
+	for d in all():
+		if d.id == id:
+			return d
+	return null
+
 static func green_slime() -> EnemyData:
 	var d := EnemyData.new()
 	d.id = &"green_slime"

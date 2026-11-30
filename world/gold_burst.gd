@@ -33,13 +33,14 @@ var _collected := 0
 var _last_step := -1
 
 ## Spills `amount` gold from `at` (world space). `host` is any node in the level.
-static func spawn(host: Node, at: Vector3, amount: int) -> GoldBurst:
+## `floor_y` is where the coins come to rest when there's no ground to find under them (NAN: `at`).
+static func spawn(host: Node, at: Vector3, amount: int, floor_y := NAN) -> GoldBurst:
 	if amount <= 0 or host == null or not host.is_inside_tree():
 		return null
 	var burst := GoldBurst.new()
 	burst.name = "GoldBurst"
 	host.get_tree().current_scene.add_child(burst)
-	burst._spill(at, amount)
+	burst._spill(at, amount, floor_y)
 	return burst
 
 ## A reward with no object to spill from (a finished quest): the coins burst from just above
@@ -81,7 +82,7 @@ static func _play_flat(host: Node, pitch: float) -> void:
 	sfx.finished.connect(sfx.queue_free)
 	sfx.play()
 
-func _spill(at: Vector3, amount: int) -> void:
+func _spill(at: Vector3, amount: int, floor_y := NAN) -> void:
 	var count := clampi(amount, 1, MAX_COINS)
 	var space := get_world_3d().direct_space_state
 	for i in count:
@@ -95,7 +96,7 @@ func _spill(at: Vector3, amount: int) -> void:
 		# where it should come to rest: the ground under where it will roughly land
 		var land := at + Vector3(vel.x, 0.0, vel.z) * 0.5
 		_coins.append({
-			"node": coin, "vel": vel, "floor": _floor_at(space, land, at.y), "value": value,
+			"node": coin, "vel": vel, "floor": _floor_at(space, land, at.y if is_nan(floor_y) else floor_y), "value": value,
 			"delay": SCATTER_TIME + STAGGER * i, "homing": false, "done": false, "speed": 0.0,
 			"offset": Vector3(randf_range(-0.6, 0.6), randf_range(0.3, 1.1), randf_range(-0.6, 0.6)),
 		})

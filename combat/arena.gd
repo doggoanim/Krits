@@ -890,10 +890,15 @@ func _on_player_hurt(_from: Vector3) -> void:
 
 func _on_enemy_defeated(e: Enemy) -> void:
 	enemies.erase(e)
+	Game.bestiary.record_kill(e.data.id)
 	for drop in e.data.drops:
 		var n := drop.roll()
-		if n > 0:
-			loot[drop.item_id] = loot.get(drop.item_id, 0) + n
+		if n <= 0:
+			continue
+		if drop.item_id == &"gold":   # spills out as coins that fly to the player (see GoldBurst)
+			GoldBurst.spawn(self, e.global_position + Vector3.UP * 0.8, n, e.global_position.y + 0.06)
+			continue
+		loot[drop.item_id] = loot.get(drop.item_id, 0) + n
 	if enemies.is_empty():
 		HitStop.finisher()   # the killing blow: long hold, eased back to speed
 		_end(true)

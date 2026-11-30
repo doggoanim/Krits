@@ -359,6 +359,8 @@ func _wander(delta: float) -> void:
 
 func _wake() -> void:
 	_awake = true
+	if data != null:
+		Game.bestiary.see(data.id)
 	_visual.visible = true
 	_contact.monitoring = true
 	_kill_tween()

@@ -2,7 +2,7 @@ class_name FishLog
 extends RefCounted
 ## What the player has caught: per species, how many and the biggest / smallest size (the size
 ## multiplier FishCatalog.roll_size() hands out). Lives on Game.fish_log, is saved with the game
-## and shown in the Fish Journal (ui/fish_journal.gd).
+## and shown in the Bestiary (Fish tab) (ui/bestiary.gd).
 
 var _records: Dictionary = {}   ## fish id (String) -> {"count": int, "biggest": float, "smallest": float}
 

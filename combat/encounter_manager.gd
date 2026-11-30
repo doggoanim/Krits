@@ -75,6 +75,8 @@ func begin_encounter(roster: Array[EnemyData], world_enemies: Array[WorldEnemy] 
 	Game.in_combat = true
 	Game.input_locked = true
 
+	for d in roster:
+		Game.bestiary.see(d.id)   # you've met them now (see Bestiary)
 	var origins := {}
 	for w in world_enemies:
 		origins[w] = w.global_position

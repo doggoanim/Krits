@@ -163,6 +163,7 @@ func _physics_process(delta: float) -> void:
 				_mode = Mode.WINDUP
 				_windup_t = windup
 				Telegraph.exclaim(self, 1.0)
+				Game.bestiary.see(&"killer_fish")
 		Mode.WINDUP:
 			_face_player(delta)
 			velocity = Vector3.ZERO
