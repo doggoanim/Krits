@@ -336,7 +336,7 @@ func _process(delta: float) -> void:
 
 ## Stacked mist curtains just outside the outer face: wispy in front, solid at the back.
 func _mist() -> void:
-	var w := passage_width + 1.0
+	var w := passage_width + 5.0   # wide enough that the soft side edges sit behind the piers
 	var h := _crown() + 1.2
 	var layers := 4
 	for k in layers:
