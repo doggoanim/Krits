@@ -251,6 +251,7 @@ func _do_action() -> void:
 		ShopOffer.Kind.ITEM:
 			if o.tab == ShopOffer.Tab.SELL:
 				var earned := Game.inventory.sell_item(o.id, _qty)
+				GoldBurst.chime(self, earned)
 				_message.text = "Sold %d for %dg." % [_qty, earned]
 			else:
 				var bought := 0

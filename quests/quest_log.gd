@@ -95,7 +95,7 @@ func _complete(q: QuestData) -> void:
 		if o.kind == QuestObjective.Kind.COLLECT and o.consume:
 			Game.inventory.remove(o.target, o.amount)
 	if q.reward_gold > 0:
-		Game.stats.add_gold(q.reward_gold)
+		GoldBurst.give_to_player(q.reward_gold)   # coins burst from the player and fly back in
 	for item_id: StringName in q.reward_items:
 		Game.inventory.add(item_id, int(q.reward_items[item_id]))
 	Game.set_flag(StringName("quest_done_" + String(q.id)))   # for follow-up gates/dialogue

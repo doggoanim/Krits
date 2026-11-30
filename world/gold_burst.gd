@@ -42,6 +42,45 @@ static func spawn(host: Node, at: Vector3, amount: int) -> GoldBurst:
 	burst._spill(at, amount)
 	return burst
 
+## A reward with no object to spill from (a finished quest): the coins burst from just above
+## the player and come straight back. Falls back to adding the gold outright when there's no
+## player in the world.
+static func give_to_player(amount: int) -> void:
+	if amount <= 0:
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	var player := tree.get_first_node_in_group(&"player") as Node3D if tree != null else null
+	if player == null or not player.is_inside_tree():
+		Game.stats.add_gold(amount)
+		return
+	spawn(player, player.global_position + Vector3.UP * 1.4, amount)
+
+## Just the sound: `amount` gold changing hands where no coins are seen (selling in a shop).
+## A short run of chimes, rising in pitch, more of them the more gold; plays through pause.
+static func chime(host: Node, amount: int) -> void:
+	if amount <= 0 or host == null or not host.is_inside_tree():
+		return
+	var count := clampi(ceili(amount / 5.0), 1, 8)
+	var tween := host.create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	for i in count:
+		var pitch := minf(PITCH_START + PITCH_STEP * i, PITCH_MAX)
+		tween.tween_callback(func() -> void: _play_flat(host, pitch))
+		tween.tween_interval(STAGGER * 1.4)
+
+static func _play_flat(host: Node, pitch: float) -> void:
+	if not is_instance_valid(host) or not host.is_inside_tree():
+		return
+	var sfx := AudioStreamPlayer.new()
+	sfx.stream = PICKUP_SFX
+	sfx.bus = PropSfx.BUS
+	sfx.volume_db = -6.0
+	sfx.pitch_scale = pitch
+	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	host.get_tree().root.add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
+
 func _spill(at: Vector3, amount: int) -> void:
 	var count := clampi(amount, 1, MAX_COINS)
 	var space := get_world_3d().direct_space_state
@@ -76,6 +115,13 @@ func _coin_mesh() -> Node3D:
 	for mi: MeshInstance3D in [face, rim]:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return root
+
+## Leaving the world with coins still out (a level change, quitting to the menu): they count.
+func _exit_tree() -> void:
+	for c in _coins:
+		if not c["done"]:
+			c["done"] = true
+			Game.stats.add_gold(int(c["value"]))
 
 func _physics_process(delta: float) -> void:
 	_age += delta
