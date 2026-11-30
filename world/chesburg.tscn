@@ -2497,14 +2497,21 @@ script = ExtResource("91_butterflies")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -71.5, 2.95, 0.55)
 script = ExtResource("town_gate_script")
 passage_width = 5.6
-gatehouse_height = 50.64
-tower_height = 53.045
+gatehouse_height = 32.055
+tower_height = 34.87
 wall_length_left = 11.38
 wall_length_right = 12.3
-wall_height = 51.565
+wall_height = 32.155
 foundation_depth = 7.0
+gate_color = Color(0.78431374, 0.78431374, 0.78431374, 1)
+gate_trim_color = Color(0.69803923, 0.69803923, 0.69803923, 1)
+wall_color = Color(0.78431374, 0.78431374, 0.78431374, 1)
+wall_trim_color = Color(0.6979928, 0.69799274, 0.697993, 1)
 roof_color = Color(1, 0, 0, 1)
 banner_color = Color(1, 0, 0, 1)
+banner_top = 29.89
+banner_size = Vector2(4.015, 20.22)
+banner_offset = -1.48
 can_open = true
 
 [node name="FieldGate" type="Area3D" parent="." unique_id=1900000010]
