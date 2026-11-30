@@ -432,10 +432,13 @@ transform = Transform3D(11.566801, 0, 0, 0, 0.9906622, 0, 0, 0, 2.5470724, -63.4
 transform = Transform3D(1.4458501, 0, 0, 0, 0.4953311, 0, 0, 0, 2.0839682, -40.800007, 0.44782448, 0.49839783)
 
 [node name="rock_terrain20" parent="Terrain" unique_id=1443854835 instance=ExtResource("26_lybmh")]
-transform = Transform3D(9.792002, 0, 0, 0, 0.8255516, 0, 0, 0, 6.4320006, 4.199999, 19.38, 24.3624)
+transform = Transform3D(9.792002, 0, 0, 0, 0.8255516, 0, 0, 0, 6.4320006, 4.199999, 16.38, 24.3624)
 
 [node name="rock_terrain28" parent="Terrain" unique_id=971271687 instance=ExtResource("26_lybmh")]
 transform = Transform3D(3.9168005, 0, 0, 0, 0.8255516, 0, 0, 0, 9.905281, -12.800001, 21.38, 29.224993)
+
+[node name="rock_terrain95" parent="Terrain" unique_id=2123609629 instance=ExtResource("26_lybmh")]
+transform = Transform3D(2.1150725, 0, 0, 0, 0.34673157, 0, 0, 0, 2.1395407, -3.900001, 18.379997, 20.224993)
 
 [node name="rock_terrain41" parent="Terrain" unique_id=1956298680 instance=ExtResource("26_lybmh")]
 transform = Transform3D(3.9168005, 0, 0, 0, 0.8255516, 0, 0, 0, 3.9621122, 3.1999989, 22.38, 36.22499)
@@ -465,10 +468,13 @@ transform = Transform3D(0.3, 0, 0, 0, 1, 0, 0, 0, 0.3, -2.2, 0.5, 0)
 transform = Transform3D(0.3, 0, 0, 0, 1.1, 0, 0, 0, 0.3, -2.8000002, 0.61, -2.4)
 
 [node name="rock_terrain21" parent="Terrain" unique_id=1893045199 instance=ExtResource("26_lybmh")]
-transform = Transform3D(0.5, 0, 0, 0, 10.311651, 0, 0, 0, 0.5, 11.199999, 9.379999, 24.3624)
+transform = Transform3D(0.5, 0, 0, 0, 8.661788, 0, 0, 0, 0.5, 11.199999, 7.379999, 24.3624)
 
 [node name="rock_terrain22" parent="Terrain" unique_id=450992928 instance=ExtResource("26_lybmh")]
-transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 10.311651, 0, -0.5, 0, -2.1855694e-08, -0.80000114, 9.379999, 20.3624)
+transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 9.074253, 0, -0.5, 0, -2.1855694e-08, -2.5000012, 8.98, 20.3624)
+
+[node name="rock_terrain96" parent="Terrain" unique_id=620310423 instance=ExtResource("26_lybmh")]
+transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.907425, 0, -0.5, 0, -2.1855694e-08, -5.500001, 17.38, 20.3624)
 
 [node name="rock_terrain38" parent="Terrain" unique_id=1241085428 instance=ExtResource("26_lybmh")]
 transform = Transform3D(-8.742277e-09, 0, 0.15, 0, 9.796068, 0, -0.19999999, 0, -6.5567085e-09, -13.700001, 32.014072, 23.3624)
@@ -799,13 +805,13 @@ transform = Transform3D(-4.4399396e-08, 0, -0.17999992, 0, 0.27299994, 0, 1.0157
 transform = Transform3D(1.3204621, 0, 0, 0, 0.58500004, 0, 0, 0, 0.17999993, 9.447856, 25.66, 27.96)
 
 [node name="nocol_rock_terrain13" parent="Terrain" unique_id=1416956250 instance=ExtResource("25_3y8fk")]
-transform = Transform3D(1.3204621, 0, 0, 0, 0.058499984, 0, 0, 0, 0.7019998, 9.447856, 20.26, 20.96)
+transform = Transform3D(1.3204621, 0, 0, 0, 0.058499984, 0, 0, 0, 0.7019998, 9.447856, 17.26, 20.96)
 
 [node name="nocol_rock_terrain14" parent="Terrain" unique_id=112540171 instance=ExtResource("25_3y8fk")]
-transform = Transform3D(3.4332013, 0, 0, 0, 0.058499984, 0, 0, 0, 1.6847996, 9.447856, 20.26, 24.96)
+transform = Transform3D(3.4332013, 0, 0, 0, 0.058499984, 0, 0, 0, 1.6847996, 9.447856, 17.26, 24.96)
 
 [node name="nocol_rock_terrain15" parent="Terrain" unique_id=149517348 instance=ExtResource("25_3y8fk")]
-transform = Transform3D(1.7166007, 0, 0, 0, 0.058499984, 0, 0, 0, 1.8195835, 1.447856, 20.26, 20.96)
+transform = Transform3D(1.7166007, 0, 0, 0, 0.058499984, 0, 0, 0, 1.8195835, 1.447856, 17.26, 20.96)
 
 [node name="nocol_rock_terrain16" parent="Terrain" unique_id=675000516 instance=ExtResource("25_3y8fk")]
 transform = Transform3D(-5.7719237e-08, 0, 0.70199984, 0, 0.05849998, 0, -1.3204621, 0, -3.0685385e-08, 19.447855, 18.76, 18.626665)
@@ -1728,13 +1734,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.016626, 0.037769556, 3.2396
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.909131, 0.043483734, 3.8624578)
 
 [node name="rock_7" parent="Props/eyecandies" unique_id=2006440908 instance=ExtResource("8_cx2cw")]
-transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 4.1109066, 20.040556, 27.451553)
+transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 4.1109066, 17.040556, 27.451553)
 
 [node name="rock_8" parent="Props/eyecandies" unique_id=1215110778 instance=ExtResource("9_38blh")]
-transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 3.716626, 20.03777, 27.239693)
+transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 3.716626, 17.03777, 27.239693)
 
 [node name="rock_9" parent="Props/eyecandies" unique_id=1307831072 instance=ExtResource("10_jq25j")]
-transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 3.609131, 20.043484, 27.862457)
+transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 3.609131, 17.043484, 27.862457)
 
 [node name="rock_10" parent="Props/eyecandies" unique_id=834929639 instance=ExtResource("8_cx2cw")]
 transform = Transform3D(-0.34371778, 0, 0.30024052, 0, 0.3, 0, -0.19844559, 0, -0.52003175, 35.461563, 0.040588886, 24.791365)
