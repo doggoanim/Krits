@@ -80,7 +80,7 @@ func _rebuild() -> void:
 	_portcullis()
 	if doors_open:
 		_doors()
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		_tower(side)
 		if _wall_length(side) > 0.0:
 			_curtain_wall(side)
@@ -115,7 +115,7 @@ func _crown() -> float:
 ## The gatehouse block: two piers and the stone above the arch, filled down to the curve.
 func _gatehouse() -> void:
 	var half := passage_width * 0.5
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var x := side * (half + pier_width * 0.5)
 		_stone(Vector3(pier_width, gatehouse_height, depth), Vector3(x, gatehouse_height * 0.5, 0))
 		_plinth(Vector3(pier_width + 0.3, 0.6, depth + 0.3), Vector3(x, 0.3, 0))
@@ -130,7 +130,7 @@ func _gatehouse() -> void:
 		var h := gatehouse_height - bottom
 		_stone(Vector3(w + 0.02, h, depth), Vector3(xc, bottom + h * 0.5, 0))
 	# string course (a projecting band) on both faces, and some block texture
-	for face in [-1.0, 1.0]:
+	for face: float in [-1.0, 1.0]:
 		var z := face * (depth * 0.5 + 0.08)
 		HouseParts.box(_root, Vector3(_half_span() * 2.0 + 0.2, 0.3, 0.3), STONE_TRIM, Vector3(0, gatehouse_height - 1.6, z))
 		_block_texture(face)
@@ -145,7 +145,7 @@ func _block_texture(face: float) -> void:
 		var y := 0.9 + row * 0.8
 		if y > gatehouse_height - 2.0:
 			break
-		for side in [-1.0, 1.0]:
+		for side: float in [-1.0, 1.0]:
 			var x := side * (half + rng.randf_range(0.5, pier_width - 0.5))
 			if rng.randf() < 0.75:
 				HouseParts.box(_root, Vector3(rng.randf_range(0.6, 1.1), 0.62, 0.06), STONE.darkened(rng.randf_range(0.02, 0.1)), Vector3(x, y, z))
@@ -161,15 +161,15 @@ func _arch() -> void:
 		var mid := (a0 + a1) * 0.5
 		var chord := 2.0 * (r + 0.4) * sin((a1 - a0) * 0.5) + 0.03
 		var key := i == count / 2
-		for face in [-1.0, 1.0]:
+		for face: float in [-1.0, 1.0]:
 			var ring := r + (0.55 if key else 0.4)
 			var pos := Vector3(cos(mid) * ring, arch_spring + sin(mid) * ring, face * (depth * 0.5 + 0.12))
 			var stone := HouseParts.box(_root, Vector3(chord, 1.1 if key else 0.8, 0.3), STONE_TRIM if i % 2 == 0 else STONE_DARK, pos)
 			stone.rotation.z = mid - PI * 0.5
 		var lining := HouseParts.box(_root, Vector3(2.0 * r * sin((a1 - a0) * 0.5) + 0.04, 0.3, depth - 0.02), STONE_DARK, Vector3(cos(mid) * (r + 0.15), arch_spring + sin(mid) * (r + 0.15), 0))
 		lining.rotation.z = mid - PI * 0.5
-	for side in [-1.0, 1.0]:   # impost blocks where the curve starts
-		for face in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:   # impost blocks where the curve starts
+		for face: float in [-1.0, 1.0]:
 			HouseParts.box(_root, Vector3(0.7, 0.35, 0.4), STONE_TRIM, Vector3(side * (r + 0.15), arch_spring - 0.1, face * (depth * 0.5 + 0.1)))
 
 ## A raised iron portcullis showing in the top of the arch, just inside the outer face.
@@ -196,7 +196,7 @@ func _doors() -> void:
 	var half := passage_width * 0.5
 	var leaf_w := minf(half, depth - 0.6)
 	var leaf_h := arch_spring - 0.2
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var leaf := Node3D.new()
 		_root.add_child(leaf)
 		leaf.position = Vector3(side * (half - 0.12), 0, -depth * 0.5 + 0.4 + leaf_w * 0.5)
@@ -205,7 +205,7 @@ func _doors() -> void:
 		for i in planks:
 			var px := -leaf_w * 0.5 + (i + 0.5) * leaf_w / planks
 			HouseParts.box(leaf, Vector3(leaf_w / planks - 0.03, leaf_h, 0.14), OAK.lightened(0.04 * (i % 2)), Vector3(px, leaf_h * 0.5, 0))
-		for by in [0.6, leaf_h * 0.5, leaf_h - 0.6]:
+		for by: float in [0.6, leaf_h * 0.5, leaf_h - 0.6]:
 			HouseParts.box(leaf, Vector3(leaf_w, 0.16, 0.18), HouseParts.IRON, Vector3(0, by, 0))
 			for k in 4:
 				PlayProps._ball(leaf, 0.05, HouseParts.IRON.lightened(0.2), Vector3(-leaf_w * 0.4 + k * leaf_w * 0.27, by, 0.1))
@@ -236,10 +236,10 @@ func _tower(side: float) -> void:
 	flag.rotation_degrees = Vector3(0, 90, 90)   # streams sideways off the pole
 	flag.position += Vector3(0, 0, 0.8 * side)
 	# arrow slits facing out and in
-	for level in [3.0, 7.0, 10.5]:
+	for level: float in [3.0, 7.0, 10.5]:
 		if level > tower_height - 1.5:
 			continue
-		for a in [-PI * 0.5, PI * 0.5, side * 0.0 + (0.0 if side > 0 else PI)]:
+		for a: float in [-PI * 0.5, PI * 0.5, side * 0.0 + (0.0 if side > 0 else PI)]:
 			var dir := Vector3(cos(a), 0, sin(a))
 			var s := HouseParts.box(_root, Vector3(0.22, 1.1, 0.12), SLIT, base + dir * (tower_radius - 0.02) + Vector3(0, level, 0))
 			s.rotation.y = -a + PI * 0.5
@@ -248,7 +248,7 @@ func _tower(side: float) -> void:
 func _battlements(top_center: Vector3, length: float, thick: float) -> void:
 	HouseParts.box(_root, Vector3(length + 0.3, 0.4, thick + 0.3), STONE_TRIM, top_center + Vector3(0, 0.2, 0))
 	var n := int(length / 1.3)
-	for face in [-1.0, 1.0]:
+	for face: float in [-1.0, 1.0]:
 		for i in n:
 			var x := -length * 0.5 + 0.65 + i * 1.3
 			HouseParts.box(_root, Vector3(0.75, 1.0, 0.45), STONE, top_center + Vector3(x, 0.9, face * (thick * 0.5 - 0.1)))
@@ -269,13 +269,13 @@ func _curtain_wall(side: float) -> void:
 ## Long cloth banners hanging from gold rods on both piers, outside and inside.
 func _banners() -> void:
 	var half := passage_width * 0.5
-	for face in [-1.0, 1.0]:
-		for side in [-1.0, 1.0]:
+	for face: float in [-1.0, 1.0]:
+		for side: float in [-1.0, 1.0]:
 			var x := side * (half + pier_width * 0.5)
 			var z := face * (depth * 0.5 + 0.2)
 			var top := gatehouse_height - 2.3
 			HouseParts.box(_root, Vector3(1.8, 0.12, 0.12), GOLD, Vector3(x, top + 0.05, z))
-			for cap in [-1.0, 1.0]:
+			for cap: float in [-1.0, 1.0]:
 				PlayProps._ball(_root, 0.1, GOLD, Vector3(x + cap * 0.95, top + 0.05, z))
 			var cloth := HouseProps._cloth_sheet(_root, Vector2(1.5, 4.2), banner_color, Vector3(x, top - 0.05, z + face * 0.03), randf() * TAU, 0.06)
 			if face < 0.0:
@@ -293,14 +293,14 @@ func _cheese(parent: Node3D, size: float) -> void:
 	mesh.size = Vector3(size * 1.3, size, 0.06)
 	mesh.left_to_right = 0.15
 	PlayProps._mesh(parent, mesh, CHEESE, Vector3.ZERO)
-	for h in [Vector3(-0.12, -0.12, 0.035), Vector3(0.14, -0.2, 0.035), Vector3(0.0, 0.05, 0.035)]:
+	for h: Vector3 in [Vector3(-0.12, -0.12, 0.035), Vector3(0.14, -0.2, 0.035), Vector3(0.0, 0.05, 0.035)]:
 		PlayProps._ball(parent, size * 0.09, CHEESE.darkened(0.25), h * size * 1.6, Vector3(1, 1, 0.3))
 
 ## Wall lanterns either side of the arch on both faces (they light at dusk via NightLamp).
 func _lanterns() -> void:
 	var half := passage_width * 0.5
-	for face in [-1.0, 1.0]:
-		for side in [-1.0, 1.0]:
+	for face: float in [-1.0, 1.0]:
+		for side: float in [-1.0, 1.0]:
 			var lantern := HouseProps.lantern()
 			lantern.position = Vector3(side * (half + 0.55), arch_spring - 1.3, face * depth * 0.5)
 			lantern.rotation.y = 0.0 if face > 0.0 else PI
@@ -311,7 +311,7 @@ func _lanterns() -> void:
 func _foundations() -> void:
 	var d := foundation_depth
 	_plinth(Vector3(_half_span() * 2.0 + 0.4, d, depth + 0.4), Vector3(0, -d * 0.5, 0))
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var tx := side * (_half_span() + tower_radius * 0.55)
 		HouseParts.cylinder(_root, tower_radius + 0.3, d, STONE_DARK, Vector3(tx, -d * 0.5, 0))
 		var wl := _wall_length(side)
@@ -375,7 +375,7 @@ func _collision() -> void:
 	body.name = "Collision"
 	_root.add_child(body)
 	var half := passage_width * 0.5
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		_box_shape(body, Vector3(pier_width, gatehouse_height, depth), Vector3(side * (half + pier_width * 0.5), gatehouse_height * 0.5, 0))
 		var tx := side * (_half_span() + tower_radius * 0.55)
 		var cyl := CylinderShape3D.new()
