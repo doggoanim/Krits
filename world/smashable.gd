@@ -117,7 +117,7 @@ func _smash(p: Player) -> void:
 	PropSfx.play_at(self, PropSfx.WOOD_CHOP if wooden else PropSfx.TINK, center, break_pitch if wooden else Vector2(1.5, 1.9))
 	if p.camera_rig:
 		p.camera_rig.shake(0.2)
-	_give_drops()
+	_give_drops(center)
 	_remove()
 
 ## Which way the pieces are thrown: onward with a dive or roll, straight out and up for a pound.
@@ -142,16 +142,16 @@ func _remove() -> void:
 		_sensor.queue_free()
 		_sensor = null
 
-## Rolls this thing's section of data/drops.cfg straight into the bag.
-func _give_drops() -> void:
+## Rolls this thing's section of data/drops.cfg: gold spills out as coins that fly to the
+## player (see GoldBurst), everything else goes straight into the bag.
+func _give_drops(center: Vector3) -> void:
 	var found: PackedStringArray = []
 	for drop in Drops.for_enemy(drop_section):
 		var n := drop.roll()
 		if n <= 0:
 			continue
 		if drop.item_id == &"gold":
-			Game.stats.add_gold(n)
-			found.append("%d gold" % n)
+			GoldBurst.spawn(self, center, n)
 			continue
 		ItemGet.give(drop.item_id, n)
 		var item := ItemLibrary.by_id(drop.item_id)
