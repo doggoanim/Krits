@@ -1,0 +1,1690 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/terrain/sand_terrain.glb" id="1_sand_terrain"]
+[ext_resource type="PackedScene" path="res://assets/world/terrain/sandstone_terrain.glb" id="2_sandstone_terrain"]
+[ext_resource type="PackedScene" path="res://assets/world/terrain/nocol_sandstone_terrain.glb" id="3_nocol_sandstone_terrain"]
+[ext_resource type="PackedScene" path="res://assets/world/terrain/nocol_sand_terrain.glb" id="4_nocol_sand_terrain"]
+[ext_resource type="PackedScene" path="res://assets/world/terrain/nocol_dark_sand_terrain.glb" id="5_nocol_dark_sand_terrain"]
+[ext_resource type="PackedScene" path="res://assets/world/terrain/nocol_mud_terrain.glb" id="6_nocol_mud_terrain"]
+[ext_resource type="PackedScene" path="res://assets/world/nature/rock_1.glb" id="7_rock_1"]
+[ext_resource type="PackedScene" path="res://assets/world/nature/rock_2.glb" id="8_rock_2"]
+[ext_resource type="PackedScene" path="res://assets/world/nature/rock_3.glb" id="9_rock_3"]
+[ext_resource type="PackedScene" path="res://assets/world/nature/rock_4.glb" id="10_rock_4"]
+[ext_resource type="PackedScene" path="res://assets/world/nature/rock_5.glb" id="11_rock_5"]
+[ext_resource type="PackedScene" path="res://world/chest.tscn" id="12_chest"]
+[ext_resource type="PackedScene" path="res://world/water/water.tscn" id="13_water"]
+[ext_resource type="Script" path="res://world/desert_house.gd" id="14_desert_house"]
+[ext_resource type="Script" path="res://world/desert_plant.gd" id="15_desert_plant"]
+[ext_resource type="Script" path="res://world/level_environment.gd" id="16_level_environment"]
+[ext_resource type="Resource" path="res://world/desert_lighting.tres" id="17_desert_lighting"]
+[ext_resource type="Script" path="res://world/ambience_layers.gd" id="18_ambience_layers"]
+[ext_resource type="Script" path="res://world/time_of_day.gd" id="19_time_of_day"]
+[ext_resource type="Script" path="res://world/flag_visibility.gd" id="20_flag_visibility"]
+[ext_resource type="Shader" path="res://world/water/water.gdshader" id="21_water"]
+[ext_resource type="Texture2D" path="res://assets/textures/water.jpg" id="22_water"]
+[ext_resource type="Script" path="res://world/prop_slot.gd" id="23_prop_slot"]
+[ext_resource type="Script" path="res://world/play_prop.gd" id="24_play_prop"]
+[ext_resource type="Script" path="res://world/npc.gd" id="25_npc"]
+[ext_resource type="Script" path="res://world/npc_barks.gd" id="26_npc_barks"]
+[ext_resource type="Script" path="res://world/spawnpoint.gd" id="27_spawnpoint"]
+[ext_resource type="Script" path="res://world/door_spawn.gd" id="28_door_spawn"]
+[ext_resource type="Script" path="res://world/region_gate.gd" id="29_region_gate"]
+[ext_resource type="Script" path="res://world/quest_trigger.gd" id="30_quest_trigger"]
+[ext_resource type="Script" path="res://world/cloud_shadows.gd" id="31_cloud_shadows"]
+[ext_resource type="Script" path="res://world/ambient_motes.gd" id="32_ambient_motes"]
+[ext_resource type="Script" path="res://world/wind_lines.gd" id="33_wind_lines"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+render_priority = 0
+shader = ExtResource("21_water")
+shader_parameter/albedo_texture = ExtResource("22_water")
+shader_parameter/uv_tiling = Vector2(0.6, 0.6)
+shader_parameter/uv_scroll_speed = Vector2(0.01, 0)
+shader_parameter/shallow_color = Color(0.35, 0.85, 0.9, 0.8)
+shader_parameter/deep_color = Color(0.1, 0.55, 0.8, 0.9)
+shader_parameter/wave_height = 0.03
+shader_parameter/wave_scale = 1.3
+shader_parameter/wave_speed = 0.15
+shader_parameter/color_bands = 3
+shader_parameter/sparkle_strength = 1
+shader_parameter/sparkle_density = 40
+shader_parameter/sparkle_speed = 2.5
+shader_parameter/sparkle_color = Color(1, 1, 0.95, 1)
+shader_parameter/texture_strength = 0.2
+shader_parameter/foam_color = Color(1, 1, 1, 1)
+shader_parameter/depth_color_range = 1
+shader_parameter/foam_width = 0.12
+shader_parameter/line_strength = 0.55
+shader_parameter/line_scale = 1.6
+shader_parameter/line_speed = 0.35
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_2"]
+material = SubResource("ShaderMaterial_1")
+size = Vector2(10.4, 10.4)
+subdivide_width = 10
+subdivide_depth = 10
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3"]
+radius = 0.35
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+albedo_color = Color(0.55, 0.3, 0.55, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_5"]
+radius = 0.4
+height = 1.8
+material = SubResource("StandardMaterial3D_4")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+albedo_color = Color(0.85, 0.45, 0.3, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_7"]
+radius = 0.4
+height = 1.8
+material = SubResource("StandardMaterial3D_6")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8"]
+albedo_color = Color(0.4, 0.45, 0.65, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_9"]
+radius = 0.4
+height = 1.8
+material = SubResource("StandardMaterial3D_8")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_10"]
+size = Vector3(14, 4, 3)
+
+[node name="DesertTown" type="Node3D"]
+
+[node name="LevelEnvironment" type="Node" parent="."]
+script = ExtResource("16_level_environment")
+config = ExtResource("17_desert_lighting")
+
+[node name="AmbienceLayers" type="Node" parent="."]
+script = ExtResource("18_ambience_layers")
+
+[node name="TimeOfDay" type="Node" parent="."]
+script = ExtResource("19_time_of_day")
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="Ground" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -75, -5, -77)
+
+[node name="Ground2" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -75, -5, -31)
+
+[node name="Ground3" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -75, -5, 15)
+
+[node name="Ground4" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -75, -5, 61)
+
+[node name="Ground5" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -75, -5, 107)
+
+[node name="Ground6" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -25, -5, -77)
+
+[node name="Ground7" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -25, -5, -31)
+
+[node name="Ground8" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -25, -5, 15)
+
+[node name="Ground9" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -25, -5, 61)
+
+[node name="Ground10" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, -25, -5, 107)
+
+[node name="Ground11" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 25, -5, -77)
+
+[node name="Ground12" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 25, -5, -31)
+
+[node name="Ground13" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 25, -5, 15)
+
+[node name="Ground14" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 25, -5, 61)
+
+[node name="Ground15" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 25, -5, 107)
+
+[node name="Ground16" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 75, -5, -77)
+
+[node name="Ground17" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 75, -5, -31)
+
+[node name="Ground18" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 75, -5, 15)
+
+[node name="Ground19" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 75, -5, 61)
+
+[node name="Ground20" parent="Terrain" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(25, 0, 0, 0, 5, 0, 0, 0, 23, 75, -5, 107)
+
+[node name="Dunes" type="Node3D" parent="Terrain"]
+
+[node name="Dune" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(3.60187, 0, 2.01497, 0, 0.85, 0, -1.98744, 0, 3.65177, 40.59449, -0.15, -17.10508)
+
+[node name="DuneTop" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(2.53217, 0, 1.06797, 0, 1.2, 0, -1.05338, 0, 2.56725, 40.59449, 0.2, -17.10508)
+
+[node name="Dune2" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(6.55551, 0, 0.66464, 0, 0.85, 0, -1.32301, 0, 3.2933, -38.37323, -0.15, -0.03051)
+
+[node name="DuneTop2" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(4.44619, 0, 0.16604, 0, 1.2, 0, -0.33052, 0, 2.23364, -38.37323, 0.2, -0.03051)
+
+[node name="Dune3" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(2.46407, 0, 4.39369, 0, 0.85, 0, -4.29416, 0, 2.52118, -18.26779, -0.15, -43.48437)
+
+[node name="DuneTop3" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(1.90134, 0, 2.76047, 0, 1.2, 0, -2.69794, 0, 1.94541, -18.26779, 0.2, -43.48437)
+
+[node name="Dune4" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(3.96288, 0, 2.12427, 0, 0.85, 0, -2.47626, 0, 3.39957, -18.31663, -0.15, -27.55145)
+
+[node name="DuneTop4" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(2.70089, 0, 1.3318, 0, 1.2, 0, -1.55247, 0, 2.31697, -18.31663, 0.2, -27.55145)
+
+[node name="Dune5" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(3.3903, 0, 2.86847, 0, 0.85, 0, -4.84445, 0, 2.00745, 34.66536, -0.15, 16.14514)
+
+[node name="DuneTop5" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(1.7755, 0, 2.08393, 0, 1.2, 0, -3.51946, 0, 1.0513, 34.66536, 0.2, 16.14514)
+
+[node name="Dune6" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(5.43254, 0, 3.34273, 0, 0.85, 0, -4.88774, 0, 3.71532, 42.90413, -0.15, 16.54893)
+
+[node name="DuneTop6" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(3.91347, 0, 1.9844, 0, 1.2, 0, -2.90159, 0, 2.67643, 42.90413, 0.2, 16.54893)
+
+[node name="Dune7" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(5.32045, 0, 1.90912, 0, 0.85, 0, -1.92954, 0, 5.26413, -30.90407, -0.15, 5.02471)
+
+[node name="DuneTop7" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(3.64621, 0, 0.95973, 0, 1.2, 0, -0.97, 0, 3.6076, -30.90407, 0.2, 5.02471)
+
+[node name="Dune8" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(1.42319, 0, 3.7112, 0, 0.85, 0, -4.09728, 0, 1.28908, 23.98031, -0.15, -4.8962)
+
+[node name="DuneTop8" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(0.91587, 0, 2.48429, 0, 1.2, 0, -2.74274, 0, 0.82957, 23.98031, 0.2, -4.8962)
+
+[node name="Dune9" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(2.42195, 0, 3.76128, 0, 0.85, 0, -3.30064, 0, 2.75997, -44.65507, -0.15, -61.06933)
+
+[node name="DuneTop9" parent="Terrain/Dunes" instance=ExtResource("1_sand_terrain")]
+transform = Transform3D(1.55464, 0, 2.55628, 0, 1.2, 0, -2.24321, 0, 1.77161, -44.65507, 0.2, -61.06933)
+
+[node name="patch" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(3.8084, 0, 0.82755, 0, 0.075, 0, -1.35248, 0, 2.33028, 5.71575, 0.025, -20.51083)
+
+[node name="patch2" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(1.22058, 0, 3.01073, 0, 0.075, 0, -3.81629, 0, 0.96294, -18.70759, 0.028, 9.8722)
+
+[node name="patch3" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(2.13433, 0, 1.18811, 0, 0.075, 0, -2.03273, 0, 1.2475, 25.47567, 0.031, -2.35459)
+
+[node name="patch4" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(1.96799, 0, 1.55295, 0, 0.075, 0, -2.17739, 0, 1.40361, 20.00051, 0.034, -5.65412)
+
+[node name="patch5" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(0.46133, 0, 3.23786, 0, 0.075, 0, -2.01128, 0, 0.74267, -11.00874, 0.037, -29.68169)
+
+[node name="patch6" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(0.74568, 0, 2.04905, 0, 0.075, 0, -2.40617, 0, 0.63501, 23.71103, 0.025, 7.62813)
+
+[node name="patch7" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(1.7812, 0, 2.70712, 0, 0.075, 0, -2.59038, 0, 1.86147, -8.07565, 0.028, 18.80503)
+
+[node name="patch8" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(2.58713, 0, 0.51456, 0, 0.075, 0, -0.39195, 0, 3.39645, 27.75102, 0.031, -19.35478)
+
+[node name="patch9" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(3.42385, 0, 0.20006, 0, 0.075, 0, -0.38815, 0, 1.76475, -13.97914, 0.034, -24.78908)
+
+[node name="patch10" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(0.48513, 0, 2.92829, 0, 0.075, 0, -2.20087, 0, 0.64548, 20.70259, 0.037, 10.78658)
+
+[node name="patch11" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(0.87374, 0, 1.77897, 0, 0.075, 0, -3.27359, 0, 0.47482, -2.96964, 0.025, 20.1824)
+
+[node name="patch12" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(2.97019, 0, 0.5059, 0, 0.075, 0, -0.47404, 0, 3.16981, -32.70205, 0.028, -8.1187)
+
+[node name="patch13" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(1.88366, 0, 2.23479, 0, 0.075, 0, -3.75456, 0, 1.12119, 16.14297, 0.031, 13.57162)
+
+[node name="patch14" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(2.33324, 0, 2.09876, 0, 0.075, 0, -1.84355, 0, 2.65624, 20.64875, 0.034, 8.20446)
+
+[node name="patch15" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(0.85922, 0, 1.66317, 0, 0.075, 0, -2.48745, 0, 0.5745, 19.77742, 0.037, -22.43276)
+
+[node name="patch16" parent="Terrain" instance=ExtResource("5_nocol_dark_sand_terrain")]
+transform = Transform3D(4.18905, 0, 0.66946, 0, 0.075, 0, -1.10876, 0, 2.52929, -10.51134, 0.025, -14.2451)
+
+[node name="Cliffs" type="Node3D" parent="Terrain"]
+
+[node name="Cliff" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(30.07179, 0, 0, 0, 17.16897, 0, 0, 0, 8.2904, -89.92821, 15.16897, -82.2096)
+
+[node name="Cliff2" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(29.83732, 0, 0, 0, 13.44304, 0, 0, 0, 8.82048, -90.16268, 11.44304, -66.09871)
+
+[node name="Ledge" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(3.46786, 0, 0, 0, 4.85021, 0, 0, 0, 6.32048, -57.85749, 2.85021, -66.09871)
+
+[node name="Cliff3" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(29.7851, 0, 0, 0, 17.01448, 0, 0, 0, 12.51829, -90.2149, 15.01448, -45.75994)
+
+[node name="Cliff4" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(30.33088, 0, 0, 0, 10.59157, 0, 0, 0, 11.605, -89.66912, 8.59157, -22.63665)
+
+[node name="Cliff5" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(28.34351, 0, 0, 0, 15.44031, 0, 0, 0, 10.25487, -91.65649, 13.44031, -1.77678)
+
+[node name="Ledge2" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.13789, 0, 0, 0, 3.04241, 0, 0, 0, 7.75487, -62.17509, 1.04241, -1.77678)
+
+[node name="Cliff6" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(29.82125, 0, 0, 0, 14.553, 0, 0, 0, 8.14682, -90.17875, 12.553, 15.6249)
+
+[node name="Ledge3" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(3.43057, 0, 0, 0, 5.46675, 0, 0, 0, 5.64682, -57.92693, 3.46675, 15.6249)
+
+[node name="Cliff7" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(29.27527, 0, 0, 0, 10.30565, 0, 0, 0, 10.47366, -90.72473, 8.30565, 33.24539)
+
+[node name="Cliff8" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(27.83034, 0, 0, 0, 11.37128, 0, 0, 0, 6.89047, -92.16966, 9.37128, 49.60953)
+
+[node name="Ledge4" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.66647, 0, 0, 0, 3.84777, 0, 0, 0, 4.39047, -62.67284, 1.84777, 49.60953)
+
+[node name="Cliff9" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(30.37802, 0, 0, 0, 10.33708, 0, 0, 0, 12.79824, 89.62198, 8.33708, -77.70176)
+
+[node name="Ledge5" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(3.43737, 0, 0, 0, 3.09986, 0, 0, 0, 10.29824, 56.8066, 1.09986, -77.70176)
+
+[node name="Cliff10" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(29.19749, 0, 0, 0, 13.52248, 0, 0, 0, 11.57625, 90.80251, 11.52248, -54.32726)
+
+[node name="Ledge6" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.65349, 0, 0, 0, 2.92499, 0, 0, 0, 9.07625, 59.95153, 0.92499, -54.32726)
+
+[node name="Cliff11" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(28.24887, 0, 0, 0, 13.02092, 0, 0, 0, 10.32197, 91.75113, 11.02092, -33.42904)
+
+[node name="Ledge7" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.98443, 0, 0, 0, 3.39191, 0, 0, 0, 7.82197, 61.51783, 1.39191, -33.42904)
+
+[node name="Cliff12" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(29.15654, 0, 0, 0, 11.84124, 0, 0, 0, 9.71398, 90.84346, 9.84124, -14.3931)
+
+[node name="Ledge8" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.51175, 0, 0, 0, 2.89239, 0, 0, 0, 7.21398, 60.17516, 0.89239, -14.3931)
+
+[node name="Cliff13" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(30.23285, 0, 0, 0, 14.69763, 0, 0, 0, 12.85383, 89.76715, 12.69763, 7.17471)
+
+[node name="Ledge9" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(3.23363, 0, 0, 0, 4.28797, 0, 0, 0, 10.35383, 57.30066, 2.28797, 7.17471)
+
+[node name="Cliff14" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(30.43112, 0, 0, 0, 14.30638, 0, 0, 0, 12.58478, 89.56888, 12.30638, 31.61332)
+
+[node name="Cliff15" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(30.14479, 0, 0, 0, 11.4433, 0, 0, 0, 6.65095, 89.85521, 9.4433, 49.84905)
+
+[node name="Cliff16" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(10.34556, 0, 0, 0, 11.44662, 0, 0, 0, 25.09613, -90.15444, 9.44662, -94.90387)
+
+[node name="Cliff17" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(8.37636, 0, 0, 0, 14.76817, 0, 0, 0, 24.42028, -72.43251, 12.76817, -95.57972)
+
+[node name="Cliff18" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(10.96482, 0, 0, 0, 10.74297, 0, 0, 0, 25.2154, -54.09133, 8.74297, -94.7846)
+
+[node name="Cliff19" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(12.40143, 0, 0, 0, 10.94005, 0, 0, 0, 25.12782, -31.72508, 8.94005, -94.87218)
+
+[node name="Cliff20" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(10.18334, 0, 0, 0, 12.1215, 0, 0, 0, 23.90496, -10.14031, 10.1215, -96.09504)
+
+[node name="Cliff21" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(11.83893, 0, 0, 0, 14.10655, 0, 0, 0, 25.02901, 10.88197, 12.10655, -94.97099)
+
+[node name="Cliff22" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(9.47635, 0, 0, 0, 15.80826, 0, 0, 0, 24.07587, 31.19724, 13.80826, -95.92413)
+
+[node name="Cliff23" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(10.20554, 0, 0, 0, 10.93676, 0, 0, 0, 25.46006, 49.87913, 8.93676, -94.53994)
+
+[node name="Cliff24" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(9.79276, 0, 0, 0, 18.18802, 0, 0, 0, 22.95825, 68.87743, 16.18802, -97.04175)
+
+[node name="Cliff25" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(9.29066, 0, 0, 0, 13.28759, 0, 0, 0, 25.39625, 86.96085, 11.28759, -94.60375)
+
+[node name="Cliff26" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.62424, 0, 0, 0, 11.69077, 0, 0, 0, 23.82618, 97.87576, 9.69077, -96.17382)
+
+[node name="CanyonWest" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(57, 0, 0, 0, 16, 0, 0, 0, 9, -63, 14, 63)
+
+[node name="CanyonWestFar" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(51, 0, 0, 0, 16, 0, 0, 0, 34, -69, 14, 106)
+
+[node name="CanyonEast" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(57, 0, 0, 0, 17, 0, 0, 0, 43, 63, 15, 97)
+
+[node name="CanyonEnd" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(12, 0, 0, 0, 16, 0, 0, 0, 30, -6, 14, 110)
+
+[node name="Boulder" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.43571, 0, 0.64833, 0, 0.68847, 0, -0.55571, 0, 0.50833, -4.52847, 0.48847, 67.61277)
+
+[node name="Boulder2" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(1.17516, 0, 0.01436, 0, 1.07936, 0, -0.0123, 0, 1.37102, -4.64918, 0.87936, 65.01619)
+
+[node name="Boulder3" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.94225, 0, 0.5756, 0, 0.98633, 0, -0.49337, 0, 1.09929, 4.62335, 0.78633, 67.00819)
+
+[node name="Boulder4" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.56915, 0, 1.115, 0, 1.02696, 0, -0.95571, 0, 0.664, 5.03784, 0.82696, 72.43167)
+
+[node name="Boulder5" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.94728, 0, 0.83056, 0, 1.08747, 0, -0.71191, 0, 1.10516, 4.98902, 0.88747, 65.06743)
+
+[node name="Boulder6" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(1.04369, 0, 0.41562, 0, 1.01901, 0, -0.35624, 0, 1.21764, -4.50106, 0.81901, 65.66281)
+
+[node name="Plaza" type="Node3D" parent="Terrain"]
+
+[node name="Paving" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(3.25, 0, 0, 0, 0.075, 0, 0, 0, 2.6, 8, 0.045, 0)
+
+[node name="Paving2" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(2.62931, 0, -1.52824, 0, 0.075, 0, 1.9103, 0, 2.10344, 6.47214, 0.048, 4.70228)
+
+[node name="Paving3" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(1.00431, 0, -2.47275, 0, 0.075, 0, 3.09093, 0, 0.80344, 2.47214, 0.051, 7.60845)
+
+[node name="Paving4" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-1.00431, 0, -2.47275, 0, 0.075, 0, 3.09093, 0, -0.80344, -2.47214, 0.045, 7.60845)
+
+[node name="Paving5" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-2.62931, 0, -1.52824, 0, 0.075, 0, 1.9103, 0, -2.10344, -6.47214, 0.048, 4.70228)
+
+[node name="Paving6" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-3.25, 0, 0, 0, 0.075, 0, 0, 0, -2.6, -8, 0.051, 0)
+
+[node name="Paving7" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-2.62931, 0, 1.52824, 0, 0.075, 0, -1.9103, 0, -2.10344, -6.47214, 0.045, -4.70228)
+
+[node name="Paving8" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-1.00431, 0, 2.47275, 0, 0.075, 0, -3.09093, 0, -0.80344, -2.47214, 0.048, -7.60845)
+
+[node name="Paving9" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(1.00431, 0, 2.47275, 0, 0.075, 0, -3.09093, 0, 0.80344, 2.47214, 0.051, -7.60845)
+
+[node name="Paving10" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(2.62931, 0, 1.52824, 0, 0.075, 0, -1.9103, 0, 2.10344, 6.47214, 0.045, -4.70228)
+
+[node name="Paving11" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(3.1, 0, 0, 0, 0.075, 0, 0, 0, 2.6, 13.5, 0.045, 0)
+
+[node name="Paving12" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(2.86403, 0, -0.99498, 0, 0.075, 0, 1.18632, 0, 2.40209, 12.47237, 0.048, 5.16623)
+
+[node name="Paving13" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(2.19203, 0, -1.83848, 0, 0.075, 0, 2.19203, 0, 1.83848, 9.54594, 0.051, 9.54594)
+
+[node name="Paving14" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(1.18632, 0, -2.40209, 0, 0.075, 0, 2.86403, 0, 0.99498, 5.16623, 0.045, 12.47237)
+
+[node name="Paving15" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(0, 0, -2.6, 0, 0.075, 0, 3.1, 0, 0, 0, 0.048, 13.5)
+
+[node name="Paving16" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-1.18632, 0, -2.40209, 0, 0.075, 0, 2.86403, 0, -0.99498, -5.16623, 0.051, 12.47237)
+
+[node name="Paving17" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-2.19203, 0, -1.83848, 0, 0.075, 0, 2.19203, 0, -1.83848, -9.54594, 0.045, 9.54594)
+
+[node name="Paving18" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-2.86403, 0, -0.99498, 0, 0.075, 0, 1.18632, 0, -2.40209, -12.47237, 0.048, 5.16623)
+
+[node name="Paving19" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-3.1, 0, 0, 0, 0.075, 0, 0, 0, -2.6, -13.5, 0.051, 0)
+
+[node name="Paving20" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-2.86403, 0, 0.99498, 0, 0.075, 0, -1.18632, 0, -2.40209, -12.47237, 0.045, -5.16623)
+
+[node name="Paving21" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-2.19203, 0, 1.83848, 0, 0.075, 0, -2.19203, 0, -1.83848, -9.54594, 0.048, -9.54594)
+
+[node name="Paving22" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(-1.18632, 0, 2.40209, 0, 0.075, 0, -2.86403, 0, -0.99498, -5.16623, 0.051, -12.47237)
+
+[node name="Paving23" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(0, 0, 2.6, 0, 0.075, 0, -3.1, 0, 0, 0, 0.045, -13.5)
+
+[node name="Paving24" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(1.18632, 0, 2.40209, 0, 0.075, 0, -2.86403, 0, 0.99498, 5.16623, 0.048, -12.47237)
+
+[node name="Paving25" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(2.19203, 0, 1.83848, 0, 0.075, 0, -2.19203, 0, 1.83848, 9.54594, 0.051, -9.54594)
+
+[node name="Paving26" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(2.86403, 0, 0.99498, 0, 0.075, 0, -1.18632, 0, 2.40209, 12.47237, 0.045, -5.16623)
+
+[node name="RoadPaving" parent="Terrain/Plaza" instance=ExtResource("3_nocol_sandstone_terrain")]
+transform = Transform3D(3.25, 0, 0, 0, 0.075, 0, 0, 0, 20, 0, 0.045, 30)
+
+[node name="Spring" type="Node3D" parent="Terrain/Plaza"]
+
+[node name="Kerb" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.91994, 0, 0.41575, 0, 0.45, 0, -2.22092, 0, 0.17221, 4.80417, 0.3, 1.98995)
+
+[node name="Kerb2" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.22092, 0, 0.17221, 0, 0.45, 0, -0.91994, 0, 0.41575, 1.98995, 0.3, 4.80417)
+
+[node name="Kerb3" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(2.22092, 0, -0.17221, 0, 0.45, 0, 0.91994, 0, 0.41575, -1.98995, 0.3, 4.80417)
+
+[node name="Kerb4" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.91994, 0, -0.41575, 0, 0.45, 0, 2.22092, 0, 0.17221, -4.80417, 0.3, 1.98995)
+
+[node name="Kerb5" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(-0.91994, 0, -0.41575, 0, 0.45, 0, 2.22092, 0, -0.17221, -4.80417, 0.3, -1.98995)
+
+[node name="Kerb6" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(-2.22092, 0, -0.17221, 0, 0.45, 0, 0.91994, 0, -0.41575, -1.98995, 0.3, -4.80417)
+
+[node name="Kerb7" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(-2.22092, 0, 0.17221, 0, 0.45, 0, -0.91994, 0, -0.41575, 1.98995, 0.3, -4.80417)
+
+[node name="Kerb8" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(-0.91994, 0, 0.41575, 0, 0.45, 0, -2.22092, 0, -0.17221, 4.80417, 0.3, -1.98995)
+
+[node name="SpringStone" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.83149, 0, 0.34442, 0, 0.9, 0, -0.34442, 0, 0.83149, 0, 0.7, 0)
+
+[node name="SpringStoneTop" parent="Terrain/Plaza/Spring" instance=ExtResource("2_sandstone_terrain")]
+transform = Transform3D(0.6, 0, 0, 0, 0.35, 0, 0, 0, 0.6, 0, 1.95, 0)
+
+[node name="DryBed" type="Node3D" parent="Terrain/Plaza/Spring"]
+
+[node name="Mud" parent="Terrain/Plaza/Spring/DryBed" instance=ExtResource("6_nocol_mud_terrain")]
+transform = Transform3D(4.68, 0, 0, 0, 0.075, 0, 0, 0, 4.68, 0, 0.065, 0)
+
+[node name="FlagVisibility" type="Node" parent="Terrain/Plaza/Spring/DryBed"]
+script = ExtResource("20_flag_visibility")
+hide_when = &"delivered_water_spirits"
+
+[node name="SpringWater" parent="Terrain/Plaza/Spring" instance=ExtResource("13_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("PlaneMesh_2")
+
+[node name="FlagVisibility" type="Node" parent="Terrain/Plaza/Spring/SpringWater"]
+script = ExtResource("20_flag_visibility")
+show_when = Array[StringName]([&"delivered_water_spirits"])
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="MayorHouse" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+script = ExtResource("14_desert_house")
+width = 10
+depth = 8
+height = 4.4
+upper_floor = true
+upper_side = 1
+wall_color = Color(0.88, 0.74, 0.52, 1)
+trim_color = Color(0.7744, 0.6512, 0.4576, 1)
+door_color = Color(0.3, 0.5, 0.35, 1)
+roof = 1
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = true
+stairs = false
+house_seed = 1
+upper_size = 0.5
+upper_height = 3.2
+
+[node name="LookoutHouse" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.69542, 0, 0.7186, 0, 1, 0, -0.7186, 0, 0.69542, -31, 0, -30)
+script = ExtResource("14_desert_house")
+width = 7.5
+depth = 6.5
+height = 4
+upper_floor = false
+upper_side = 1
+wall_color = Color(0.88, 0.74, 0.52, 1)
+trim_color = Color(0.7744, 0.6512, 0.4576, 1)
+door_color = Color(0.22, 0.48, 0.56, 1)
+roof = 0
+dome_color = Color(0.85, 0.6, 0.3, 1)
+awning = false
+stairs = true
+house_seed = 2
+roof_clutter = false
+
+[node name="House" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, -23.99982, 0, 8.73522)
+script = ExtResource("14_desert_house")
+width = 8.31173
+depth = 6.35417
+height = 3.74531
+upper_floor = false
+upper_side = 1
+wall_color = Color(0.84, 0.56, 0.4, 1)
+trim_color = Color(0.7392, 0.4928, 0.352, 1)
+door_color = Color(0.6, 0.45, 0.2, 1)
+roof = 2
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = true
+stairs = false
+house_seed = 3
+
+[node name="House2" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, -0.81915, -13.82254, 0, 19.74064)
+script = ExtResource("14_desert_house")
+width = 7.24848
+depth = 5.46689
+height = 3.68125
+upper_floor = false
+upper_side = 1
+wall_color = Color(0.94, 0.84, 0.68, 1)
+trim_color = Color(0.8272, 0.7392, 0.5984, 1)
+door_color = Color(0.22, 0.48, 0.56, 1)
+roof = 0
+dome_color = Color(0.96, 0.95, 0.9, 1)
+awning = false
+stairs = true
+house_seed = 4
+
+[node name="House3" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, 12.09959, 0, 20.9571)
+script = ExtResource("14_desert_house")
+width = 7.05127
+depth = 6.5479
+height = 3.76691
+upper_floor = true
+upper_side = 1
+wall_color = Color(0.94, 0.84, 0.68, 1)
+trim_color = Color(0.8272, 0.7392, 0.5984, 1)
+door_color = Color(0.2, 0.35, 0.6, 1)
+roof = 0
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = false
+stairs = false
+house_seed = 5
+
+[node name="House4" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.42262, 0, -0.90631, 0, 1, 0, 0.90631, 0, -0.42262, 21.1175, 0, 9.84725)
+script = ExtResource("14_desert_house")
+width = 7.92708
+depth = 5.79125
+height = 3.84085
+upper_floor = false
+upper_side = -1
+wall_color = Color(0.92, 0.78, 0.58, 1)
+trim_color = Color(0.8096, 0.6864, 0.5104, 1)
+door_color = Color(0.3, 0.5, 0.35, 1)
+roof = 0
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = true
+stairs = false
+house_seed = 6
+
+[node name="House5" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -22.80605, 0, -8.30072)
+script = ExtResource("14_desert_house")
+width = 8.47868
+depth = 5.4974
+height = 3.22868
+upper_floor = true
+upper_side = 1
+wall_color = Color(0.94, 0.84, 0.68, 1)
+trim_color = Color(0.8272, 0.7392, 0.5984, 1)
+door_color = Color(0.6, 0.45, 0.2, 1)
+roof = 0
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = true
+stairs = false
+house_seed = 7
+
+[node name="House6" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -14.89551, 0, -21.273)
+script = ExtResource("14_desert_house")
+width = 6.25439
+depth = 6.21988
+height = 3.47747
+upper_floor = true
+upper_side = -1
+wall_color = Color(0.94, 0.84, 0.68, 1)
+trim_color = Color(0.8272, 0.7392, 0.5984, 1)
+door_color = Color(0.22, 0.48, 0.56, 1)
+roof = 0
+dome_color = Color(0.85, 0.6, 0.3, 1)
+awning = true
+stairs = false
+house_seed = 8
+
+[node name="House7" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 12.00455, 0, -20.79248)
+script = ExtResource("14_desert_house")
+width = 6.05632
+depth = 6.85864
+height = 3.53029
+upper_floor = false
+upper_side = -1
+wall_color = Color(0.9, 0.68, 0.5, 1)
+trim_color = Color(0.792, 0.5984, 0.44, 1)
+door_color = Color(0.3, 0.5, 0.35, 1)
+roof = 0
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = false
+stairs = true
+house_seed = 9
+
+[node name="House8" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.42262, 0, -0.90631, 0, 1, 0, 0.90631, 0, 0.42262, 21.26492, 0, -9.916)
+script = ExtResource("14_desert_house")
+width = 7.54661
+depth = 5.1473
+height = 3.71625
+upper_floor = false
+upper_side = -1
+wall_color = Color(0.9, 0.68, 0.5, 1)
+trim_color = Color(0.792, 0.5984, 0.44, 1)
+door_color = Color(0.6, 0.45, 0.2, 1)
+roof = 0
+dome_color = Color(0.85, 0.6, 0.3, 1)
+awning = false
+stairs = false
+house_seed = 10
+
+[node name="House9" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.5, -35.69686, 0, 20.60959)
+script = ExtResource("14_desert_house")
+width = 5.80519
+depth = 5.96986
+height = 3.64868
+upper_floor = false
+upper_side = 1
+wall_color = Color(0.84, 0.56, 0.4, 1)
+trim_color = Color(0.7392, 0.4928, 0.352, 1)
+door_color = Color(0.55, 0.3, 0.22, 1)
+roof = 0
+dome_color = Color(0.85, 0.6, 0.3, 1)
+awning = true
+stairs = false
+house_seed = 11
+
+[node name="House10" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -15.41721, 0, 42.35844)
+script = ExtResource("14_desert_house")
+width = 7.32826
+depth = 6.13232
+height = 3.51916
+upper_floor = false
+upper_side = -1
+wall_color = Color(0.94, 0.84, 0.68, 1)
+trim_color = Color(0.8272, 0.7392, 0.5984, 1)
+door_color = Color(0.6, 0.45, 0.2, 1)
+roof = 0
+dome_color = Color(0.96, 0.95, 0.9, 1)
+awning = true
+stairs = true
+house_seed = 12
+
+[node name="House11" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, 13.68414, 0, 37.59686)
+script = ExtResource("14_desert_house")
+width = 7.6108
+depth = 5.17512
+height = 3.36753
+upper_floor = false
+upper_side = -1
+wall_color = Color(0.9, 0.68, 0.5, 1)
+trim_color = Color(0.792, 0.5984, 0.44, 1)
+door_color = Color(0.3, 0.5, 0.35, 1)
+roof = 2
+dome_color = Color(0.85, 0.6, 0.3, 1)
+awning = false
+stairs = true
+house_seed = 13
+
+[node name="House12" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -36.69416, 0, -21.18538)
+script = ExtResource("14_desert_house")
+width = 5.97716
+depth = 5.02459
+height = 3.23641
+upper_floor = false
+upper_side = 1
+wall_color = Color(0.9, 0.68, 0.5, 1)
+trim_color = Color(0.792, 0.5984, 0.44, 1)
+door_color = Color(0.3, 0.5, 0.35, 1)
+roof = 2
+dome_color = Color(0.85, 0.6, 0.3, 1)
+awning = true
+stairs = true
+house_seed = 14
+
+[node name="House13" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -16.20352, 0, -34.74856)
+script = ExtResource("14_desert_house")
+width = 7.07971
+depth = 6.09509
+height = 3.08321
+upper_floor = true
+upper_side = -1
+wall_color = Color(0.9, 0.68, 0.5, 1)
+trim_color = Color(0.792, 0.5984, 0.44, 1)
+door_color = Color(0.3, 0.5, 0.35, 1)
+roof = 0
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = false
+stairs = true
+house_seed = 15
+
+[node name="House14" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, 32.12634, 0, -26.9572)
+script = ExtResource("14_desert_house")
+width = 7.92855
+depth = 5.07851
+height = 3.7379
+upper_floor = true
+upper_side = 1
+wall_color = Color(0.9, 0.68, 0.5, 1)
+trim_color = Color(0.792, 0.5984, 0.44, 1)
+door_color = Color(0.55, 0.3, 0.22, 1)
+roof = 0
+dome_color = Color(0.25, 0.55, 0.68, 1)
+awning = false
+stairs = true
+house_seed = 16
+
+[node name="House15" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, 0.25882, 41.2661, 0, -11.05722)
+script = ExtResource("14_desert_house")
+width = 6.65798
+depth = 5.02671
+height = 3.73961
+upper_floor = false
+upper_side = 1
+wall_color = Color(0.94, 0.84, 0.68, 1)
+trim_color = Color(0.8272, 0.7392, 0.5984, 1)
+door_color = Color(0.3, 0.5, 0.35, 1)
+roof = 0
+dome_color = Color(0.96, 0.95, 0.9, 1)
+awning = false
+stairs = false
+house_seed = 17
+
+[node name="Market" type="Node3D" parent="."]
+
+[node name="Stall" type="Node3D" parent="Market"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.5, 0, -7)
+script = ExtResource("23_prop_slot")
+kind = 5
+
+[node name="Stall2" type="Node3D" parent="Market"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.5, 0, 0.5)
+script = ExtResource("23_prop_slot")
+kind = 5
+
+[node name="Stall3" type="Node3D" parent="Market"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.5, 0, 8)
+script = ExtResource("23_prop_slot")
+kind = 5
+
+[node name="CratesAndBarrels" type="Node3D" parent="Market"]
+transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, 23.5, 0, 12.5)
+script = ExtResource("23_prop_slot")
+kind = 6
+
+[node name="CratesAndBarrels2" type="Node3D" parent="Market"]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, 23, 0, -11.5)
+script = ExtResource("23_prop_slot")
+kind = 6
+
+[node name="Lantern" type="Node3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 14.5)
+script = ExtResource("23_prop_slot")
+kind = 1
+
+[node name="Lantern2" type="Node3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -12)
+script = ExtResource("23_prop_slot")
+kind = 1
+
+[node name="Lantern3" type="Node3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 17)
+script = ExtResource("23_prop_slot")
+kind = 1
+
+[node name="Bunting" type="Node3D" parent="Market"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19, 3.4, 4)
+script = ExtResource("23_prop_slot")
+kind = 2
+length = 9
+
+[node name="Bunting2" type="Node3D" parent="Market"]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -14, 3.4, -18)
+script = ExtResource("23_prop_slot")
+kind = 2
+length = 7
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Plants" type="Node3D" parent="Props"]
+
+[node name="desert_plant" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.39816, 0, -0.91732, 0, 1, 0, 0.91732, 0, 0.39816, 16.16789, 0, 6.69696)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 10
+size = 6.6114
+lean = 0.15619
+
+[node name="desert_plant2" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.90947, 0, 0.41577, 0, 1, 0, -0.41577, 0, 0.90947, 6.69696, 0, 16.16789)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 11
+size = 8.3408
+lean = 0.38052
+
+[node name="desert_plant3" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.95267, 0, 0.30399, 0, 1, 0, -0.30399, 0, 0.95267, -6.69696, 0, 16.16789)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 12
+size = 7.64039
+lean = 0.16357
+
+[node name="desert_plant4" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.837, 0, 0.5472, 0, 1, 0, -0.5472, 0, 0.837, -16.16789, 0, 6.69696)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 13
+size = 6.63784
+lean = 0.29245
+
+[node name="desert_plant5" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.53249, 0, -0.84644, 0, 1, 0, 0.84644, 0, -0.53249, -16.16789, 0, -6.69696)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 14
+size = 7.17353
+lean = 0.42816
+
+[node name="desert_plant6" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.20265, 0, -0.97925, 0, 1, 0, 0.97925, 0, 0.20265, -6.69696, 0, -16.16789)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 15
+size = 6.91418
+lean = 0.2563
+
+[node name="desert_plant7" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.78861, 0, -0.61489, 0, 1, 0, 0.61489, 0, 0.78861, 6.69696, 0, -16.16789)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 16
+size = 8.07114
+lean = 0.36982
+
+[node name="desert_plant8" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.98075, 0, 0.19525, 0, 1, 0, -0.19525, 0, 0.98075, 16.16789, 0, -6.69696)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 17
+size = 6.71736
+lean = 0.2367
+
+[node name="desert_plant9" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.99991, 0, 0.01346, 0, 1, 0, -0.01346, 0, -0.99991, 34.05326, 0, -35.28163)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 100
+size = 8.44956
+lean = 0.56992
+
+[node name="desert_plant10" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.19902, 0, 0.98, 0, 1, 0, -0.98, 0, 0.19902, 21.99847, 0, -29.22953)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 101
+size = 7.7302
+lean = 0.29026
+
+[node name="desert_plant11" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.91026, 0, 0.41405, 0, 1, 0, -0.41405, 0, 0.91026, 14.30004, 0, -32.90512)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 102
+size = 8.02199
+lean = 0.38205
+
+[node name="desert_plant12" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.26303, 0, -0.96479, 0, 1, 0, 0.96479, 0, 0.26303, 15.07583, 0, -58.40338)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 103
+size = 6.05553
+lean = 0.24984
+
+[node name="desert_plant13" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.64089, 0, -0.76763, 0, 1, 0, 0.76763, 0, -0.64089, -49.89367, 0, 42.87817)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 104
+size = 6.10574
+lean = 0.56704
+
+[node name="desert_plant14" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.98819, 0, 0.15325, 0, 1, 0, -0.15325, 0, 0.98819, 23.87747, 0, -64.60536)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 105
+size = 6.00421
+lean = 0.52652
+
+[node name="desert_plant15" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.92084, 0, 0.38994, 0, 1, 0, -0.38994, 0, -0.92084, 57.5453, 0, -44.04632)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 106
+size = 7.01756
+lean = 0.32282
+
+[node name="desert_plant16" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.94476, 0, -0.32777, 0, 1, 0, 0.32777, 0, 0.94476, -28.24885, 0, 34.41334)
+script = ExtResource("15_desert_plant")
+kind = 0
+plant_seed = 107
+size = 6.81382
+lean = 0.43941
+
+[node name="desert_plant17" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.83863, 0, 0.5447, 0, 1, 0, -0.5447, 0, -0.83863, -29.50401, 0, -37.11681)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 200
+size = 3.61417
+
+[node name="desert_plant18" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.98949, 0, 0.14458, 0, 1, 0, -0.14458, 0, -0.98949, -30.00325, 0, -49.37659)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 201
+size = 2.88562
+
+[node name="desert_plant19" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.96243, 0, -0.27153, 0, 1, 0, 0.27153, 0, -0.96243, -50.876, 0, -48.71052)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 202
+size = 3.25696
+
+[node name="desert_plant20" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.23668, 0, -0.97159, 0, 1, 0, 0.97159, 0, -0.23668, 29.358, 0, 41.73403)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 203
+size = 4.67821
+
+[node name="desert_plant21" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.35312, 0, 0.93558, 0, 1, 0, -0.93558, 0, 0.35312, 9.58646, 0, -37.71849)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 204
+size = 2.81514
+
+[node name="desert_plant22" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.96891, 0, 0.24742, 0, 1, 0, -0.24742, 0, 0.96891, 53.87984, 0, 20.79535)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 205
+size = 2.83951
+
+[node name="desert_plant23" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.09338, 0, -0.99563, 0, 1, 0, 0.99563, 0, -0.09338, 38.89294, 0, 32.47185)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 206
+size = 3.00099
+
+[node name="desert_plant24" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.98803, 0, 0.15425, 0, 1, 0, -0.15425, 0, 0.98803, 41.91272, 0, 5.33829)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 207
+size = 3.48729
+
+[node name="desert_plant25" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.72341, 0, -0.69041, 0, 1, 0, 0.69041, 0, -0.72341, 55.43363, 0, -39.81493)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 208
+size = 3.93854
+
+[node name="desert_plant26" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.32519, 0, 0.94565, 0, 1, 0, -0.94565, 0, -0.32519, 42.01623, 0, 49.03041)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 209
+size = 3.66925
+
+[node name="desert_plant27" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.37949, 0, -0.9252, 0, 1, 0, 0.9252, 0, 0.37949, 53.17939, 0, 22.0446)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 210
+size = 3.61395
+
+[node name="desert_plant28" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.44933, 0, -0.89336, 0, 1, 0, 0.89336, 0, 0.44933, 53.09218, 0, -32.2653)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 211
+size = 3.5296
+
+[node name="desert_plant29" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.93202, 0, 0.36241, 0, 1, 0, -0.36241, 0, -0.93202, -40.28484, 0, -40.34722)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 212
+size = 3.55821
+
+[node name="desert_plant30" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.91829, 0, 0.3959, 0, 1, 0, -0.3959, 0, 0.91829, -46.74765, 0, -4.26996)
+script = ExtResource("15_desert_plant")
+kind = 1
+plant_seed = 213
+size = 4.11061
+
+[node name="desert_plant31" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.746, 0, 0.66595, 0, 1, 0, -0.66595, 0, -0.746, 33.29966, 0, -12.61229)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 300
+size = 0.48446
+
+[node name="desert_plant32" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.35004, 0, 0.93674, 0, 1, 0, -0.93674, 0, 0.35004, -3.58062, 0, -50.6101)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 301
+size = 0.58475
+
+[node name="desert_plant33" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.66495, 0, 0.74689, 0, 1, 0, -0.74689, 0, 0.66495, 41.49303, 0, -0.46858)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 302
+size = 0.38446
+
+[node name="desert_plant34" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.849, 0, -0.52839, 0, 1, 0, 0.52839, 0, -0.849, -56.37759, 0, 27.06966)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 303
+size = 0.56099
+
+[node name="desert_plant35" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.59871, 0, -0.80096, 0, 1, 0, 0.80096, 0, -0.59871, -39.07495, 0, -10.89746)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 304
+size = 0.48643
+
+[node name="desert_plant36" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.9818, 0, 0.18993, 0, 1, 0, -0.18993, 0, 0.9818, -34.04254, 0, -57.21033)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 305
+size = 0.46731
+
+[node name="desert_plant37" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.20318, 0, -0.97914, 0, 1, 0, 0.97914, 0, 0.20318, -40.58911, 0, 48.77949)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 306
+size = 0.43293
+
+[node name="desert_plant38" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.11429, 0, -0.99345, 0, 1, 0, 0.99345, 0, -0.11429, -39.47031, 0, 45.33183)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 307
+size = 0.4075
+
+[node name="desert_plant39" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.99948, 0, 0.03233, 0, 1, 0, -0.03233, 0, 0.99948, 24.847, 0, -41.11345)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 308
+size = 0.51918
+
+[node name="desert_plant40" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.77047, 0, 0.63747, 0, 1, 0, -0.63747, 0, -0.77047, 45.38244, 0, -37.35541)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 309
+size = 0.48085
+
+[node name="desert_plant41" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.15373, 0, 0.98811, 0, 1, 0, -0.98811, 0, 0.15373, 29.78385, 0, 44.85649)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 310
+size = 0.50282
+
+[node name="desert_plant42" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.92765, 0, -0.37346, 0, 1, 0, 0.37346, 0, -0.92765, 28.90344, 0, -35.97783)
+script = ExtResource("15_desert_plant")
+kind = 2
+plant_seed = 311
+size = 0.43793
+
+[node name="desert_plant43" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.79283, 0, 0.60945, 0, 1, 0, -0.60945, 0, 0.79283, -13.57996, 0, 31.49172)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 400
+size = 1
+
+[node name="desert_plant44" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.58231, 0, 0.81297, 0, 1, 0, -0.81297, 0, 0.58231, 44.23049, 0, 2.11446)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 401
+size = 1
+
+[node name="desert_plant45" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.72814, 0, 0.68543, 0, 1, 0, -0.68543, 0, 0.72814, -7.08161, 0, 25.21222)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 402
+size = 1
+
+[node name="desert_plant46" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.60067, 0, 0.7995, 0, 1, 0, -0.7995, 0, 0.60067, -39.11928, 0, -27.7403)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 403
+size = 1
+
+[node name="desert_plant47" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.01731, 0, 0.99985, 0, 1, 0, -0.99985, 0, -0.01731, -26.77353, 0, 16.3512)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 404
+size = 1
+
+[node name="desert_plant48" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.07748, 0, 0.99699, 0, 1, 0, -0.99699, 0, -0.07748, 30.85225, 0, 21.43634)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 405
+size = 1
+
+[node name="desert_plant49" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.89062, 0, -0.45475, 0, 1, 0, 0.45475, 0, 0.89062, 14.60618, 0, 30.46441)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 406
+size = 1
+
+[node name="desert_plant50" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.2021, 0, -0.97936, 0, 1, 0, 0.97936, 0, -0.2021, 24.40592, 0, -55.43457)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 407
+size = 1
+
+[node name="desert_plant51" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.08286, 0, -0.99656, 0, 1, 0, 0.99656, 0, 0.08286, -4.93692, 0, -37.76045)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 408
+size = 1
+
+[node name="desert_plant52" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.96281, 0, 0.2702, 0, 1, 0, -0.2702, 0, 0.96281, 15.84844, 0, 30.5848)
+script = ExtResource("15_desert_plant")
+kind = 3
+plant_seed = 409
+size = 1
+
+[node name="desert_plant53" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.90834, 0, 0.41823, 0, 1, 0, -0.41823, 0, -0.90834, 12.15773, 0, -57.02527)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 500
+size = 0.53689
+
+[node name="desert_plant54" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.08795, 0, 0.99612, 0, 1, 0, -0.99612, 0, -0.08795, 25.6894, 0, -43.65612)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 501
+size = 0.58129
+
+[node name="desert_plant55" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.68834, 0, 0.72539, 0, 1, 0, -0.72539, 0, -0.68834, -35.97605, 0, 40.82098)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 502
+size = 0.43282
+
+[node name="desert_plant56" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.99154, 0, 0.12977, 0, 1, 0, -0.12977, 0, 0.99154, 31.80348, 0, -36.96148)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 503
+size = 0.51763
+
+[node name="desert_plant57" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.99015, 0, 0.14002, 0, 1, 0, -0.14002, 0, -0.99015, -27.8315, 0, -61.08752)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 504
+size = 0.3784
+
+[node name="desert_plant58" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.34407, 0, -0.93895, 0, 1, 0, 0.93895, 0, -0.34407, 51.49575, 0, 5.63883)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 505
+size = 0.45756
+
+[node name="desert_plant59" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.735, 0, 0.67807, 0, 1, 0, -0.67807, 0, -0.735, -53.27192, 0, -16.96773)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 506
+size = 0.40868
+
+[node name="desert_plant60" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.82308, 0, -0.56793, 0, 1, 0, 0.56793, 0, 0.82308, 56.281, 0, 6.06214)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 507
+size = 0.56025
+
+[node name="desert_plant61" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.74108, 0, 0.67142, 0, 1, 0, -0.67142, 0, -0.74108, -49.26493, 0, 3.10182)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 508
+size = 0.38405
+
+[node name="desert_plant62" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.90796, 0, 0.41905, 0, 1, 0, -0.41905, 0, -0.90796, -29.48829, 0, -63.42967)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 509
+size = 0.51419
+
+[node name="desert_plant63" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.11365, 0, -0.99352, 0, 1, 0, 0.99352, 0, -0.11365, -43.6311, 0, 4.30886)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 510
+size = 0.52262
+
+[node name="desert_plant64" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.55917, 0, 0.82906, 0, 1, 0, -0.82906, 0, 0.55917, 40.685, 0, -59.25924)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 511
+size = 0.51318
+
+[node name="desert_plant65" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.8203, 0, 0.57193, 0, 1, 0, -0.57193, 0, 0.8203, -8.44815, 0, -40.04465)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 512
+size = 0.35239
+
+[node name="desert_plant66" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.04052, 0, 0.99918, 0, 1, 0, -0.99918, 0, -0.04052, 9.44141, 0, -54.35179)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 513
+size = 0.37159
+
+[node name="desert_plant67" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(0.94884, 0, -0.31577, 0, 1, 0, 0.31577, 0, 0.94884, 26.08539, 0, 18.79322)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 514
+size = 0.51675
+
+[node name="desert_plant68" type="Node3D" parent="Props/Plants"]
+transform = Transform3D(-0.33688, 0, 0.94155, 0, 1, 0, -0.94155, 0, -0.33688, 40.06508, 0, 49.10501)
+script = ExtResource("15_desert_plant")
+kind = 4
+plant_seed = 515
+size = 0.39475
+
+[node name="rock" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-0.05719, 0, -1.45907, 0, 1.46019, 0, 1.45907, 0, -0.05719, -47.41488, 0, 25.73921)
+
+[node name="rock2" parent="Props/Plants" instance=ExtResource("10_rock_4")]
+transform = Transform3D(-0.70934, 0, -2.91138, 0, 2.99655, 0, 2.91138, 0, -0.70934, 48.59612, 0, 32.82468)
+
+[node name="rock3" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(-1.43128, 0, 1.35849, 0, 1.97333, 0, -1.35849, 0, -1.43128, -12.62259, 0, 29.83524)
+
+[node name="rock4" parent="Props/Plants" instance=ExtResource("11_rock_5")]
+transform = Transform3D(1.89679, 0, -1.80575, 0, 2.61888, 0, 1.80575, 0, 1.89679, -11.5384, 0, -50.54545)
+
+[node name="rock5" parent="Props/Plants" instance=ExtResource("10_rock_4")]
+transform = Transform3D(1.75508, 0, -0.23132, 0, 1.77025, 0, 0.23132, 0, 1.75508, -7.70352, 0, -64.59494)
+
+[node name="rock6" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(-0.90164, 0, 0.54929, 0, 1.05578, 0, -0.54929, 0, -0.90164, 44.32538, 0, 31.74171)
+
+[node name="rock7" parent="Props/Plants" instance=ExtResource("7_rock_1")]
+transform = Transform3D(1.31971, 0, -1.98203, 0, 2.38119, 0, 1.98203, 0, 1.31971, 42.61423, 0, -51.13201)
+
+[node name="rock8" parent="Props/Plants" instance=ExtResource("11_rock_5")]
+transform = Transform3D(-0.29866, 0, -1.8594, 0, 1.88323, 0, 1.8594, 0, -0.29866, 20.30019, 0, 44.27114)
+
+[node name="rock9" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(0.3189, 0, 1.98375, 0, 2.00921, 0, -1.98375, 0, 0.3189, -34.18255, 0, 11.53362)
+
+[node name="rock10" parent="Props/Plants" instance=ExtResource("10_rock_4")]
+transform = Transform3D(0.94202, 0, -2.54407, 0, 2.71288, 0, 2.54407, 0, 0.94202, -16.08428, 0, 13.08007)
+
+[node name="rock11" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-1.27135, 0, -2.64831, 0, 2.93767, 0, 2.64831, 0, -1.27135, 56.73644, 0, -50.3048)
+
+[node name="rock12" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(-2.19562, 0, 0.58339, 0, 2.2718, 0, -0.58339, 0, -2.19562, -46.98845, 0, 7.06828)
+
+[node name="rock13" parent="Props/Plants" instance=ExtResource("7_rock_1")]
+transform = Transform3D(1.13178, 0, 1.17894, 0, 1.63427, 0, -1.17894, 0, 1.13178, 24.47266, 0, 42.41372)
+
+[node name="rock14" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-1.44292, 0, -0.67626, 0, 1.59353, 0, 0.67626, 0, -1.44292, 21.13308, 0, 24.58723)
+
+[node name="rock15" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(-1.91127, 0, 0.66499, 0, 2.02365, 0, -0.66499, 0, -1.91127, -56.60835, 0, 41.535)
+
+[node name="rock16" parent="Props/Plants" instance=ExtResource("7_rock_1")]
+transform = Transform3D(0.47626, 0, -0.95942, 0, 1.07112, 0, 0.95942, 0, 0.47626, 54.51836, 0, -17.80205)
+
+[node name="rock17" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(1.96539, 0, -1.75223, 0, 2.63308, 0, 1.75223, 0, 1.96539, 7.54808, 0, -34.62285)
+
+[node name="rock18" parent="Props/Plants" instance=ExtResource("7_rock_1")]
+transform = Transform3D(1.32309, 0, -0.87705, 0, 1.58738, 0, 0.87705, 0, 1.32309, 28.17981, 0, 36.80081)
+
+[node name="rock19" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(1.04144, 0, -0.54864, 0, 1.17711, 0, 0.54864, 0, 1.04144, 35.77808, 0, -61.05782)
+
+[node name="rock20" parent="Props/Plants" instance=ExtResource("10_rock_4")]
+transform = Transform3D(0.68931, 0, 1.76218, 0, 1.8922, 0, -1.76218, 0, 0.68931, 2.32424, 0, -16.17111)
+
+[node name="rock21" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-1.68916, 0, 1.33622, 0, 2.15378, 0, -1.33622, 0, -1.68916, 45.05802, 0, -48.00216)
+
+[node name="rock22" parent="Props/Plants" instance=ExtResource("7_rock_1")]
+transform = Transform3D(-2.40516, 0, 1.13201, 0, 2.65824, 0, -1.13201, 0, -2.40516, 15.51468, 0, -35.37718)
+
+[node name="rock23" parent="Props/Plants" instance=ExtResource("10_rock_4")]
+transform = Transform3D(-1.18258, 0, 0.47409, 0, 1.27407, 0, -0.47409, 0, -1.18258, 36.61171, 0, 38.64796)
+
+[node name="rock24" parent="Props/Plants" instance=ExtResource("7_rock_1")]
+transform = Transform3D(1.643, 0, -0.19974, 0, 1.6551, 0, 0.19974, 0, 1.643, 15.48982, 0, -28.69891)
+
+[node name="rock25" parent="Props/Plants" instance=ExtResource("11_rock_5")]
+transform = Transform3D(1.32088, 0, -1.24964, 0, 1.81833, 0, 1.24964, 0, 1.32088, 29.15648, 0, 33.70789)
+
+[node name="rock26" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(1.43355, 0, -1.39421, 0, 1.99972, 0, 1.39421, 0, 1.43355, 32.42579, 0, -52.73363)
+
+[node name="rock27" parent="Props/Plants" instance=ExtResource("11_rock_5")]
+transform = Transform3D(-0.60635, 0, 2.62162, 0, 2.69083, 0, -2.62162, 0, -0.60635, 11.41475, 0, 14.65458)
+
+[node name="rock28" parent="Props/Plants" instance=ExtResource("11_rock_5")]
+transform = Transform3D(-0.01603, 0, -1.01446, 0, 1.01459, 0, 1.01446, 0, -0.01603, 55.81343, 0, -19.21306)
+
+[node name="rock29" parent="Props/Plants" instance=ExtResource("7_rock_1")]
+transform = Transform3D(-1.46306, 0, -2.12713, 0, 2.58171, 0, 2.12713, 0, -1.46306, -8.32875, 0, 41.25911)
+
+[node name="rock30" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(-2.7829, 0, 0.12572, 0, 2.78573, 0, -0.12572, 0, -2.7829, 53.31574, 0, -37.0962)
+
+[node name="rock31" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(0.04269, 0, -2.58709, 0, 2.58745, 0, 2.58709, 0, 0.04269, 32.18458, 0, 5.8156)
+
+[node name="rock32" parent="Props/Plants" instance=ExtResource("10_rock_4")]
+transform = Transform3D(0.88533, 0, -0.94793, 0, 1.29707, 0, 0.94793, 0, 0.88533, 38.42165, 0, 10.407)
+
+[node name="rock33" parent="Props/Plants" instance=ExtResource("8_rock_2")]
+transform = Transform3D(-1.30465, 0, 0.05538, 0, 1.30582, 0, -0.05538, 0, -1.30465, -11.43336, 0, -55.50537)
+
+[node name="rock34" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-2.08352, 0, 0.53283, 0, 2.15057, 0, -0.53283, 0, -2.08352, 50.6606, 0, 4.41859)
+
+[node name="rock35" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-0.93088, 0, 0.4794, 0, 1.04708, 0, -0.4794, 0, -0.93088, 44.58235, 0, -27.64311)
+
+[node name="rock36" parent="Props/Plants" instance=ExtResource("11_rock_5")]
+transform = Transform3D(-2.31694, 0, 0.22326, 0, 2.32767, 0, -0.22326, 0, -2.31694, -12.13081, 0, 25.91076)
+
+[node name="rock37" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(1.22896, 0, -1.62588, 0, 2.0381, 0, 1.62588, 0, 1.22896, 36.50966, 0, 44.21477)
+
+[node name="rock38" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-0.70052, 0, -0.76418, 0, 1.03667, 0, 0.76418, 0, -0.70052, 48.41154, 0, -44.14955)
+
+[node name="rock39" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(-1.12577, 0, -0.62497, 0, 1.28761, 0, 0.62497, 0, -1.12577, -27.37894, 0, -19.42801)
+
+[node name="rock40" parent="Props/Plants" instance=ExtResource("9_rock_3")]
+transform = Transform3D(2.23793, 0, -1.08659, 0, 2.48777, 0, 1.08659, 0, 2.23793, 52.04176, 0, -3.91987)
+
+[node name="Interactives" type="Node3D" parent="Props"]
+
+[node name="Pot" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(-0.77929, 0, -0.62667, 0, 1, 0, 0.62667, 0, -0.77929, 19.5, 0, -9.5)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot2" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(-0.96786, 0, -0.25149, 0, 1, 0, 0.25149, 0, -0.96786, 20.2, 0, -8.6)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot3" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(0.99776, 0, 0.06688, 0, 1, 0, -0.06688, 0, 0.99776, 19, 0, 10.5)
+script = ExtResource("24_play_prop")
+kind = 2
+
+[node name="Pot4" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(-0.05952, 0, -0.99823, 0, 1, 0, 0.99823, 0, -0.05952, 20, 0, 11)
+script = ExtResource("24_play_prop")
+kind = 1
+
+[node name="Pot5" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(0.9983, 0, -0.05829, 0, 1, 0, 0.05829, 0, 0.9983, -9, 0, -19)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot6" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(-0.85694, 0, -0.51542, 0, 1, 0, 0.51542, 0, -0.85694, -8.3, 0, -19.8)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot7" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(0.80267, 0, -0.59643, 0, 1, 0, 0.59643, 0, 0.80267, 6.5, 0, 6.3)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot8" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(-0.60779, 0, 0.7941, 0, 1, 0, -0.7941, 0, -0.60779, -6.8, 0, 6)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot9" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(0.99166, 0, 0.12887, 0, 1, 0, -0.12887, 0, 0.99166, -6.2, 0, -6.6)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot10" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(0.95981, 0, 0.28065, 0, 1, 0, -0.28065, 0, 0.95981, 12, 0, -20)
+script = ExtResource("24_play_prop")
+kind = 1
+
+[node name="Pot11" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(-0.723, 0, 0.69085, 0, 1, 0, -0.69085, 0, -0.723, -21, 0, 6)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="Pot12" type="StaticBody3D" parent="Props/Interactives"]
+transform = Transform3D(0.86669, 0, 0.49885, 0, 1, 0, -0.49885, 0, 0.86669, -20.3, 0, 6.8)
+script = ExtResource("24_play_prop")
+kind = 0
+
+[node name="RooftopChest" parent="Props" instance=ExtResource("12_chest")]
+transform = Transform3D(0.69542, 0, 0.7186, 0, 1, 0, -0.7186, 0, 0.69542, -31.86232, 4.4, -30.83451)
+chest_id = &"desert_rooftop_chest"
+loot_id = &"spirit_elixir"
+loot_count = 1
+snap_to_ground = true
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="MayorCox" type="StaticBody3D" parent="NPCs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -19.5)
+script = ExtResource("25_npc")
+dialogue_file = "res://dialogue/npcs/desert_mayor.dlg"
+head_height = 1.5
+
+[node name="Collision" type="CollisionShape3D" parent="NPCs/MayorCox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_3")
+
+[node name="Mesh" type="MeshInstance3D" parent="NPCs/MayorCox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_5")
+
+[node name="Barks" type="Node" parent="NPCs/MayorCox"]
+script = ExtResource("26_npc_barks")
+
+[node name="Ama" type="StaticBody3D" parent="NPCs"]
+transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, -4.2, 0, 7.4)
+script = ExtResource("25_npc")
+dialogue_file = "res://dialogue/npcs/ama.dlg"
+head_height = 1.5
+
+[node name="Collision" type="CollisionShape3D" parent="NPCs/Ama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_3")
+
+[node name="Mesh" type="MeshInstance3D" parent="NPCs/Ama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_7")
+
+[node name="Barks" type="Node" parent="NPCs/Ama"]
+script = ExtResource("26_npc_barks")
+
+[node name="Tarek" type="StaticBody3D" parent="NPCs"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.3, 0, 3.2)
+script = ExtResource("25_npc")
+dialogue_file = "res://dialogue/npcs/tarek.dlg"
+head_height = 1.5
+
+[node name="Collision" type="CollisionShape3D" parent="NPCs/Tarek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_3")
+
+[node name="Mesh" type="MeshInstance3D" parent="NPCs/Tarek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_9")
+
+[node name="Barks" type="Node" parent="NPCs/Tarek"]
+script = ExtResource("26_npc_barks")
+
+[node name="Spawnpoints" type="Node3D" parent="."]
+
+[node name="TownSpawn" type="Area3D" parent="Spawnpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 12.5)
+script = ExtResource("27_spawnpoint")
+spawn_id = &"desert_town"
+display_name = "Desert Town"
+region_name = "The Desert"
+
+[node name="FromOutskirts" type="Node3D" parent="Spawnpoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 62)
+script = ExtResource("28_door_spawn")
+spawn_id = &"from_outskirts"
+
+[node name="Gates" type="Node3D" parent="."]
+
+[node name="OutskirtsGate" type="Area3D" parent="Gates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 70)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("29_region_gate")
+target_level = "res://world/outskirts.tscn"
+target_spawn_id = &"from_desert"
+width = 12.5
+height = 8
+
+[node name="TownArrival" type="Area3D" parent="Gates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 44)
+script = ExtResource("30_quest_trigger")
+place_id = &"desert_town"
+notice = "The Desert Town"
+
+[node name="Shape" type="CollisionShape3D" parent="Gates/TownArrival"]
+shape = SubResource("BoxShape3D_10")
+
+[node name="CloudShadows" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+script = ExtResource("31_cloud_shadows")
+height = 45
+drift_area = Vector2(140, 160)
+blob_count = 10
+
+[node name="Scatter" type="Node3D" parent="."]
+
+[node name="SandMotes" type="GPUParticles3D" parent="Scatter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -5)
+fixed_fps = 12
+script = ExtResource("32_ambient_motes")
+area_size = Vector3(110, 4, 130)
+mote_count = 70
+color = Color(1, 0.9, 0.7, 0.5)
+
+[node name="WindLines" type="GPUParticles3D" parent="Scatter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -5)
+fixed_fps = 12
+script = ExtResource("33_wind_lines")
+area_size = Vector3(120, 50, 140)
+line_thickness = 0.08
+trail_fraction = 1
+line_color = Color(1, 0.95, 0.85, 0.35)

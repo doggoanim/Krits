@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnvironmentConfig" format=3]
+
+[ext_resource type="CompressedTexture3D" path="res://assets/luts/pastry_wonderland_lut.png" id="1_lut"]
+[ext_resource type="Script" path="res://world/environment_config.gd" id="1_cfg"]
+[ext_resource type="Shader" path="res://shading/sky_painted.gdshader" id="2_sky"]
+
+[sub_resource type="FastNoiseLite" id="Noise_clouds"]
+noise_type = 3
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_clouds"]
+noise = SubResource("Noise_clouds")
+seamless = true
+
+[resource]
+script = ExtResource("1_cfg")
+sun_color = Color(1, 0.88, 0.7, 1)
+sun_energy = 1.35
+sun_shadow_blur = 0.0
+sky_shader = ExtResource("2_sky")
+sky_shader_params = {
+&"noise_tex": SubResource("NoiseTex_clouds")
+}
+ambient_energy = 0.75
+ambient_color = Color(1, 0.9, 0.78, 1)
+haze_enabled = true
+haze_color = Color(0.98, 0.88, 0.72, 1)
+haze_density = 0.003
+lantern_boost = 0.3
+brightness = 0.85
+contrast = 1.12
+saturation = 1.0
+color_correction_lut = ExtResource("1_lut")

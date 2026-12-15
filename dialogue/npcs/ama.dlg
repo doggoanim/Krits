@@ -1,0 +1,11 @@
+# Ama — carries her empty jugs to the Desert Town's dry spring every day. Format: dialogue/dialogue_parser.gd
+@speaker Ama
+@when delivered_water_spirits -> after
+
+== greet ==
+Another day, another walk to a spring with nothing in it. [sad]These jugs used to be heavy.[/sad]
+Mayor Cox says help is coming from Chesburg. I'll believe it when my feet are wet.
+
+== after ==
+[bounce]Water! Real water![/bounce] I filled all six jugs, and then I filled my hat.
+Thank you, traveler. The spring hasn't sung like this since I was little.

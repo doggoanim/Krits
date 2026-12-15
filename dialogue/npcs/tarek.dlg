@@ -1,0 +1,17 @@
+# Tarek — an old man who sits out the heat under the market awnings. Format: dialogue/dialogue_parser.gd
+@speaker Tarek
+@when delivered_water_spirits -> after
+
+== greet ==
+Sit in the shade a while, young one. The sun here bites.
+When I was a boy the spring ran so high you could hear it from the canyon. Then one summer it just... stopped.
+> What happened to it? -> story
+> I should go.
+
+== story ==
+[whisper]The old folk said the spring had a spirit in it, and the spirit got lonely.[/whisper]
+Spirits like company, you see. Like the ones sleeping in Chesburg's deep well, they say.
+
+== after ==
+Hear that? Water over stone. [sad]I didn't think I'd hear it again.[/sad]
+The spirits found friends, eh? You did a kind thing.

@@ -109,7 +109,7 @@ func _ready() -> void:
 	# A brand-new game (no spawnpoint reached yet) begins inside the player's own
 	# house instead of out in the town.
 	var starting_indoors := Game.last_spawn == &"" and not start_level_path.is_empty()
-	var first_scene: PackedScene = load(start_level_path) if starting_indoors else level_scene
+	var first_scene: PackedScene = load(start_level_path) if starting_indoors else _level_for_spawn(Game.last_spawn)
 	level = first_scene.instantiate() if first_scene else TestLevel.new()
 	add_child(level)
 	DrawDistance.apply(level)   # small things stop drawing far away (see DrawDistance)
@@ -187,7 +187,7 @@ func _ready() -> void:
 		player.teleport(start_pos if start_pos != null else level.global_position)
 		cam.global_position = player.global_position
 	else:
-		_travel_to(Game.last_spawn if Game.last_spawn != &"" else &"start")
+		_go_to_spawn(Game.last_spawn if Game.last_spawn != &"" else &"start")
 	if starting_indoors and not Game.flag(INTRO_FLAG):
 		_play_intro()
 
@@ -210,6 +210,27 @@ func _play_intro() -> void:
 	player.teleport(player.global_position)   # back to Ground, in place
 	Game.input_locked = false
 
+## The level a checkpoint lives in (see Game.spawn_info), or `level_scene` when it's unknown.
+func _level_for_spawn(id: StringName) -> PackedScene:
+	var path := Game.level_of_spawn(id)
+	if path.is_empty() or (level_scene != null and path == level_scene.resource_path):
+		return level_scene
+	var scene := load(path) as PackedScene
+	return scene if scene != null else level_scene
+
+## Puts the player at checkpoint `id`, loading its level first if it's somewhere else.
+## Call it while the screen is covered (LoadingScreen.run), as a level swap may happen.
+func _go_to_spawn(id: StringName) -> void:
+	for n in get_tree().get_nodes_in_group(&"spawnpoints"):
+		if (n as Spawnpoint).spawn_id == id and level.is_ancestor_of(n):
+			_travel_to(id)
+			return
+	var path := Game.level_of_spawn(id)
+	if not path.is_empty() and (level == null or path != level.scene_file_path):
+		_swap_level(load(path) as PackedScene, id)
+	else:
+		_travel_to(id)
+
 func _travel_to(id: StringName) -> void:
 	for n in get_tree().get_nodes_in_group(&"spawnpoints"):
 		var sp := n as Spawnpoint
@@ -223,7 +244,7 @@ func _travel_to(id: StringName) -> void:
 func _on_fast_travel_requested(id: StringName) -> void:
 	Game.input_locked = true
 	player.enter_cinematic()
-	await LoadingScreen.instance.run(func(): _travel_to(id))
+	await LoadingScreen.instance.run(func(): _go_to_spawn(id))
 	Game.input_locked = false
 
 ## A Door was used (see world/door.gd/Events.level_travel_requested). Freezes
@@ -349,7 +370,7 @@ func _respawn_after_death() -> void:
 		_gold_lost = Game.stats.lose_gold(PlayerStats.DEATH_GOLD_LOSS)
 		Game.stats.full_heal()
 		if not _respawn_in_dungeon():
-			_travel_to(Game.last_spawn if Game.last_spawn != &"" else &"start")
+			_go_to_spawn(Game.last_spawn if Game.last_spawn != &"" else &"start")
 		Music.force_muffle = false
 		Music.warped = false)
 	Game.input_locked = false

@@ -97,6 +97,20 @@ func _build_cards() -> Array[TravelCard]:
 		card.pressed.connect(_on_card_pressed.bind(card))
 		cards.append(card)
 		number += 1
+	# checkpoints you've reached in other levels (see Game.spawn_info)
+	var here_ids: Array[StringName] = []
+	for c in cards:
+		here_ids.append(c.spawn_id)
+	for id in Game.unlocked_spawns:
+		var info: Dictionary = Game.spawn_info.get(String(id), {})
+		if id in here_ids or info.is_empty():
+			continue
+		var card := TravelCard.new()
+		card.setup(number, String(info.get("name", id)), String(info.get("region", "")), TravelCard.State.AVAILABLE)
+		card.spawn_id = id
+		card.pressed.connect(_on_card_pressed.bind(card))
+		cards.append(card)
+		number += 1
 	return cards
 
 ## The cards in a horizontally scrolling row, centered, and only as wide as

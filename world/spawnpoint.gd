@@ -39,6 +39,7 @@ func _ready() -> void:
 		_build_label()
 		return
 	add_to_group(&"spawnpoints")
+	Game.note_spawn(spawn_id, owner.scene_file_path if owner != null else "", display_name, region_name)
 	collision_layer = 1 << 5
 	collision_mask = 1 << 1
 	_build_trigger()

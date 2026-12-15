@@ -21,6 +21,11 @@ var fish_log := FishLog.new()   ## every fish caught: counts and biggest / small
 var quests := QuestLog.new()   ## which quests are done; progress is derived from flags + the bag (see QuestLog)
 var unlocked_spawns: Array[StringName] = []
 var last_spawn: StringName = &""
+## Which level each checkpoint lives in, and what the travel menu calls it:
+## spawn id (String) -> {"level": res path, "name": display name, "region": region name}.
+## Filled in by every Spawnpoint as its level loads (see note_spawn), saved with the game, so
+## loading, dying and fast travel can reach a checkpoint in a level that isn't loaded.
+var spawn_info: Dictionary = {}
 var god_mode := false
 var arrival_velocity := Vector3.ZERO   ## one-shot: Main gives the player this velocity right after a level swap (see EjectPit)
 var input_locked := false   ## true during encounter transitions
@@ -62,6 +67,16 @@ func unlock_spawn(id: StringName) -> void:
 ## alone), so already-defeated overworld enemies count as undefeated again.
 ## Debug-only (see DebugTools). Doesn't bring back an enemy already
 ## queue_free()'d this session by itself — the caller reloads the scene too.
+## Called by a Spawnpoint when its level loads (see spawn_info).
+func note_spawn(id: StringName, level_path: String, display_name: String, region_name: String) -> void:
+	if level_path.is_empty():
+		return
+	spawn_info[String(id)] = {"level": level_path, "name": display_name, "region": region_name}
+
+## The level a checkpoint is in ("" if it hasn't been seen yet).
+func level_of_spawn(id: StringName) -> String:
+	return String((spawn_info.get(String(id), {}) as Dictionary).get("level", ""))
+
 func reset_cleared_enemies() -> void:
 	for key in story_flags.keys().duplicate():
 		if String(key).begins_with("cleared_"):
@@ -82,6 +97,7 @@ func delete_save(slot := -1) -> void:
 	quests.completed.clear()
 	quests.reset_baseline()
 	unlocked_spawns.clear()
+	spawn_info.clear()
 	last_spawn = &""
 	player_name = "Krits"
 
@@ -123,6 +139,7 @@ func save() -> void:
 		"stats": stats.to_dict(), "inventory": inventory.to_dict(), "hotbar": hotbar.to_dict(), "flags": story_flags, "quests": quests.to_dict(), "fish_log": fish_log.to_dict(), "bestiary": bestiary.to_dict(),
 		"spawns": unlocked_spawns.map(func(s): return String(s)),
 		"last_spawn": String(last_spawn),
+		"spawn_info": spawn_info,
 	}
 	var f := FileAccess.open(slot_path(current_slot), FileAccess.WRITE)
 	if f:
@@ -147,5 +164,7 @@ func load_game() -> bool:
 	unlocked_spawns.clear()
 	for s in parsed.get("spawns", []): unlocked_spawns.append(StringName(s))
 	last_spawn = StringName(parsed.get("last_spawn", ""))
+	var info: Variant = parsed.get("spawn_info", {})
+	spawn_info = info if info is Dictionary else {}
 	quests.evaluate()
 	return true

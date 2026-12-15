@@ -2519,7 +2519,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -72, 2.95, 0.55)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("oz_gate")
-target_level = "res://world/hub_field.tscn"
+target_level = "res://world/outskirts.tscn"
 target_spawn_id = &"from_chesburg"
 width = 5.4
 

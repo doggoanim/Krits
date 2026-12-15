@@ -264,12 +264,11 @@ applies — one `.tscn`) and use these two to keep it fast and gated:
   opens itself live — no reload needed. Hook its `opened` signal if you want
   a custom animation or sound when it falls away instead of just vanishing.
 
-Spawnpoints work the same as before for fast travel within this single map —
-`M` just teleports the player to whichever unlocked Spawnpoint you pick, no
-scene loading involved. A separate scene-per-zone setup (loading a new scene
-when the player crosses a boundary) is a different, heavier approach for
-when a single scene gets too large to keep open at once — not needed yet,
-and we can build it later if the map grows to that scale.
+Spawnpoints work the same as before for fast travel within one map — `M`
+just teleports the player to whichever unlocked Spawnpoint you pick. The game
+now also uses separate scenes per region (Chesburg, the Outskirts, the Desert
+Town; see "The world map" below): fast travel to a checkpoint in another
+region loads that region first.
 
 ## Lighting and color grading
 All of this lived as a handful of hardcoded lines in `main.gd` before (one flat
@@ -399,6 +398,51 @@ Every fire shares one look (`world/fire_fx.gd`, `FireFx`): hand-painted, stylise
 ## The living world
 
 Everything that makes Chesburg and the well feel alive is a small, separate piece: add, remove or retune each on its own.
+
+### The world map: Chesburg → Outskirts → Desert Town
+
+Three open-air levels, each its own scene, joined by walk-through `RegionGate`s (the same
+iris wipe as a door):
+
+- **`world/chesburg.tscn`** — the town. Its west gate (`FieldGate`) leads to the Outskirts.
+- **`world/outskirts.tscn`** — the countryside south of the town gate, built from the same
+  terrain blocks as Chesburg. The road runs from the gate (a `TownGate` facing the field, its
+  mist hiding the void behind) through a meadow (groves, a fenced farm, terraces with vine
+  walls up to a chest), over a river on a stone bridge (fishing: `river`), past a camp with a
+  campfire and log seats, across dry plains (a ruined watch post with pots and crates) into the
+  sand (cacti, an oasis pool with palms: fishing `lake`), and ends at a canyon pass into the
+  desert. Slimes in the meadow, spinners and piercers further south. Checkpoints:
+  *Riverside Camp* and *Dune Oasis*. Arrivals: `from_chesburg`, `from_desert`.
+- **`world/desert_town.tscn`** — the main quest's destination. Arrive from the canyon in the
+  north (the `TownArrival` QuestTrigger sets `reached_desert_town`); adobe houses ring a paved
+  plaza with the town's dry spring in the middle, a market street to the east (stalls, crates,
+  bunting, Tarek in the shade) and Mayor Cox's domed house to the south. Delivering the water
+  spirits (`delivered_water_spirits`) swaps the cracked bed for water (`FlagVisibility`). One
+  house has an outside stair and a chest on its roof. Its own lighting: `LevelEnvironment`
+  with `world/desert_lighting.tres` (warmer sun, sandy haze). Checkpoint: *Desert Town*.
+  The three villagers (Mayor Cox, Ama, Tarek) are capsule stand-ins until they have models;
+  their talk is in `dialogue/npcs/desert_mayor.dlg`, `ama.dlg`, `tarek.dlg` and their barks in
+  `data/barks.cfg`.
+
+**Desert pieces** (all `@tool`, rebuilt live from their exports):
+- Terrain: `sand_terrain.glb`, `sandstone_terrain.glb`, `dry_grass_terrain.glb` (with
+  collision) and `nocol_sand_`, `nocol_dark_sand_`, `nocol_sandstone_`, `nocol_dry_grass_`,
+  `nocol_mud_terrain.glb` (decals), in `assets/world/terrain/`. Same unit cubes as the grass and
+  rock pieces; their textures are the original hand-drawn ones recoloured
+  (`tools/level_gen/make_terrain.py`).
+- `DesertHouse` (`world/desert_house.gd`) — an adobe house: size, an optional upper storey,
+  parapet / dome / plain roof, colours, a striped awning, an outside stair to the roof (you can
+  climb it), roof clutter, and `house_seed` to reshuffle windows and shutters. Door on +Z.
+- `DesertPlant` (`world/desert_plant.gd`) — palm, saguaro, barrel cactus, prickly pear or dry
+  scrub; `plant_seed` varies the shape. Looks in `DesertProps` (`world/desert_props.gd`).
+
+**Checkpoints across levels** — every `Spawnpoint` records which level it is in
+(`Game.spawn_info`, saved). Loading a save starts in the level of your last checkpoint, dying
+takes you back there even from another level, and fast travel lists every checkpoint you've
+reached in any level (the ones elsewhere load their level first).
+
+The two new levels were laid out by the scripts in `tools/level_gen/` (see its README);
+re-running one overwrites its scene, so edit the scenes in Godot from here on.
 
 ### Chesburg
 
