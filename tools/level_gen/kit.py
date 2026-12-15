@@ -1,5 +1,5 @@
 """Building blocks for generated outdoor levels in Chesburg's style: stretched terrain cubes
-(rock bodies with grass / sand caps), decals, ladders, vine walls, plank bridges, moving
+(rock bodies with grass / sand / snow caps), decals, ladders, vine walls, plank bridges, moving
 platforms, bounce mushrooms and chests. Every solid piece is also stamped into a Field, so
 scattering later knows where the ground is."""
 import math
@@ -27,12 +27,15 @@ class Kit:
         self.DIRT = ter('dirt_terrain', 'dirt')
         self.ROCK = ter('rock_terrain', 'rock')
         self.STONE = ter('sandstone_terrain', 'stone')
+        self.SNOW = ter('snow_terrain', 'snow')
         # decals: no collision, only change what the ground is
         self.NC_GRASS = ter('nocol_darkened_grass_terrain', 'grass', False)
         self.NC_DRY = ter('nocol_dry_grass_terrain', 'dry', False)
         self.NC_SAND = ter('nocol_sand_terrain', 'sand', False)
         self.NC_SAND_DARK = ter('nocol_dark_sand_terrain', 'sand', False)
         self.NC_ROCK = ter('nocol_rock_terrain', 'rock', False)
+        self.NC_STONE = ter('nocol_sandstone_terrain', 'stone', False)
+        self.NC_SNOW = ter('nocol_snow_terrain', 'snow', False)
         self.NC_DIRT = ter('nocol_dirt_terrain', 'dirt', False)
         self.NC_MUD = ter('nocol_mud_terrain', 'dirt', False)
         self._vine_mat = None

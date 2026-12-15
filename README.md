@@ -410,9 +410,10 @@ iris wipe as a door):
 - **`world/chesburg.tscn`** — the town. Its west gate (`FieldGate`) leads to the Outskirts.
 - **`world/outskirts.tscn`** — the countryside round the town gate: a valley about 500 x 520 m
   with an uneven outline (bays hold the mountains), built from the same terrain blocks as
-  Chesburg in tiers. It is ringed by a range of tall natural peaks (`RockMass`, 90-200 m, rock
-  and snow in the north and west, sandstone round the basin) with foothills, a far higher range
-  behind it for the skyline and an invisible wall behind that. North (y 0): the meadow by the
+  Chesburg in tiers. It is ringed by a range of tall block peaks (70-145 m: broad front walls
+  with higher parts set back behind them, strata of grass along the cliffs, snow on top; rock in
+  the north and west, sandstone round the basin) with foothills, a far higher range behind it for
+  the skyline and an invisible wall behind that. North (y 0): the meadow by the
   gate (a `TownGate` facing the field), the NW woods (shelves up the west side of Chesburg's
   hill to an alcove) and the NE mushroom forest (giant bounce mushrooms up to a treetop walk of
   rock stumps and plank bridges). Up a ramp, the plateau (y 4) with a fenced farm. The river
@@ -427,14 +428,19 @@ iris wipe as a door):
   hoodoo forest (hop up twelve pillars to the Needle) and the great arch over the road (ledges
   up its west leg), ending at a canyon pass into the desert.
   Four mountains have a platforming route up them, each move checked against the player's
-  reach and played through with the real player (see tools/level_gen/route.py):
-  **Grey Peak** (126 m, the long one: ledges, a vine, sheer steps for a pound jump, the
-  *Grey Peak Shoulder* checkpoint, a long jump, loose ledges, vines across gaps, the *Grey Peak
-  Eyrie* checkpoint, an updraft, a knife-edge ridge, more loose rock, a last sheer step);
-  **the West Ridge** (95 m: a long jump, two updrafts, loose rock, sheer steps, the *West Ridge
-  Saddle* checkpoint, the crest); **the Twins** (up the west spire, 74 m, on giant mushrooms and
-  vines, across a plank bridge in the sky to *The Sky Bridge* checkpoint on the east spire and
-  up that, 92 m); **Toadstool Peak** (82 m, bounced up from ledge to ledge by giant mushrooms).
+  reach and played through with the real player (see tools/level_gen/route.py). Each is a
+  cluster of rock columns, each turned and set off its own way: sheer cliffs from foot to top on
+  some sides, terraces at all heights on others, side towers, an arch, needles, buttresses,
+  jutting roofs and strata; the climb goes up the faces on ledges and ribs and over the
+  terraces between them. **Grey Peak** (126 m, the long one: ledge pillars, a vine to the
+  first terrace, sheer steps for a pound jump, the *Grey Peak Shoulder* checkpoint, a long jump,
+  loose blocks, a vine across a gap, the *Grey Peak Eyrie* checkpoint, an updraft up a 27 m
+  cliff, a knife-edge, more loose rock, a last sheer step); **the West Ridge** (95 m, long north
+  to south: a long jump, a vine and two updrafts up to terraces, loose rock, sheer steps, the
+  *West Ridge Saddle* checkpoint, the crest); **the Twins** (up the west spire, 74 m, on
+  giant mushrooms and vines, across a plank bridge in the sky to *The Sky Bridge* checkpoint on
+  the east spire and up that, 92 m); **Toadstool Peak** (82 m, bounced up from terrace to
+  terrace by giant mushrooms).
   A dirt path leads from the road to each one's foot. Sixteen chests, one at the end of each
   climb. Slimes in the north, spinners and piercers further south. Checkpoints: *Gorge Camp*,
   *Grey Peak Foot*, *Lakeside*, *Old Fort*, *Dune Oasis* and the four on the mountains.
@@ -465,15 +471,10 @@ iris wipe as a door):
   `phase` puts neighbours out of step. Its top is at its origin, and it carries the player.
 - Giant mushrooms: a `PlayProp` set to MUSHROOM, scaled up, with a higher `mushroom_bounce`
   (the Outskirts' are 2.2-2.8x with 1.9: about 10 m of bounce).
-- `RockMass` (`world/rock_mass.gd`) — natural rock (a mountain, a crag, a ledge jutting out of
-  a cliff, a pillar) built from stacked rings of outline points (`points`, `ring_size`, bottom
-  ring first, the top ring its top surface), with faceted, slanting sides instead of a cube's.
-  Faces use the terrain cubes' own materials: rock or sandstone sides, the cap (grass, dry
-  grass, sand) on anything flat enough to stand on, snow above `snow_above`. Its mesh and
-  trimesh collision are built when it loads; TerrainBatch merges all of them in a patch.
-- `CrumblingLedge` (`world/crumbling_ledge.gd`) — a loose slab (a paler shade of the rock):
-  stand on it and it shudders for `delay`, then drops (not solid) and grows back after
-  `respawn`. `reset()` puts it back at once.
+- `CrumblingLedge` (`world/crumbling_ledge.gd`) — a loose block of rock (`size`, its top at the
+  origin): a terrain cube like the cliff's, but bare and a shade paler. Stand on it and it
+  shudders for `delay`, then drops (not solid) and grows back after `respawn`. `reset()` puts it
+  back at once.
 - `Updraft` (`world/updraft.gd`) — a column of rising wind (`radius`, `height` from its foot):
   while you're in the air in it, it carries you up at `lift_speed`, and pulls you back to its
   middle while you aren't steering. Streaks and leaves rise in it.
@@ -488,7 +489,8 @@ jump off a vine kicks you 1.6 m up and 7 m/s away. tools/level_gen/route.py hold
   collision) and `nocol_sand_`, `nocol_dark_sand_`, `nocol_sandstone_`, `nocol_dry_grass_`,
   `nocol_mud_terrain.glb` (decals), in `assets/world/terrain/`. Same unit cubes as the grass and
   rock pieces; their textures are the original hand-drawn ones recoloured
-  (`tools/level_gen/make_terrain.py`).
+  (`tools/level_gen/make_terrain.py`), as are the snow caps for high rock (`snow_terrain.glb`,
+  `nocol_snow_terrain.glb`).
 - `DesertHouse` (`world/desert_house.gd`) — an adobe house: size, an optional upper storey,
   parapet / dome / plain roof, colours, a striped awning, an outside stair to the roof (you can
   climb it), roof clutter, and `house_seed` to reshuffle windows and shutters. Door on +Z.
@@ -541,7 +543,7 @@ Procedural props are built from many little `HouseParts` / `PlayProps` meshes, a
 `DrawDistance.apply(level)` (`world/draw_distance.gd`) runs on every level Main loads. Small things stop drawing past a distance that grows with their size (under 0.5 m: 35 m, under 1.5 m: 60 m, under 4 m: 110 m, bigger: always), and parts under 0.25 m cast no sun shadow. An instanced scene (a house model, an NPC) is sized as one object, so its pieces never vanish separately. Placed props (instanced scenes: trees, carts) also stop at 180 m under 12 m (`PROP_TIERS`), except terrain under a `TerrainBatch` root. Opt a node out with the meta `always_draw`, or give it its own visibility range. The KillerFish's body hides and stops posing beyond 45 m (`EldritchBody.AWAKE_DISTANCE`). Smashables and stomp zones only run their per-frame check while the player is inside their area. Graphics settings have a Shadow Quality option (Low: 2 cascades, Medium: 4 unblended, High: 4 blended, the default). Procedural spheres, capsules and tori set low segment counts (`HouseParts.sphere_mesh()`); Godot's defaults are thousands of triangles each.
 
 ### Batched terrain
-Generated levels are built from hundreds of copies of the same few terrain cubes. `TerrainBatch.apply(level)` (`world/terrain_batch.gd`, run by Main on every level after the toon materials) turns the copies of one cube under a node in the `batch_terrain` group into one `MultiMeshInstance3D` per 128 m patch: same look, same collision (the originals stay, hidden), far fewer draw calls (the Outskirts' Terrain node is in the group). Pieces with their own draw distance and lone copies are left alone. One-off meshes can opt in to a second pass with the meta `merge_static` (every `RockMass` does): all of them in a patch are copied into one mesh per material, so a whole mountain range is a handful of draw calls. Don't put anything that moves or toggles its visibility under such a node (`CrumblingLedge`s, `Updraft`s and `MovingPlatform`s are fine: they're not cubes and don't opt in).
+Generated levels are built from hundreds of copies of the same few terrain cubes. `TerrainBatch.apply(level)` (`world/terrain_batch.gd`, run by Main on every level after the toon materials) turns the copies of one cube under a node in the `batch_terrain` group into one `MultiMeshInstance3D` per 128 m patch: same look, same collision (the originals stay, hidden), far fewer draw calls (the Outskirts' Terrain node is in the group). Pieces with their own draw distance and lone copies are left alone. A mesh that moves on its own opts out with the meta `no_batch` (a `CrumblingLedge`'s cube does). Don't put anything else that moves or toggles its visibility under such a node (`Updraft`s and `MovingPlatform`s are fine: they're not cubes).
 
 ### Stepped (choppy) animation
 

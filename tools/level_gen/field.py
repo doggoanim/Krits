@@ -7,7 +7,7 @@ pieces, ramps, water) so nothing gets scattered there."""
 import math
 import numpy as np
 
-ZONES = ['none', 'grass', 'dry', 'sand', 'rock', 'stone', 'dirt', 'road', 'water', 'wood']
+ZONES = ['none', 'grass', 'dry', 'sand', 'rock', 'stone', 'dirt', 'road', 'water', 'wood', 'snow']
 Z = {name: i for i, name in enumerate(ZONES)}
 
 

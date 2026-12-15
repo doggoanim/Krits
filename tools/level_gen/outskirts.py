@@ -2,7 +2,7 @@
 desert. Re-running it overwrites the scene (see README).
 
 Map (north is +Z, the Chesburg gate at (0, 0, 120) facing south). The valley is ringed by a
-range of tall peaks (rock in the north, sandstone round the basin) following an uneven
+range of tall block peaks (rock in the north, sandstone round the basin) following an uneven
 outline with bays; a far, higher, snowier range stands behind it.
 
      THE TWINS (two spires,   NW WOODS     | CHESBURG'S |  NE MUSHROOM FOREST   TOADSTOOL
@@ -19,9 +19,10 @@ outline with bays; a far, higher, snowier range stands behind it.
                               canyon pass -> the Desert Town
 
 The road climbs and drops through the tiers on ramps; other ramps, stairs and ladders join
-the tiers elsewhere. Every climb ends at a chest. The four mountains are natural rock
-(rock.py) with routes of platforming up them (route.py), each link checked against the
-player's reach; set ROUTE_TESTS=<file> to write those links out for the harness to play."""
+the tiers elsewhere. Every climb ends at a chest. The four mountains are clusters of rock
+columns in the level's block style (rock.py) with routes of platforming up them (route.py),
+each link checked against the player's reach; set ROUTE_TESTS=<file> to write those links out
+for the harness to play."""
 import os
 import json
 import math
@@ -292,28 +293,22 @@ for i in range(7):
     K.block(STONE, x - h * 0.6, x + h * 0.6, B - 0.2, B + h, z - h * 0.7, z + h * 0.7, parent=CN, yaw=rng.uniform(0, 60), name='Boulder')
 
 # ================================================================== mountains you can climb
-# Natural rock (rock.Massif) with a route of platforming round and up each (route.Route); spurs
-# grown on afterwards only where they keep clear of the route. Each ends at a chest.
+# Each is a cluster of rock columns (rock.Mountain) with a route of platforming up it
+# (route.Route); the route settles each column's height as it gets onto its top, so the
+# terraces are where the climb goes. A layout whose route doesn't work out is tried again with
+# the next seed. Once every route is in, the columns nobody climbs get their heights, and side
+# towers, needles, buttresses, roofs and fallen blocks grow on wherever they keep clear of all
+# of them. Each climb ends at a chest.
 M = 'Terrain/Mountains'
 ROUTES = []
+MOUNTAINS = []   # (mountain, name, rng)
 
 
-def finish(r):
-    """Up to within a sheer step of the top, then onto it."""
-    while r.M.top - r.cur.top > 4.6:
-        left = r.M.top - r.cur.top
-        if left > 9.0:
-            r.vine(min(left - 4.0, 8.0), leap=True)
-        else:
-            r.hop(min(r.rng.uniform(1.2, 1.6), left - 3.0), r.rng.uniform(1.4, 2.0))
-    r.summit_rib()
-    return r.summit()
-
-
-def summit_chest(r, name, cid, loot, count=1):
-    top = r.summit()
-    K.chest(name, top.cx, top.top + 0.2, top.cz, rng.uniform(0, 360), cid, loot, count)
-    return top
+def in_valley(x, z, margin=4.0):
+    """Inside the valley's outline, at least `margin` from the range line."""
+    if not R.contains(VALLEY, x, z):
+        return False
+    return all(math.hypot(x - px, z - pz) >= margin for (px, pz) in RANGE_LINE)
 
 
 def big():
@@ -321,140 +316,221 @@ def big():
     return dict(size=6.4, aspect=1.2)
 
 
-# Grey Peak, the long climb, on the plateau's west end (126 m): ledges, a vine, sheer steps,
-# the Shoulder (a checkpoint), a long jump, loose ledges, vines across gaps, the Eyrie (another
-# checkpoint), an updraft, a knife-edge ridge, more loose rock and a last sheer step.
-rg = random.Random(41)
-grey = R.Mountain(R.Massif(rg, -178.0, 68.0, [(-14, 50), (4, 47), (14, 43.5), (26, 39.5), (38, 35.5), (50, 31.5), (62, 27.5),
-                                              (74, 23.5), (86, 19.5), (98, 15.5), (108, 12), (116, 9), (122, 7), (126, 6)],
-                           n=22, rough=0.22, aspect=1.15, heading=0.5, lean=(8, -5), crag=0.09, twist=0.9, step=6.0))
-g = Route(K, 'GreyPeak', grey, rg, parent=M, dir=1, cap='grass', snow=SNOW)
-GREY_FOOT = g.start(0.0, 4.0)
-g.hops(4, rise=(1.1, 1.5))
-g.vine(9)
-g.hops(3)
-g.high(3.8)
-g.high(4.1)
-g.hops(2, size=(4.0, 4.6))
-g.checkpoint(g.rest(1.2, 1.6, size=8.0), 'outskirts_grey_shoulder', 'Grey Peak Shoulder', REGION)
-g.hop(0.2, 1.6, size=3.6, aspect=2.2)
-g.long()
-g.crumbles(5)
-g.vine(6, leap=True)
-g.vine(5.5, leap=True)
-g.hops(3)
-g.checkpoint(g.rest(1.2, 1.8, size=8.0), 'outskirts_grey_eyrie', 'Grey Peak Eyrie', REGION)
-g.updraft(30)
-g.hops(2)
-g.ridge(5)
-g.high(4.2)
-g.crumbles(4, rise=(0.6, 1.0))
-g.vine(7, leap=True)
-finish(g)
-grey.add_spurs(R.spurs(rg, grey.main, 6, [110, 160, 200, 250, 300, 340]), g)
-grey.write(K, 'GreyPeak', M, cap='grass', snow=SNOW)
-summit_chest(g, 'ChestGreyPeak', 'outskirts_peak_chest', 'steel_sword')
-ROUTES.append(g)
+def climb(name, seed, spine, ground, cols, plan, cap="grass", dir=1, tries=80):
+    """Tries layouts (cols(rng) -> column footprints round `spine`) until `plan(route)` gets
+    up one. Returns (mountain, route, rng)."""
+    for k in range(tries):
+        r = random.Random(seed * 1000 + k)
+        mtn = R.Mountain(spine[0], spine[1], cols(r), ground, 'rock', cap, SNOW)
+        route = Route(K, name, mtn, r, parent=M, dir=dir)
+        try:
+            plan(route)
+        except AssertionError as e:
+            print('  %s layout %d: %s' % (name, k, e))
+            continue
+        print('%s: layout %d, top %.1f m, %d links, terraces at %s' % (name, k, mtn.top, len(route.links),
+                                                                         ', '.join('%.0f' % c.y1 for c in route.settled)))
+        ROUTES.append(route)
+        MOUNTAINS.append((mtn, name, r))
+        return mtn, route, r
+    raise SystemExit('%s: no layout worked out' % name)
 
-# The West Ridge above the plains (95 m, long north to south): ledges, a long jump, an updraft,
-# loose rock, sheer steps, the Saddle (a checkpoint), a second updraft, the crest, a vine.
-rw = random.Random(52)
-ridge = R.Mountain(R.Massif(rw, -184.0, -62.0, [(-14, 33), (0, 31), (12, 28), (24, 25), (36, 22), (48, 19), (60, 16), (72, 13),
-                                                (82, 10.5), (90, 8.5), (95, 7.5)],
-                            n=22, rough=0.2, aspect=1.7, heading=math.pi / 2, lean=(-6, 4), crag=0.09, twist=0.6, step=6.0))
-w = Route(K, 'WestRidge', ridge, rw, parent=M, dir=-1, cap='dry', snow=SNOW)
-RIDGE_FOOT = w.start(0.0, 0.0)
-w.hops(3)
-w.hop(0.3, 1.6, size=3.6, aspect=2.2)
-w.long()
-w.hop(1.0, 1.6)
-w.updraft(22)
-w.crumbles(5)
-w.high(3.6)
-w.high(4.0)
-w.checkpoint(w.rest(1.0, 1.6, size=8.0), 'outskirts_ridge_saddle', 'West Ridge Saddle', REGION)
-w.updraft(24)
-w.ridge(6)
-w.crumbles(4)
-w.vine(7, leap=True)
-finish(w)
-ridge.add_spurs(R.spurs(rw, ridge.main, 6, [60, 120, 170, 200, 250, 300], height=(0.3, 0.55)), w)
-ridge.write(K, 'WestRidge', M, cap='dry', snow=SNOW)
-summit_chest(w, 'ChestWestRidge', 'outskirts_ridge_chest', 'round_shield')
-ROUTES.append(w)
 
-# The Twins in the north-west woods: up the west spire (74 m) on giant mushrooms and vines,
-# over a plank bridge in the sky to a ledge on the east one, and up that (92 m) to the top.
-rt = random.Random(63)
-west_twin = R.Mountain(R.Massif(rt, -164.0, 168.0, [(-14, 28), (0, 26.5), (10, 24), (20, 21.5), (30, 19), (40, 16.5), (50, 14),
-                                                    (60, 11.5), (68, 9), (74, 7.5)],
-                                n=20, rough=0.2, aspect=1.1, heading=0.3, lean=(4, 3), crag=0.1, twist=1.0, step=6.0))
-east_twin = R.Mountain(R.Massif(rt, -122.0, 210.0, [(-14, 27), (0, 25.5), (12, 23), (24, 20.5), (36, 18), (48, 15.5), (60, 13),
-                                                    (72, 10.5), (82, 8.5), (88, 7), (92, 6)],
-                                n=20, rough=0.2, aspect=1.15, heading=-0.6, lean=(-3, 4), crag=0.1, twist=0.8, step=6.0))
-t = Route(K, 'WestTwin', west_twin, rt, parent=M, dir=1, cap='grass', snow=SNOW)
-TWIN_FOOT = t.start(-0.4, 0.0)
-t.hops(2)
-t.hop(1.0, 1.6, **big())
-t.mushroom(8.0)
-t.hops(2)
-t.vine(8)
-t.vine(5.5, leap=True)
-t.hop(1.0, 1.6, **big())
-t.mushroom(8.5)
-t.hops(2)
-t.vine(8)
-west_top = finish(t)
-e = Route(K, 'EastTwin', east_twin, rt, parent=M, dir=-1, cap='grass', snow=SNOW)
-bx, bz = R.centroid([(p[0], p[2]) for p in west_twin.main.rings[-1]])
-ex_, ez_ = east_twin.main.section(west_twin.top)[:2]
-perch = e.perch(math.atan2(bz - ez_, bx - ex_), west_twin.top, size=7.0)
-e.checkpoint(perch, 'outskirts_sky_bridge', 'The Sky Bridge', REGION)
-# the bridge: from the edge of the west spire's top to the edge of the perch, level
-ux, uz, dist = west_top.toward(perch)
-p0 = (west_top.cx + ux * (west_top.edge(ux, uz) - 0.3), west_twin.top + 0.03, west_top.cz + uz * (west_top.edge(ux, uz) - 0.3))
-p1 = (perch.cx - ux * (perch.edge(-ux, -uz) - 0.3), west_twin.top + 0.03, perch.cz - uz * (perch.edge(-ux, -uz) - 0.3))
-K.plank_bridge(p0, p1, width=2.2, parent=t.parent, name='SkyBridge')
-t.cur = west_top
-t.walk_to(perch, t._path((p0[0], p0[2], west_twin.top + 0.1), (p1[0], p1[2], west_twin.top + 0.1)))
-e.hops(2)
-e.vine(6, leap=True)
-e.crumbles(3)
-finish(e)
-for (mtn, r, ang) in ((west_twin, t, [100, 160, 220, 300]), (east_twin, e, [40, 120, 200, 280])):
-    mtn.add_spurs(R.spurs(rt, mtn.main, 4, ang, height=(0.3, 0.55)), r)
-west_twin.write(K, 'WestTwin', M, cap='grass', snow=SNOW)
-east_twin.write(K, 'EastTwin', M, cap='grass', snow=SNOW)
-summit_chest(e, 'ChestTwinPeak', 'outskirts_nw_peak_chest', 'apprentice_staff')
-ROUTES += [t, e]
+# Grey Peak, the long climb, on the plateau's west end (~126 m): ledges up a pillar of rock, a
+# vine to its top, sheer steps, the Shoulder (a checkpoint), a long jump, loose blocks, a vine
+# across a gap, the Eyrie (another checkpoint), an updraft up a cliff, a knife-edge, more loose
+# rock and a last sheer step.
+def grey_plan(g):
+    g.start(0.0, 4.0)
+    g.hops(4, rise=(1.1, 1.5))
+    g.onto('vine', 9.0)
+    g.hops(3)
+    g.high(3.8)
+    g.high(4.1)
+    g.hops(2, size=(4.0, 4.6))
+    g.checkpoint(g.onto('hop', 1.3), 'outskirts_grey_shoulder', 'Grey Peak Shoulder', REGION)
+    g.hop(0.2, 1.6, size=3.6, aspect=2.2)
+    g.long()
+    g.crumbles(5)
+    g.vine(6, leap=True)
+    g.onto('vine', 6.0)
+    g.hops(3)
+    g.high(4.0)
+    g.checkpoint(g.onto('hop', 1.2), 'outskirts_grey_eyrie', 'Grey Peak Eyrie', REGION)
+    g.hops(1)
+    g.onto('updraft', 26.0)
+    g.hops(2)
+    g.ridge(5)
+    g.high(4.2)
+    g.crumbles(4, rise=(0.6, 1.0))
+    g.vine(7, leap=True)
+    g.onto('hop', 1.3)
+    g.top_out(126.0)
 
-# Toadstool Peak beyond the mushroom forest (82 m): giant mushrooms on its ledges bounce you up
-# from one to the next, between loose rock and vines.
-rm = random.Random(74)
-toad = R.Mountain(R.Massif(rm, 184.0, 166.0, [(-14, 33), (0, 31), (12, 28), (24, 25), (36, 22), (48, 19), (60, 16), (70, 13),
-                                              (78, 10.5), (82, 9.5)],
-                           n=20, rough=0.25, aspect=1.2, heading=1.2, lean=(5, -4), crag=0.1, twist=0.7, step=6.0))
-m = Route(K, 'ToadstoolPeak', toad, rm, parent=M, dir=-1, cap='grass', snow=SNOW)
-TOAD_FOOT = m.start(math.pi, 0.0)
-m.hops(2)
-m.hop(1.0, 1.6, **big())
-m.mushroom(8.5)
-m.hops(2)
-m.hop(1.0, 1.6, **big())
-m.mushroom(8.5)
-m.crumbles(4)
-m.vine(6, leap=True)
-m.hop(1.0, 1.6, **big())
-m.mushroom(8.5)
-m.hops(2)
-m.vine(9)
-m.hop(1.0, 1.6, **big())
-m.mushroom(8.0)
-finish(m)
-toad.add_spurs(R.spurs(rm, toad.main, 5, [40, 100, 170, 250, 310], height=(0.3, 0.55)), m)
-toad.write(K, 'ToadstoolPeak', M, cap='grass', snow=SNOW)
-summit_chest(m, 'ChestToadstool', 'outskirts_toadstool_chest', 'spirit_elixir', 2)
-ROUTES.append(m)
+
+grey, g, rg = climb('GreyPeak', 41, (-178.0, 66.0), 4.0,
+                    lambda r: R.massif(r, -178.0, 66.0, [(3, 34.0, 28.0, 58.0, (0.05, 0.16)), (3, 27.0, 22.0, 46.0, (0.16, 0.34)),
+                                                         (3, 21.0, 17.0, 36.0, (0.34, 0.52)), (3, 16.0, 13.0, 27.0, (0.52, 0.72)),
+                                                         (3, 13.0, 10.0, 19.0, (0.72, 0.95))],
+                                       keep=lambda x, z: z > 42.0 and in_valley(x, z, 6.0)),
+                    grey_plan)
+GREY_FOOT = g.plats[0]
+
+
+# The West Ridge above the plains (~95 m, long north to south): ledges, a long jump, a vine to
+# a terrace, an updraft, loose rock, sheer steps, the Saddle (a checkpoint), a second updraft,
+# the crest, a vine.
+def ridge_plan(w):
+    w.start(0.0, 0.0)
+    w.hops(3)
+    w.hop(0.3, 1.6, size=3.6, aspect=2.2)
+    w.long()
+    w.hop(1.0, 1.6)
+    w.onto('vine', 8.0)
+    w.hops(2)
+    w.onto('updraft', 22.0)
+    w.crumbles(5)
+    w.high(3.6)
+    w.high(4.0)
+    w.checkpoint(w.onto('hop', 1.2), 'outskirts_ridge_saddle', 'West Ridge Saddle', REGION)
+    w.hops(1)
+    w.onto('updraft', 22.0)
+    w.ridge(6)
+    w.crumbles(4)
+    w.vine(7, leap=True)
+    w.top_out(95.0)
+
+
+ridge, w, rw = climb('WestRidge', 52, (-184.0, -60.0), 0.0,
+                     lambda r: R.massif(r, -184.0, -60.0, [(3, 18.0, 15.0, 58.0, (0.05, 0.18)), (3, 15.0, 13.0, 48.0, (0.18, 0.38)),
+                                                          (2, 12.0, 10.0, 38.0, (0.38, 0.58)), (2, 10.0, 8.5, 30.0, (0.58, 0.78)),
+                                                          (2, 8.0, 7.0, 22.0, (0.78, 0.95))],
+                                        along=0.0, turn=22.0, aspect=(1.5, 2.4), keep=lambda x, z: -104.0 < z < -10.0 and in_valley(x, z, 6.0)),
+                     ridge_plan, cap='dry', dir=-1)
+RIDGE_FOOT = w.plats[0]
+
+
+# The Twins in the north-west woods: up the west spire (~74 m) on giant mushrooms and vines,
+# over a plank bridge in the sky to a ledge on the east one, and up that (~92 m) to the top.
+TWIN_W, TWIN_E = (-164.0, 168.0), (-122.0, 210.0)
+
+
+def twin_cols(spine, other):
+    """The two spires keep to their own sides (a gap of air between them for the bridge)."""
+    return lambda r: R.massif(r, spine[0], spine[1], [(2, 18.0, 15.0, 28.0, (0.05, 0.2)), (2, 14.0, 12.0, 23.0, (0.2, 0.42)),
+                                                    (2, 11.0, 10.0, 18.0, (0.42, 0.65)), (3, 9.0, 7.5, 14.0, (0.65, 0.95))],
+                              keep=lambda x, z: in_valley(x, z, 5.0) and math.hypot(x - other[0], z - other[1]) > 33.0)
+
+
+def west_twin_plan(t):
+    t.start(-0.4, 0.0)
+    t.hops(2)
+    t.hop(1.0, 1.6, **big())
+    t.mushroom(8.0)
+    t.onto('hop', 1.3)
+    t.hops(2)
+    t.vine(8)
+    t.onto('vine', 6.0)
+    t.hop(1.0, 1.6, **big())
+    t.mushroom(8.5)
+    t.hop(1.0, 1.6, **big())
+    t.onto('mushroom', 8.0)
+    t.hops(2)
+    t.vine(7)
+    t.top_out(74.0)
+
+
+west_twin, t, rt = climb('WestTwin', 63, TWIN_W, 0.0, twin_cols(TWIN_W, TWIN_E), west_twin_plan)
+TWIN_FOOT = t.plats[0]
+west_top = t.summit()
+west_twin.finalize(rt)   # now, so the bridge knows what's below it
+
+
+def east_twin_plan(e):
+    ex_, ez_ = e.M.cx, e.M.cz
+    perch = e.perch(math.atan2(west_top.cz - ez_, west_top.cx - ex_), west_top.top, size=7.0)
+    e.checkpoint(perch, 'outskirts_sky_bridge', 'The Sky Bridge', REGION)
+    # the bridge: from the edge of the west spire's top to the edge of the perch, level
+    ux, uz, dist = west_top.toward(perch)
+    p0 = (west_top.cx + ux * (west_top.edge(ux, uz) - 0.3), west_top.top + 0.03, west_top.cz + uz * (west_top.edge(ux, uz) - 0.3))
+    p1 = (perch.cx - ux * (perch.edge(-ux, -uz) - 0.3), west_top.top + 0.03, perch.cz - uz * (perch.edge(-ux, -uz) - 0.3))
+    path = e._path((p0[0], p0[2], west_top.top + 0.1), (p1[0], p1[2], west_top.top + 0.1))
+    assert not any(west_twin.inside(x, z, y + hh, 0.3) for (x, z, y) in path for hh in (0.3, 1.0) if not R.contains(west_top.pts, x, z)), 'the west spire is in the way of the bridge'
+    e._do(K.plank_bridge, p0, p1, width=2.2, parent=e.parent, name='SkyBridge')
+    e.cur = west_top
+    e.walk_to(perch, path)
+    e.cur = perch
+    e.hops(2)
+    e.vine(6, leap=True)
+    e.onto('hop', 1.3)
+    e.crumbles(3)
+    e.top_out(92.0)
+
+
+east_twin, e, re_ = climb('EastTwin', 64, TWIN_E, 0.0, twin_cols(TWIN_E, TWIN_W), east_twin_plan, dir=-1)
+
+
+# Toadstool Peak beyond the mushroom forest (~82 m): giant mushrooms on its ledges bounce you
+# up from one terrace to the next, between loose rock and vines.
+def toad_plan(m):
+    m.start(math.pi, 0.0)
+    m.hops(2)
+    m.hop(1.0, 1.6, **big())
+    m.mushroom(8.5)
+    m.onto('hop', 1.3)
+    m.hops(2)
+    m.hop(1.0, 1.6, **big())
+    m.onto('mushroom', 8.5)
+    m.crumbles(4)
+    m.vine(6, leap=True)
+    m.hop(1.0, 1.6, **big())
+    m.mushroom(8.5)
+    m.onto('hop', 1.2)
+    m.hops(2)
+    m.vine(8)
+    m.hop(1.0, 1.6, **big())
+    m.onto('mushroom', 8.0)
+    m.top_out(82.0)
+
+
+toad, m, rm = climb('ToadstoolPeak', 74, (184.0, 164.0), 0.0,
+                    lambda r: R.massif(r, 184.0, 164.0, [(3, 24.0, 20.0, 40.0, (0.05, 0.18)), (3, 18.0, 15.0, 32.0, (0.18, 0.4)),
+                                                         (2, 14.0, 12.0, 25.0, (0.4, 0.62)), (3, 10.0, 8.0, 17.0, (0.62, 0.95))],
+                                       keep=lambda x, z: z > 84.0 and in_valley(x, z, 6.0)),
+                    toad_plan, dir=-1)
+TOAD_FOOT = m.plats[0]
+
+
+def clear_of_routes(solid, margin=3.0):
+    return all(r.keeps_clear(solid, margin) for r in ROUTES)
+
+
+def extra_fits(grp):
+    """An extra piece stays in the valley (off the gorge, the lake) and clear of every climb."""
+    for b in grp.blocks:
+        if b.y0 < 2.0 and not all(in_valley(x, z, 3.0) and F.zone_at(x, z) not in ('water',) for (x, z) in b.corners()):
+            return False
+    return clear_of_routes(grp, 1.5)
+
+
+SUMMIT_LOOT = {'GreyPeak': ('ChestGreyPeak', 'outskirts_peak_chest', 'steel_sword', 1),
+               'WestRidge': ('ChestWestRidge', 'outskirts_ridge_chest', 'round_shield', 1),
+               'EastTwin': ('ChestTwinPeak', 'outskirts_nw_peak_chest', 'apprentice_staff', 1),
+               'ToadstoolPeak': ('ChestToadstool', 'outskirts_toadstool_chest', 'spirit_elixir', 2)}
+for (mtn, name, r) in MOUNTAINS:
+    mtn.finalize(r)
+for (mtn, name, r) in MOUNTAINS:
+    n = mtn.add_extras(R.extras(r, mtn), extra_fits)
+    print('%s: %d extra pieces' % (name, n))
+for route in ROUTES:
+    route.commit()
+for (mtn, name, r) in MOUNTAINS:
+    mtn.write(K, name, M)
+for route in ROUTES:
+    if route.name in SUMMIT_LOOT:
+        nm, cid, loot, count = SUMMIT_LOOT[route.name]
+        top = route.summit()
+        K.chest(nm, top.cx, top.top + 0.2, top.cz, rng.uniform(0, 360), cid, loot, count)
 # ================================================================== the Rise climb: shelves up the west wall of Chesburg's hill
 for i in range(6):
     z0 = 124.0 + 6.0 * i
@@ -661,11 +737,12 @@ for pts, y, sandy in PATHS:
     F.reserve_line(pts, 2.6)
 
 # ================================================================== the range round the valley, and the far peaks behind it
-# Tall peaks stand along RANGE_LINE, their valley-side feet on it, leaning away: rock in the north
-# and the west (tallest behind the mountains), sandstone round the basin. Each is checked against
-# every climbing route (a peak may never crowd a ledge or a jump). Lower foothills stand out into
-# the valley where the ground is free; a far higher range rings it all for the skyline, and an
-# invisible wall behind the range is the last word on where the level ends.
+# Tall peaks of blocks stand along RANGE_LINE, their valley-side walls on it: rock in the north
+# and the west (tallest behind the mountains), sandstone round the basin, each a broad wall with
+# its own taller parts (a tower set back, twin tops, a needle by a shoulder...). Each is checked
+# against every climbing route (a peak may never crowd a ledge or a jump). Lower knobs stand out
+# into the valley where the ground is free; a far, higher range rings it all for the skyline,
+# and an invisible wall behind the range is the last word on where the level ends.
 RG, BG = 'Terrain/Range', 'Terrain/Backdrop'
 rr = random.Random(88)
 
@@ -673,18 +750,14 @@ rr = random.Random(88)
 def range_style(x, z):
     """(body, cap, height range, snow line) of the range at (x, z)."""
     if z < -112:
-        return 'sandstone', 'sand', (95, 150), SNOW + 30
+        return 'sandstone', 'sand', (80, 120), SNOW + 30
     if x < -150 and -20 < z < 135:
-        return 'rock', 'grass', (150, 200), SNOW     # behind Grey Peak
+        return 'rock', 'grass', (115, 145), SNOW     # behind Grey Peak
     if x < -150 or (x > 150 and z > 110):
-        return 'rock', 'grass', (125, 175), SNOW     # behind the West Ridge, the Twins, Toadstool Peak
+        return 'rock', 'grass', (100, 135), SNOW     # behind the West Ridge, the Twins, Toadstool Peak
     if z > 200 and abs(x) < 110:
-        return 'rock', 'grass', (90, 140), SNOW      # either side of Chesburg's hill
-    return 'rock', 'grass', (115, 165), SNOW
-
-
-def clear_of_routes(massif, margin=3.0):
-    return all(r.keeps_clear(massif, margin) for r in ROUTES)
+        return 'rock', 'grass', (70, 105), SNOW      # either side of Chesburg's hill
+    return 'rock', 'grass', (90, 125), SNOW
 
 
 def free_ground(x, z, r):
@@ -698,36 +771,40 @@ def free_ground(x, z, r):
     return True
 
 
+def put_group(grp, parent, name, body, cap, snow, collide=True):
+    for blk in grp.blocks:
+        R.put(K, blk, parent, name, body, cap, snow, collide=collide)
+
+
 count = 0
 for (x, z, nx, nz, tx, tz) in R.stations(RANGE_LINE, VALLEY_SIGN, (24, 34), rr):
     body, cap, hts, snow = range_style(x, z)
     ground = BASIN_Y if z < -112 else 0.0
     for attempt in range(5):
         h = rr.uniform(*hts) * (1 - 0.1 * attempt)
-        pk = R.range_peak(rr, x + nx * 6 * attempt, z + nz * 6 * attempt, nx, nz, tx, tz, h, h * rr.uniform(0.3, 0.4), ground=ground)
+        pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, rr.uniform(28.0, 36.0), ground, set_back=6.0 * attempt)
         if clear_of_routes(pk):
-            pk.write(K, 'Peak', RG, body, cap, snow)
+            put_group(pk, RG, 'Peak', body, cap, snow)
             count += 1
             break
 foot = 0
 for (x, z, nx, nz, tx, tz) in R.stations(RANGE_LINE, VALLEY_SIGN, (34, 58), rr, start=14):
     body, cap, _, snow = range_style(x, z)
     ground = BASIN_Y if z < -112 else (4.0 if F.height(x - nx * 8, z - nz * 8) == 4.0 else 0.0)
-    h, r = rr.uniform(14, 40), rr.uniform(9, 17)
-    cx, cz = x - nx * r * 0.5, z - nz * r * 0.5
-    if not free_ground(x - nx * r * 1.1, z - nz * r * 1.1, r * 0.6):
+    h, r = rr.uniform(12, 34), rr.uniform(8, 14)
+    cx, cz = x - nx * r * 0.6, z - nz * r * 0.6
+    if not free_ground(x - nx * r * 1.2, z - nz * r * 1.2, r * 0.6):
         continue
-    hill = R.Massif(rr, cx, cz, R.peak_profile(rr, -14, ground, ground + h, r, sharp=rr.random() < 0.5, steps=5), n=14,
-                    rough=0.2, aspect=rr.uniform(1.0, 1.5), heading=math.atan2(tz, tx), crag=0.1)
-    if clear_of_routes(hill):
-        hill.write(K, 'Foothill', RG, body, cap, snow)
+    hl = R.hill(rr, cx, cz, tx, tz, h, r, ground)
+    if clear_of_routes(hl):
+        put_group(hl, RG, 'Foothill', body, cap, snow)
         foot += 1
 far = [(-8.0 + 440.0 * math.cos(a * math.tau / 72), -20.0 + 470.0 * math.sin(a * math.tau / 72)) for a in range(73)]   # a wide, plain ring
-for (x, z, nx, nz, tx, tz) in R.stations(far, R.loop_sign(far[:-1]), (55, 80), rr):
+for (x, z, nx, nz, tx, tz) in R.stations(far, R.loop_sign(far[:-1]), (55, 75), rr):
     body, cap, _, snow = range_style(x, z)
-    h = rr.uniform(190, 300)
-    pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, h * rr.uniform(0.3, 0.38), ground=-4.0, n=14)
-    pk.write(K, 'FarPeak', BG, body, cap, snow + 40, collide=False, stamp=False)
+    h = rr.uniform(150, 240)
+    pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, rr.uniform(100.0, 135.0), -4.0, depth=(80.0, 140.0), strata=0)
+    put_group(pk, BG, 'FarPeak', body, cap, snow + 40, collide=False)
 S.node('FarGround', BG, instance=K.NC_GRASS, props={'transform': box_xf((0.0, -8.0, -20.0), (1200.0, 2.0, 1240.0))})
 R.invisible_wall(K, R.offset_loop(VALLEY, 28.0), 700.0, 'Bounds')
 F.reserve_outside(VALLEY)
@@ -775,9 +852,13 @@ for i in range(70):
     y, zone = s
     size, h = rng.uniform(3.0, 6.5), rng.uniform(1.0, 2.2)
     sandy = zone in ('sand', 'stone')
-    pts = R.outline(rng, size / 2, 8, 0.18, rng.uniform(1.0, 1.6), rng.uniform(0, math.pi), x, z)
-    R.rock(K, 'Outcrop', LF, R.pillar_rings(pts, y + h, y - 1.0, rng, flare=1.3, steps=2),
-           'sandstone' if sandy else 'rock', None if sandy else ('grass' if zone == 'grass' else 'dry'))
+    body, cap = (STONE, None) if sandy else (ROCK, G if zone == 'grass' else K.DRY)
+    yaw = rng.uniform(0, 90)
+    K.layer(body, cap, x, z, size, size * rng.uniform(0.6, 1.0), y - 1.0, y + h, yaw=yaw, parent=LF, name='Outcrop')
+    if rng.random() < 0.45:   # a smaller block on it, off to one side and turned
+        ox, oz = rng.uniform(-0.25, 0.25) * size, rng.uniform(-0.25, 0.25) * size
+        K.layer(body, cap, x + ox, z + oz, size * rng.uniform(0.35, 0.55), size * rng.uniform(0.3, 0.5), y + h - 0.5, y + h + rng.uniform(0.7, 1.4),
+                yaw=yaw + rng.uniform(15, 45), parent=LF, name='Outcrop')
     F.reserve_disc(x, z, size / 2 + 1.0)
 
 # ================================================================== water

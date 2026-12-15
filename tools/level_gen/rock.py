@@ -1,75 +1,31 @@
-"""Natural rock for generated levels, written as RockMass nodes (world/rock_mass.gd): rings of
-points from the bottom up, each ring an outline at its own height, the top ring being the top
-surface. Here: wobbly outlines, mountains (Massif), the range round a level's edge
-(mountain_range), ledges jutting out of a cliff and pillars standing on the ground.
+"""Rock for generated levels in Chesburg's block style: stretched terrain cubes (rock or
+sandstone bodies with grass, dry grass, sand or snow caps), put together into mountains that
+are more than a stack of ever smaller boxes, and into the range round a level's edge.
 
-Angles are in the x/z plane: direction (cos a, sin a) is (x, z)."""
+A Mountain is a cluster of columns of rock round a point, the spine. Every column stands from
+below the ground up to its own height, turned its own way, sized its own way and set off to one
+side (the spine always somewhere inside it), so the outline wanders: here a cliff runs from the
+foot to the top, there the rock steps back in terraces of different heights. A column's height
+isn't chosen up front: a climbing route (route.py) climbs whichever column is outermost where it
+is and settles that column's height when it steps onto its top, so every terrace is somewhere
+the route goes; columns it never reaches get theirs at the end (finalize). Because each column
+holds the spine, the columns still standing at any moment, seen from there, make a star-shaped
+outline, so a route can follow the flank round without the rock jumping out at it. Extra pieces
+(side towers, needles, buttresses, arches, jutting roofs, fallen blocks) are grown on after the
+route, only where they keep clear of it.
+
+Angles are in the x/z plane: direction (cos a, sin a) is (x, z). Yaws are degrees, as on a
+Godot node: a block's local x is (cos yaw, -sin yaw) and its local z is (sin yaw, cos yaw)."""
 import math
-import random
 from tscn import Raw, xf, f as num
 
-BODY = {'rock': 0, 'sandstone': 1}
-CAP = {None: 0, 'grass': 1, 'dry': 2, 'sand': 3}
-CAP_ZONE = {None: 'rock', 'grass': 'grass', 'dry': 'dry', 'sand': 'sand'}
-NO_SNOW = 10000.0
+BOTTOM = -14.0     # blocks reach down to here, well under any ground
+INF = math.inf
 
 
-# ---------------------------------------------------------------- outlines
-def waves(rng, amp, lo=2, hi=6):
-    """A smooth wobble round a circle: a few sine waves with random phases, -amp..amp."""
-    ws = [(k, rng.uniform(0, math.tau), rng.uniform(0.5, 1.0) / k) for k in range(lo, hi)]
-    norm = sum(w for _, _, w in ws) or 1.0
-    return lambda a: amp * sum(w * math.sin(k * a + ph) for k, ph, w in ws) / norm
-
-
-def ellipse_r(theta, r, aspect=1.0, heading=0.0):
-    """Radius of an ellipse at angle `theta`: `r` across, `r * aspect` along `heading`."""
-    a, b = r * aspect, r
-    t = theta - heading
-    return a * b / math.hypot(b * math.cos(t), a * math.sin(t))
-
-
-def angles(rng, n, jitter=0.25):
-    s = rng.uniform(0, math.tau)
-    return [s + (i + rng.uniform(-jitter, jitter)) * math.tau / n for i in range(n)]
-
-
-def outline(rng, r, n=9, rough=0.12, aspect=1.0, heading=0.0, cx=0.0, cz=0.0):
-    """A wobbly ellipse of n points round (cx, cz), `r` across."""
-    w = waves(rng, rough, 2, 5)
-    out = []
-    for th in angles(rng, n):
-        rad = ellipse_r(th, r, aspect, heading) * (1 + w(th) + rng.uniform(-rough, rough) * 0.3)
-        out.append((cx + rad * math.cos(th), cz + rad * math.sin(th)))
-    return out
-
-
-def flatten(pts, cx, cz, dx, dz, dist):
-    """Pulls every point further than `dist` from (cx, cz) along (dx, dz) back onto that line,
-    so the outline gets a straight side there (a wall a vine can hang on). Keeps the count."""
-    out = []
-    for (x, z) in pts:
-        d = (x - cx) * dx + (z - cz) * dz
-        if d > dist:
-            k = dist / d
-            out.append((cx + (x - cx) * k, cz + (z - cz) * k))
-        else:
-            out.append((x, z))
-    return out
-
-
-def flat_side(pts, cx, cz, dx, dz, dist):
-    """The straight side flatten() made: its two ends, or None."""
-    on = [(x, z) for (x, z) in pts if abs((x - cx) * dx + (z - cz) * dz - dist) < 1e-6]
-    if len(on) < 2:
-        return None
-    tx, tz = -dz, dx
-    on.sort(key=lambda p: (p[0] - cx) * tx + (p[1] - cz) * tz)
-    return on[0], on[-1]
-
-
+# ---------------------------------------------------------------- outlines (lists of (x, z))
 def ray_hit(pts, cx, cz, dx, dz):
-    """How far from (cx, cz) along (dx, dz) the outline is."""
+    """How far from (cx, cz) along (dx, dz) the outline is (the first crossing; 0 if none)."""
     best = None
     n = len(pts)
     for i in range(n):
@@ -107,10 +63,6 @@ def grow(pts, cx, cz, by):
     return out
 
 
-def scaled(pts, ax, az, s):
-    return [(ax + (x - ax) * s, az + (z - az) * s) for (x, z) in pts]
-
-
 def polys_overlap(a, b):
     """Rough test: any corner of one inside the other, or the centres inside each other."""
     if any(contains(b, x, z) for (x, z) in a) or any(contains(a, x, z) for (x, z) in b):
@@ -119,263 +71,372 @@ def polys_overlap(a, b):
     return contains(b, *ca) or contains(a, *cb)
 
 
-# ---------------------------------------------------------------- writing a RockMass
-def rock(kit, name, parent, rings, body='rock', cap='grass', snow=None, collide=True, stamp=True, reserve_top=False):
-    """Writes a RockMass from rings of world (x, y, z) points, bottom first, all the same
-    length. Stamps it into the Field: every ring is solid at its height, the flanks are
-    reserved (nothing gets scattered on a cliff) and the top is free ground of the cap's kind
-    (reserved too if `reserve_top`, for a ledge on a climb)."""
-    n = len(rings[0])
-    ox, oz = centroid([(p[0], p[2]) for p in rings[0]])
-    vals = []
-    for ring in rings:
-        assert len(ring) == n, name
-        for (x, y, z) in ring:
-            vals += [x - ox, y, z - oz]
-    props = {'transform': xf((ox, 0.0, oz)), 'script': kit.scr('rock_mass'), 'ring_size': n,
-             'points': Raw('PackedVector3Array(%s)' % ', '.join(num(v) for v in vals)),
-             'body': BODY[body], 'cap': CAP[cap]}
-    if snow is not None:
-        props['snow_above'] = float(snow)
-    if not collide:
-        props['collide'] = False
-    node = kit.S.node(name, parent, type_='StaticBody3D', props=props)
-    if stamp:
-        top = [(x, z) for (x, y, z) in rings[-1]]
-        top_y = max(p[1] for p in rings[-1])
-        for ring in rings[:-1]:
-            poly = [(x, z) for (x, y, z) in ring]
-            kit.F.raise_poly(poly, max(p[1] for p in ring), 'rock')
-            kit.F.reserve_poly(poly, exclude=top)
-        kit.F.raise_poly(top, top_y, CAP_ZONE[cap])
-        if reserve_top:
-            kit.F.reserve_poly(top)
-    return node
+def rect(cx, cz, u, v, a0, a1, b0, b1):
+    """The corners of a rectangle round (cx, cz): from a0 to a1 along unit vector u and from b0
+    to b1 along unit vector v (u and v at right angles)."""
+    return [(cx + u[0] * a + v[0] * b, cz + u[1] * a + v[1] * b) for (a, b) in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]
 
 
-def ledge_rings(top_pts, top, anchor, depth, rng, under=0.25, keep=None):
-    """A ledge jutting out of a cliff: its top outline (world x, z) at `top`, a bevel just
-    under the rim, then an underside narrowing over `depth` metres towards `anchor` (a point
-    inside the cliff), like a bracket fungus. `keep` = (x, z, down): scale about this point
-    instead for the first `down` metres, so a flat side through it stays one vertical wall."""
-    cx, cz = centroid(top_pts)
-    ax, az = anchor
-    rings = [[(x, top, z) for (x, z) in top_pts]]   # top first; flipped at the end
-    bevel = scaled(top_pts, *(keep[:2] if keep else (cx, cz)), 0.96)
-    rings.append([(x, top - 0.22, z) for (x, z) in bevel])
-    base, y0 = bevel, top - 0.22
-    if keep:
-        kx, kz, down = keep
-        base, y0 = scaled(top_pts, kx, kz, 1.02), top - down
-        rings.append([(x, y0, z) for (x, z) in base])
-    below = max(depth - (top - y0), 0.8)
-    for t in (0.45, 1.0):
-        s = 1.0 + (under - 1.0) * t
-        j = 0.15 * t
-        rings.append([(x + rng.uniform(-j, j), y0 - below * t, z + rng.uniform(-j, j)) for (x, z) in scaled(base, ax, az, s)])
-    return list(reversed(rings))
+# ---------------------------------------------------------------- blocks
+def axes(yaw):
+    """A Godot node's local x and z in the x/z plane at this yaw (degrees)."""
+    r = math.radians(yaw)
+    return (math.cos(r), -math.sin(r)), (math.sin(r), math.cos(r))
 
 
-def pillar_rings(top_pts, top, bottom, rng, flare=1.18, keep=None, steps=3):
-    """A pillar standing from `bottom` up to a top outline at `top`, widening towards its
-    foot. `keep` = (x, z): widen about this point, so a flat side through it stays one wall."""
-    cx, cz = keep if keep else centroid(top_pts)
-    rings = [[(x, top, z) for (x, z) in top_pts]]
-    rings.append([(x, top - 0.22, z) for (x, z) in scaled(top_pts, cx, cz, 0.96)])
-    for i in range(1, steps + 1):
-        t = i / steps
-        y = top - 0.22 + (bottom - (top - 0.22)) * t
-        s = 1.0 + (flare - 1.0) * t ** 1.5
-        j = 0.0 if keep else 0.12 * t
-        rings.append([(x + rng.uniform(-j, j), y, z + rng.uniform(-j, j)) for (x, z) in scaled(top_pts, cx, cz, s)])
-    return list(reversed(rings))
+class Block:
+    """One stretched terrain cube: sx by sz centred on (cx, cz), turned by `yaw`, from y0 up to
+    y1. A column of a mountain whose height isn't settled yet has y1 None: until then it's a
+    wall as tall as you like."""
+
+    def __init__(self, cx, cz, sx, sz, y0, y1, yaw=0.0):
+        self.cx, self.cz, self.sx, self.sz, self.y0, self.y1, self.yaw = cx, cz, sx, sz, y0, y1, yaw
+        self.ux, self.uz = axes(yaw)
+        self.min_top = -INF   # a column must reach at least this high (something is built into its side)
+        self.cap = None       # a cap other than the mountain's (None: the mountain's)
+
+    @classmethod
+    def from_rect(cls, pts, y0, y1):
+        """From four corners in order round (as rect() makes them)."""
+        (ax, az), (bx, bz), (cx, cz), (dx, dz) = pts
+        sx, sz = math.hypot(bx - ax, bz - az), math.hypot(dx - ax, dz - az)
+        yaw = math.degrees(math.atan2(-(bz - az), bx - ax))
+        return cls((ax + cx) / 2, (az + cz) / 2, sx, sz, y0, y1, yaw)
+
+    def local(self, x, z):
+        dx, dz = x - self.cx, z - self.cz
+        return dx * self.ux[0] + dz * self.ux[1], dx * self.uz[0] + dz * self.uz[1]
+
+    def covers(self, x, z, margin=0.0):
+        lx, lz = self.local(x, z)
+        return abs(lx) <= self.sx / 2 + margin and abs(lz) <= self.sz / 2 + margin
+
+    def solid_at(self, y, vmargin=0.0):
+        return self.y0 - vmargin <= y and (self.y1 is None or y <= self.y1 + vmargin)
+
+    def corners(self, grow=0.0):
+        a, b = self.sx / 2 + grow, self.sz / 2 + grow
+        return rect(self.cx, self.cz, self.ux, self.uz, -a, a, -b, b)
+
+    def ray(self, x, z, dx, dz):
+        """(enter, leave): how far along the ray from (x, z) it's inside the block's footprint
+        (enter is 0 if it starts inside), or None if it misses."""
+        ox, oz = self.local(x, z)
+        vx, vz = dx * self.ux[0] + dz * self.ux[1], dx * self.uz[0] + dz * self.uz[1]
+        t0, t1 = 0.0, INF
+        for o, v, h in ((ox, vx, self.sx / 2), (oz, vz, self.sz / 2)):
+            if abs(v) < 1e-12:
+                if abs(o) > h:
+                    return None
+                continue
+            a, b = (-h - o) / v, (h - o) / v
+            if a > b:
+                a, b = b, a
+            t0, t1 = max(t0, a), min(t1, b)
+        return (t0, t1) if t0 <= t1 else None
+
+    def cut_back(self, n, by, keep, margin=3.0, least=6.0):
+        """Moves the side facing n (roughly) in by `by` metres, as long as point `keep` stays at
+        least `margin` inside and the block at least `least` across. True if it could."""
+        dx, dz = n[0] * self.ux[0] + n[1] * self.ux[1], n[0] * self.uz[0] + n[1] * self.uz[1]
+        if abs(dx) >= abs(dz):
+            axis, s, attr = self.ux, math.copysign(1.0, dx), 'sx'
+        else:
+            axis, s, attr = self.uz, math.copysign(1.0, dz), 'sz'
+        size = getattr(self, attr)
+        if size - by < least:
+            return False
+        old = (self.cx, self.cz, size)
+        self.cx, self.cz = self.cx - axis[0] * s * by / 2, self.cz - axis[1] * s * by / 2
+        setattr(self, attr, size - by)
+        if not self.covers(keep[0], keep[1], -margin):
+            self.cx, self.cz = old[0], old[1]
+            setattr(self, attr, old[2])
+            return False
+        return True
+
+    def normal_at(self, x, z):
+        """The outward normal of the side nearest (x, z) (a point on or near the footprint's edge)."""
+        lx, lz = self.local(x, z)
+        if abs(lx) - self.sx / 2 > abs(lz) - self.sz / 2:
+            s = 1 if lx > 0 else -1
+            return self.ux[0] * s, self.ux[1] * s
+        s = 1 if lz > 0 else -1
+        return self.uz[0] * s, self.uz[1] * s
+
+
+class Group:
+    """Blocks treated as one solid (one extra piece of a mountain, one peak of a range)."""
+
+    def __init__(self, blocks, kind='piece'):
+        self.blocks, self.kind = list(blocks), kind
+
+    def inside(self, x, z, y, margin=0.0, vmargin=0.0):
+        return any(b.solid_at(y, vmargin) and b.covers(x, z, margin) for b in self.blocks)
+
+
+# ---------------------------------------------------------------- writing blocks
+BODY = {'rock': ('ROCK', 'NC_ROCK'), 'sandstone': ('STONE', 'NC_STONE')}
+CAP = {'grass': ('GRASS', 'NC_GRASS'), 'dry': ('DRY', 'NC_DRY'), 'sand': ('SAND', 'NC_SAND'), 'snow': ('SNOW', 'NC_SNOW')}
+
+
+def put(kit, b, parent, name, body='rock', cap='grass', snow=None, collide=True):
+    """Writes a block as terrain cubes: a rock body with its cap (snow above the snow line)."""
+    k = 0 if collide else 1
+    if snow is not None and b.y1 > snow:
+        cap = 'snow'
+    rc = getattr(kit, CAP[cap][k]) if cap in CAP else None   # 'none': bare rock
+    kit.layer(getattr(kit, BODY[body][k]), rc, b.cx, b.cz, b.sx, b.sz, b.y0, b.y1, yaw=b.yaw, parent=parent, name=name)
 
 
 # ---------------------------------------------------------------- mountains
-class Massif:
-    """A mountain: rings of `n` points round (cx, cz), one per (height, radius) in `profile`
-    (bottom first; the last is the summit, a level top). The outline wobbles smoothly (the
-    same big wobble all the way up, slowly twisting, so it reads as one mass), every ring adds
-    its own crags, and the middle wanders (`lean` from foot to summit plus a random walk of
-    `wander` m per ring). Every side face is kept steep: between two rings a point moves in by
-    at most `steep` x the rise and out by at most `overhang` x the rise, so nobody walks up a
-    flank."""
-
-    def __init__(self, rng, cx, cz, profile, n=20, rough=0.16, aspect=1.0, heading=0.0, lean=(0.0, 0.0),
-                 twist=0.7, steep=0.58, overhang=0.06, crag=0.07, wander=0.6, step=None):
-        if step:   # more rings, so the flanks break into smaller, craggier facets
-            fine = [profile[0], profile[1]]
-            for (y0, r0), (y1, r1) in zip(profile[1:], profile[2:]):
-                k = max(1, math.ceil((y1 - y0) / step))
-                fine += [(y0 + (y1 - y0) * i / k, r0 + (r1 - r0) * i / k) for i in range(1, k + 1)]
-            profile = fine
-        self.cx, self.cz, self.profile, self.n = cx, cz, profile, n
-        th = angles(rng, n, 0.32)
-        w = waves(rng, rough, 2, 6)
-        K = len(profile)
-        rings = []
-        wx = wz = 0.0
-        for k, (y, r) in enumerate(profile):
-            t = k / (K - 1)
-            if 0 < k < K - 1:
-                wx += rng.gauss(0, wander)
-                wz += rng.gauss(0, wander)
-            ox, oz = cx + lean[0] * t + wx, cz + lean[1] * t + wz
-            d = waves(rng, crag * 0.6, 3, 9)
-            rk = r * (1 + rng.uniform(-0.05, 0.05)) if 0 < k < K - 1 else r
-            ring = []
-            for a in th:
-                rad = ellipse_r(a, rk, aspect, heading) * (1 + w(a + twist * t) + d(a) + rng.uniform(-crag, crag))
-                ring.append([ox + rad * math.cos(a), y, oz + rad * math.sin(a)])
-            rings.append(ring)
-        for k in range(1, K):
-            dy = profile[k][0] - profile[k - 1][0]
-            ox, oz = centroid([(p[0], p[2]) for p in rings[k]])
-            for i in range(n):
-                px, _, pz = rings[k - 1][i]
-                qx, qy, qz = rings[k][i]
-                mx, mz = qx - px, qz - pz
-                rx, rz = px - ox, pz - oz
-                rl = math.hypot(rx, rz) or 1.0
-                ux, uz = rx / rl, rz / rl
-                out = mx * ux + mz * uz
-                if out > overhang * dy:
-                    mx -= (out - overhang * dy) * ux
-                    mz -= (out - overhang * dy) * uz
-                ml = math.hypot(mx, mz)
-                if ml > steep * dy:
-                    mx, mz = mx * steep * dy / ml, mz * steep * dy / ml
-                rings[k][i] = [px + mx, qy, pz + mz]
-        self.rings = [[tuple(p) for p in ring] for ring in rings]
-
-    @property
-    def top(self):
-        return self.profile[-1][0]
-
-    @property
-    def bottom(self):
-        return self.profile[0][0]
-
-    def section(self, y):
-        """(centre x, centre z, outline) of the mountain at height y (clamped to its range)."""
-        ys = [p[0] for p in self.profile]
-        y = max(ys[0], min(ys[-1], y))
-        k = 0
-        while k < len(ys) - 2 and y > ys[k + 1]:
-            k += 1
-        t = (y - ys[k]) / ((ys[k + 1] - ys[k]) or 1.0)
-        pts = [(a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t) for a, b in zip(self.rings[k], self.rings[k + 1])]
-        cx, cz = centroid(pts)
-        return cx, cz, pts
-
-    def inside(self, x, z, y, margin=0.0):
-        """Is (x, z) within `margin` metres of being inside the mountain at height y?"""
-        if y > self.top or y < self.bottom:
-            return False
-        cx, cz, pts = self.section(y)
-        if margin:
-            pts = grow(pts, cx, cz, margin)
-        return contains(pts, x, z)
-
-    def write(self, kit, name, parent, body='rock', cap='grass', snow=None, collide=True, stamp=True, reserve_top=False):
-        return rock(kit, name, parent, self.rings, body, cap, snow, collide, stamp, reserve_top)
-
-
-def ray_exit(pts, cx, cz, dx, dz):
-    """How far from (cx, cz) along (dx, dz) the ray last leaves the outline, or None if it misses."""
-    best = None
-    n = len(pts)
-    for i in range(n):
-        (ax, az), (bx, bz) = pts[i], pts[(i + 1) % n]
-        ex, ez = bx - ax, bz - az
-        den = dx * ez - dz * ex
-        if abs(den) < 1e-12:
-            continue
-        t = ((ax - cx) * ez - (az - cz) * ex) / den
-        s = ((ax - cx) * dz - (az - cz) * dx) / den
-        if t >= 0 and -1e-9 <= s <= 1 + 1e-9:
-            best = t if best is None else max(best, t)
-    return best
-
-
 class Mountain:
-    """A main Massif with lesser ones (spurs, shoulders, side peaks) grown into it, treated as
-    one: its flank in a direction is wherever the last of them ends."""
+    """Columns of rock round the spine (cx, cz), standing on `ground`; see the module's notes."""
 
-    def __init__(self, main, spurs=()):
-        self.main, self.parts = main, [main] + list(spurs)
+    def __init__(self, cx, cz, cols, ground, body='rock', cap='grass', snow=None):
+        self.cx, self.cz, self.ground = cx, cz, ground
+        self.cols = cols
+        self.extra = []
+        self.summit = None
+        self.body, self.cap, self.snow = body, cap, snow
+
+    @property
+    def walls(self):
+        return [c for c in self.cols if c.y1 is None]
 
     @property
     def top(self):
-        return self.main.top
+        return self.summit.y1 if self.summit else max([c.y1 for c in self.cols if c.y1 is not None] + [self.ground])
 
-    @property
-    def rings(self):
-        return self.main.rings
+    def blocks(self):
+        return self.cols + [b for g in self.extra for b in g.blocks]
 
-    def section(self, y):
-        return self.main.section(y)
+    def flank(self, theta):
+        """(cx, cz, d): the columns still standing are d metres from the spine in direction theta."""
+        return self.flank_col(theta)[:3]
 
-    def flank(self, theta, y):
-        """(cx, cz, d): the flank at height y is d metres from the main peak's middle (cx, cz)
-        in direction theta."""
-        cx, cz, pts = self.main.section(y)
+    def flank_col(self, theta):
+        """(cx, cz, d, column): as flank(), and which column's side that is."""
         dx, dz = math.cos(theta), math.sin(theta)
-        d = ray_hit(pts, cx, cz, dx, dz)
-        for part in self.parts[1:]:
-            if part.bottom <= y <= part.top:
-                e = ray_exit(part.section(y)[2], cx, cz, dx, dz)
-                if e is not None:
-                    d = max(d, e)
-        return cx, cz, d
+        d, who = 0.0, None
+        for c in self.walls:
+            hit = c.ray(self.cx, self.cz, dx, dz)
+            if hit and hit[1] > d:
+                d, who = hit[1], c
+        return self.cx, self.cz, d, who
 
-    def inside(self, x, z, y, margin=0.0):
-        return any(p.inside(x, z, y, margin) for p in self.parts)
+    def outline_d(self, theta):
+        """How far out from the spine any column reaches in direction theta (standing or not)."""
+        dx, dz = math.cos(theta), math.sin(theta)
+        return max((h[1] for h in (c.ray(self.cx, self.cz, dx, dz) for c in self.cols) if h), default=0.0)
 
-    def add_spurs(self, candidates, route=None):
-        """Grows on the candidate spurs that keep clear of `route` (built on the main peak
-        alone, before them). Returns how many fitted."""
+    def face_d(self, theta, y):
+        """How far out from the spine the rock reaches in direction theta at height y (columns
+        settled at or above y, and any still standing)."""
+        dx, dz = math.cos(theta), math.sin(theta)
+        return max((h[1] for h in (c.ray(self.cx, self.cz, dx, dz) for c in self.cols if c.y1 is None or c.y1 >= y) if h), default=0.0)
+
+    def hit(self, x, z, dx, dz, y, skip=(), upto=60.0):
+        """(distance, block): where the ray from (x, z) first runs into rock at height y."""
+        best, who = None, None
+        for b in self.blocks():
+            if b in skip or not b.solid_at(y):
+                continue
+            h = b.ray(x, z, dx, dz)
+            if h and h[0] <= upto and (best is None or h[0] < best):
+                best, who = h[0], b
+        return best, who
+
+    def inside(self, x, z, y, margin=0.0, vmargin=0.0):
+        return any(b.solid_at(y, vmargin) and b.covers(x, z, margin) for b in self.blocks())
+
+    def floor_at(self, x, z, y):
+        """The highest settled rock top under (x, z) that's below y (the ground if none)."""
+        best = self.ground
+        for b in self.blocks():
+            if b.y1 is not None and b.y1 <= y and b.covers(x, z):
+                best = max(best, b.y1)
+        return best
+
+    def settle(self, col, h):
+        """The route has stepped onto col's top at height h."""
+        assert col.y1 is None and h >= col.min_top - 1e-6, 'column needs to be at least %.1f high, not %.1f' % (col.min_top, h)
+        col.y1 = h
+
+    def finalize(self, rng):
+        """Heights for the columns the route never got on to: as high as whatever's built into
+        them needs, otherwise somewhere in their tier's share of the height (c.share, from
+        massif()), always a little under the summit."""
+        top = self.top
+        for c in self.walls:
+            f0, f1 = getattr(c, 'share', (0.3, 0.9))
+            lo = max(c.min_top, self.ground + (top - self.ground) * f0)
+            hi = min(top - 2.0, max(lo + 1.0, self.ground + (top - self.ground) * f1))
+            h = rng.uniform(lo, hi) if lo < hi else min(max(c.min_top, lo), top - 0.6)
+            for o in self.cols:   # no two tops at the same height (their caps would flicker)
+                if o is not c and o.y1 is not None and abs(o.y1 - h) < 0.3:
+                    h -= 0.5
+            c.y1 = h
+
+    def add_extras(self, groups, clear):
+        """Grows on the pieces that keep clear (clear(group) -> bool). Returns how many."""
         n = 0
-        for s in candidates:
-            if route is None or route.keeps_clear(s):
-                self.parts.append(s)
+        for g in groups:
+            if clear(g):
+                self.extra.append(g)
                 n += 1
         return n
 
-    def write(self, kit, name, parent, body='rock', cap='grass', snow=None):
-        self.main.write(kit, name, parent, body, cap, snow, reserve_top=True)   # the summit stays clear (a chest, the last step)
-        for i, p in enumerate(self.parts[1:]):
-            p.write(kit, '%sSpur%d' % (name, i + 1), parent, body, cap, snow)
+    def write(self, kit, name, parent):
+        for c in self.cols:
+            put(kit, c, parent, name + 'Rock', self.body, c.cap or self.cap, self.snow)
+        for g in self.extra:
+            for b in g.blocks:
+                put(kit, b, parent, name + g.kind, self.body, b.cap or self.cap, self.snow)
+        if self.summit:   # the top stays clear (a chest, the last step)
+            kit.F.reserve_poly(self.summit.corners())
 
 
-def spurs(rng, main, count, angles_deg, height=(0.35, 0.65), radius=(0.35, 0.5), ground=0.0, sharp=True, n=14):
-    """Lesser peaks grown into a main one round its foot, at about the given angles."""
+def massif(rng, cx, cz, tiers, keep=None, along=None, turn=40.0, aspect=(0.55, 1.0)):
+    """The columns of a mountain, tier by tier from its broad foot to its spires: each tier
+    (count, big, small, reach, (lo, hi)) is `count` columns (see columns()) that, unless the
+    climb gets onto one sooner, stand between lo and hi of the way up. Each column is turned and
+    set off its own way, so the tiers overlap unevenly: here a high one stands right out to a
+    cliff from the foot, there the low ones spread wide in terraces."""
     out = []
-    r0 = main.profile[1][1]
-    for a in angles_deg[:count]:
-        th = math.radians(a + rng.uniform(-12, 12))
-        cx, cz, foot = main.section(ground)
-        d = ray_hit(foot, cx, cz, math.cos(th), math.sin(th))
-        r = r0 * rng.uniform(*radius)
-        dist = d - r * 0.35
-        sx, sz = cx + dist * math.cos(th), cz + dist * math.sin(th)
-        h = ground + (main.top - ground) * rng.uniform(*height)
-        prof = peak_profile(rng, main.bottom, ground, h, r, sharp=sharp, steps=5)
-        out.append(Massif(rng, sx, sz, prof, n=n, rough=0.18, aspect=rng.uniform(1.0, 1.5), heading=th,
-                          lean=(-math.cos(th) * r * 0.3, -math.sin(th) * r * 0.3), crag=0.08))
+    for (count, big, small, reach, share) in tiers:
+        for c in columns(rng, cx, cz, count, big, small, reach, turn=turn, aspect=aspect, along=along, keep=keep):
+            c.share = share
+            out.append(c)
     return out
 
 
-def peak_profile(rng, bottom, ground, height, r, sharp=False, steps=6):
-    """A (height, radius) profile for a range peak: wide foot, steepening, a small (or, if
-    `sharp`, pointed) top."""
-    prof = [(bottom, r * 1.04), (ground, r)]
-    for i in range(1, steps + 1):
-        t = i / steps
-        y = ground + (height - ground) * t
-        rr = r * (1.0 - t ** rng.uniform(0.8, 1.15)) + (0.6 if sharp else r * 0.06) * t
-        prof.append((y, max(rr, 0.6 if sharp else 1.2)))
-    return prof
+def columns(rng, cx, cz, count, big, small, reach, yaw=None, turn=40.0, aspect=(0.55, 1.0), margin=4.0, along=None, keep=None):
+    """`count` column footprints round the spine (cx, cz): half sizes from about `big` for the
+    first to `small` for the last, each turned up to `turn` degrees off `yaw` and set off to one
+    side, the spine at least `margin` inside, no corner further than `reach` from it (nor where
+    keep(x, z) says no). `along` (degrees) stretches them all one way (a ridge: then `aspect` is
+    how much longer than wide)."""
+    yaw0 = rng.uniform(0, 90) if yaw is None else yaw
+    out = []
+    shrink = 1.0
+    while len(out) < count:
+        t = len(out) / max(1, count - 1)
+        r = (big + (small - big) * t) * shrink
+        a, b = r * rng.uniform(0.85, 1.15), r * rng.uniform(*aspect)
+        if along is None and rng.random() < 0.5:
+            a, b = b, a
+        y = (along if along is not None else yaw0) + rng.uniform(-turn, turn)
+        ux, uz = axes(y)
+        for _ in range(60):
+            lx = rng.uniform(-1, 1) * max(a - margin, 0.0)
+            lz = rng.uniform(-1, 1) * max(b - margin, 0.0)
+            ccx, ccz = cx - lx * ux[0] - lz * uz[0], cz - lx * ux[1] - lz * uz[1]
+            c = Block(ccx, ccz, 2 * a, 2 * b, BOTTOM, None, y)
+            cs = c.corners()
+            if max(math.hypot(x - cx, z - cz) for (x, z) in cs) <= reach and (keep is None or all(keep(x, z) for (x, z) in cs)):
+                out.append(c)
+                shrink = 1.0
+                break
+        else:
+            shrink *= 0.9   # doesn't fit anywhere: try it smaller
+    return out
+
+
+# ---------------------------------------------------------------- extra pieces round a mountain
+def extras(rng, M, towers=3, needles=2, buttresses=5, roofs=3, rubble=10, arches=1, strata=26, top_frac=(0.2, 0.45)):
+    """Candidate pieces for M, after its route and finalize: side towers (one joined back to
+    the mountain by an arch), needles, buttresses, roofs jutting out under a column's top, strata
+    (thin grass-topped bands along the cliffs) and fallen blocks round the foot. Each a Group;
+    Mountain.add_extras keeps those clear of the route."""
+    out = []
+    top, g0 = M.top, M.ground
+
+    def edge(theta):
+        return M.outline_d(theta)
+
+    def at(theta, d):
+        return M.cx + math.cos(theta) * d, M.cz + math.sin(theta) * d
+
+    def yaw_out(theta, jitter=12.0):
+        return math.degrees(math.atan2(math.cos(theta), math.sin(theta))) + rng.uniform(-jitter, jitter)
+
+    def outer_col(theta):
+        """The column reaching furthest out along theta."""
+        dx, dz = math.cos(theta), math.sin(theta)
+        best, who = -1.0, None
+        for c in M.cols:
+            h = c.ray(M.cx, M.cz, dx, dz)
+            if h and h[1] > best:
+                best, who = h[1], c
+        return who
+
+    for i in range(towers):
+        th = rng.uniform(0, math.tau)
+        d = edge(th)
+        r = rng.uniform(9.0, 16.0)
+        detached = i < arches
+        dist = d + r * (rng.uniform(1.0, 1.3) if detached else rng.uniform(-0.3, 0.4))
+        x, z = at(th, dist)
+        h = g0 + (top - g0) * rng.uniform(*top_frac)
+        y = rng.uniform(0, 90)
+        lower = Block(x, z, 2 * r * rng.uniform(0.9, 1.15), 2 * r * rng.uniform(0.7, 1.0), BOTTOM, g0 + (h - g0) * rng.uniform(0.5, 0.75), y)
+        s = rng.uniform(0.6, 0.8)
+        ox, oz = rng.uniform(-0.25, 0.25) * r, rng.uniform(-0.25, 0.25) * r
+        upper = Block(x + ox, z + oz, 2 * r * s * rng.uniform(0.9, 1.2), 2 * r * s * rng.uniform(0.75, 1.0), BOTTOM, h, y + rng.uniform(-35, 35))
+        parts = [lower, upper]
+        if detached:   # an arch from the mountain's side to the tower, well above the ground
+            span0, span1 = d - 3.0, dist
+            ax, az = at(th, (span0 + span1) / 2)
+            ya = g0 + (lower.y1 - g0) * rng.uniform(0.45, 0.7)
+            parts.append(Block(ax, az, rng.uniform(5.0, 8.0), span1 - span0, ya, ya + rng.uniform(3.5, 6.0), math.degrees(math.atan2(math.cos(th), math.sin(th)))))
+        out.append(Group(parts, 'Tower'))
+    for _ in range(needles):
+        th = rng.uniform(0, math.tau)
+        r = rng.uniform(3.0, 5.5)
+        x, z = at(th, edge(th) + r + rng.uniform(2.0, 10.0))
+        h = g0 + (top - g0) * rng.uniform(0.1, 0.25)
+        y = rng.uniform(0, 90)
+        parts = [Block(x, z, 2 * r, 2 * r * rng.uniform(0.7, 1.0), BOTTOM, h, y)]
+        if rng.random() < 0.6:   # a thinner, turned tip
+            parts.append(Block(x + rng.uniform(-0.6, 0.6), z + rng.uniform(-0.6, 0.6), r * 1.2, r * 1.0, BOTTOM, h + rng.uniform(2.0, 5.0), y + rng.uniform(20, 45)))
+        out.append(Group(parts, 'Needle'))
+    for _ in range(buttresses):
+        th = rng.uniform(0, math.tau)
+        d = edge(th)
+        col = outer_col(th)
+        ch = col.y1 if col is not None and col.y1 is not None else top
+        h = g0 + (ch - g0) * rng.uniform(0.3, 0.8)
+        length = rng.uniform(7.0, 16.0)
+        x, z = at(th, d + length / 2 - 3.0)
+        out.append(Group([Block(x, z, rng.uniform(5.0, 10.0), length + 3.0, BOTTOM, h, yaw_out(th))], 'Buttress'))
+    for _ in range(roofs):
+        th = rng.uniform(0, math.tau)
+        d = edge(th)
+        col = outer_col(th)
+        if col is None or col.y1 is None or col.y1 - g0 < 14.0:
+            continue
+        y1 = col.y1 - rng.uniform(3.0, 9.0)
+        length = rng.uniform(4.0, 7.0)
+        x, z = at(th, M.face_d(th, y1) + length / 2 - 2.0)
+        out.append(Group([Block(x, z, rng.uniform(6.0, 12.0), length + 2.0, y1 - rng.uniform(2.5, 4.5), y1, yaw_out(th, 18.0))], 'Roof'))
+    for _ in range(strata):
+        th = rng.uniform(0, math.tau)
+        y1 = g0 + (top - g0) * rng.uniform(0.08, 0.85)
+        d = M.face_d(th, y1 + 1.5)
+        if d <= 0.0:
+            continue
+        out_by = rng.uniform(1.2, 2.6)
+        x, z = at(th, d + out_by / 2 - 0.8)
+        out.append(Group([Block(x, z, rng.uniform(6.0, 16.0), out_by + 0.8, y1 - rng.uniform(0.7, 1.4), y1, yaw_out(th, 8.0))], 'Ledge'))
+    for _ in range(rubble):
+        th = rng.uniform(0, math.tau)
+        s = rng.uniform(1.8, 4.5)
+        x, z = at(th, edge(th) + rng.uniform(1.0, 14.0))
+        b = Block(x, z, s * rng.uniform(0.8, 1.3), s * rng.uniform(0.7, 1.1), g0 - 1.0, g0 + s * rng.uniform(0.35, 0.7), rng.uniform(0, 90))
+        b.cap = 'none'
+        out.append(Group([b], 'Boulder'))
+    return out
 
 
 # ---------------------------------------------------------------- the range round the edge
@@ -432,15 +493,69 @@ def offset_loop(loop, by):
     return out
 
 
-def range_peak(rng, x, z, nx, nz, tx, tz, height, radius, bottom=-14.0, ground=0.0, n=16, sharp=True, push=0.85):
-    """One peak of an edge range, its valley-side foot on (x, z): wide along the edge, steep."""
-    heading = math.atan2(tz, tx)
-    aspect = rng.uniform(1.25, 1.8)
-    d = radius * push + rng.uniform(-3.0, 3.0)
-    cx, cz = x + nx * d, z + nz * d
-    prof = peak_profile(rng, bottom, ground, height, radius, sharp=sharp, steps=6)
-    lean = (nx * radius * rng.uniform(0.1, 0.35), nz * radius * rng.uniform(0.1, 0.35))   # leaning away from the valley
-    return Massif(rng, cx, cz, prof, n=n, rough=0.2, aspect=aspect, heading=heading, lean=lean, crag=0.1, wander=1.0)
+def range_peak(rng, x, z, nx, nz, tx, tz, height, width, ground, depth=(45.0, 75.0), set_back=0.0, strata=2):
+    """One peak of an edge range, its valley-side wall standing on (x, z): a broad front wall
+    along the edge and, set back behind it each its own way, the higher parts: a shoulder and a
+    top off to one side, twin tops, a sheer front with the top behind it, a crag by a shoulder,
+    or a ridge of two. Everything stays broad, so it reads as rock rather than towers, and a few
+    strata (thin grass-topped bands) run along its front. A Group."""
+    along = math.degrees(math.atan2(-tz, tx))   # yaw whose local x runs along the edge
+    span = height - ground
+
+    def block(off_t, back, w, d, frac, turn):
+        cx = x + tx * off_t + nx * (back + d / 2 + set_back)
+        cz = z + tz * off_t + nz * (back + d / 2 + set_back)
+        return Block(cx, cz, w, d, BOTTOM, ground + span * frac, along + turn)
+
+    def u(a, b):
+        return rng.uniform(a, b)
+
+    style = rng.choice(['shoulder', 'shoulder', 'twin', 'cliff', 'crag', 'ridge'])
+    front = u(0.28, 0.42) if style != 'cliff' else u(0.55, 0.7)
+    parts = [block(0.0, -u(0.0, 2.0), width * u(1.2, 1.45), u(*depth), front, u(-8, 8))]
+    side = rng.choice((-1, 1))
+    if style == 'shoulder':
+        parts.append(block(side * width * u(0.0, 0.2), u(6, 14), width * u(0.95, 1.2), u(40, 60), u(0.55, 0.72), u(-18, 18)))
+        parts.append(block(-side * width * u(0.1, 0.25), u(16, 28), width * u(0.8, 1.05), u(35, 50), 1.0, u(-28, 28)))
+    elif style == 'twin':
+        parts.append(block(0.0, u(6, 12), width * u(1.0, 1.2), u(40, 55), u(0.5, 0.65), u(-12, 12)))
+        for k, frac in ((1, 1.0), (-1, u(0.75, 0.9))):
+            parts.append(block(side * k * width * u(0.25, 0.35), u(14, 24), width * u(0.6, 0.75), u(30, 42), frac, u(-30, 30)))
+    elif style == 'cliff':
+        parts.append(block(u(-0.2, 0.2) * width, u(8, 16), width * u(0.85, 1.1), u(35, 50), 1.0, u(-25, 25)))
+    elif style == 'crag':
+        parts.append(block(side * width * 0.2, u(6, 14), width * u(0.9, 1.1), u(35, 50), u(0.55, 0.7), u(-20, 20)))
+        parts.append(block(-side * width * u(0.15, 0.3), u(12, 22), width * u(0.5, 0.65), width * u(0.5, 0.65), 1.0, u(0, 90)))
+    else:   # ridge: two crests along the edge, one higher
+        for k, frac in ((1, 1.0), (-1, u(0.65, 0.85))):
+            parts.append(block(side * k * width * u(0.25, 0.35), u(8, 18), width * u(0.75, 0.9), u(32, 46), frac, u(-20, 20)))
+    f = parts[0]
+    for _ in range(strata):   # bands along the front wall's valley face
+        y1 = f.y0 + (f.y1 - f.y0) * u(0.3, 0.88) if f.y1 - ground > 12.0 else None
+        if y1 is None:
+            break
+        off = u(-0.35, 0.35) * f.sx
+        d = u(1.4, 2.8)
+        k = (f.sz / 2 + (d - 0.8) / 2) * _toward(f, nx, nz)   # out from its valley face, 0.8 m sunk in
+        cx = f.cx - f.uz[0] * k + f.ux[0] * off
+        cz = f.cz - f.uz[1] * k + f.ux[1] * off
+        parts.append(Block(cx, cz, f.sx * u(0.25, 0.55), d + 0.8, y1 - u(0.8, 1.5), y1, f.yaw))
+    return Group(parts, 'Peak')
+
+
+def _toward(b, nx, nz):
+    """+1 if the block's local z points out of the level (along n), else -1."""
+    return 1.0 if b.uz[0] * nx + b.uz[1] * nz > 0 else -1.0
+
+
+def hill(rng, x, z, tx, tz, height, r, ground):
+    """A low knob of rock out in the valley: a broad base and a higher part off to one side."""
+    along = math.degrees(math.atan2(-tz, tx))
+    parts = [Block(x, z, 2 * r * rng.uniform(1.0, 1.4), 2 * r * rng.uniform(0.7, 1.0), BOTTOM, ground + height * rng.uniform(0.35, 0.6), along + rng.uniform(-15, 15))]
+    ux, uz = axes(along + rng.uniform(-40, 40))
+    s = rng.uniform(-0.35, 0.35) * r
+    parts.append(Block(x + ux[0] * s, z + ux[1] * s, 2 * r * rng.uniform(0.45, 0.7), 2 * r * rng.uniform(0.4, 0.6), BOTTOM, ground + height, along + rng.uniform(-45, 45)))
+    return Group(parts, 'Hill')
 
 
 def invisible_wall(kit, line, height, parent, name='Bound', thick=2.0):

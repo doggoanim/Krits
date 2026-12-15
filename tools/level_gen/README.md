@@ -7,9 +7,11 @@ terrain blocks (scaled `assets/world/terrain/*.glb` cubes, trees, rocks, flowers
   ringed by a tall range, four mountains with platforming routes up them, woods, a gorge, a
   lake, plains, a sand basin and the canyon to the desert; its docstring has a map)
 - `desert_town.py` → `world/desert_town.tscn`
-- `make_terrain.py` → the desert terrain pieces (`sand_terrain.glb`, `sandstone_terrain.glb`,
-  `dry_grass_terrain.glb`, their `nocol_` decal versions and `nocol_mud_terrain.glb`) and their
-  textures, recoloured from the hand-drawn grass / rock / dirt ones so the doodles match.
+- `make_terrain.py` → recoloured terrain pieces and their textures, from the hand-drawn grass /
+  rock / dirt ones so the doodles match: the desert set (`sand_terrain.glb`,
+  `sandstone_terrain.glb`, `dry_grass_terrain.glb`, their `nocol_` decal versions and
+  `nocol_mud_terrain.glb`) and snow caps (`snow_terrain.glb`, `nocol_snow_terrain.glb`). Run
+  it with the set to remake (`python3 make_terrain.py snow`): remaking clones fresh glbs.
 - `tscn.py` — the small .tscn writer they share.
 - `field.py` — `Field`, a 1 m top-down map of everything solid a script has placed (its top
   height and what it's made of: grass, sand, rock...), plus reserved spots (roads, set pieces)
@@ -21,23 +23,33 @@ terrain blocks (scaled `assets/world/terrain/*.glb` cubes, trees, rocks, flowers
   places is stamped into the Field.
 - `landforms.py` — built shapes from Kit pieces: `spiral_tower` (a core with a spiral of
   ledges), `stairs`, `pillar`.
-- `rock.py` — natural rock, written as `RockMass` nodes (`world/rock_mass.gd`: stacked rings of
-  outline points, the top ring its top surface). Wobbly outlines (`outline`, `flatten` for a
-  straight side a vine can hang on), `Massif` (a mountain from a (height, radius) profile: one
-  smooth wobble all the way up, crags per ring, a lean, every flank kept too steep to walk up),
-  `Mountain` (a main massif plus spurs grown on where they keep clear of a climbing route),
-  `ledge_rings` / `pillar_rings` (a ledge jutting out of a cliff like a bracket, a pillar from
-  the ground), and the edge of a level: `stations` along the outline, `range_peak`,
-  `offset_loop`, `invisible_wall`. Every rock is stamped into the Field (its flanks reserved).
-- `route.py` — `Route`, a platforming route up a Mountain: `hop`(s), `crumbles` (loose ledges,
-  `CrumblingLedge`), `ridge` (a knife-edge), `rest` (a big ledge for a checkpoint), `long` (a
-  long-jump gap), `high` (a sheer step for a pound jump), `vine` (walk into it, or `leap=True`
-  across a gap), `mushroom` (a giant one bouncing you up to a ledge), `updraft` (an `Updraft`
-  column beside a rib of rock), `perch` (start partway up, off a bridge), `summit_rib`. Each
-  piece is placed round the flank by the gap you ask for and checked as it goes: the gap and
-  rise against what the move can do (`MOVES`, from the player's real numbers), the way across
-  against the mountain and everything already built, no two pieces in each other; a piece
-  that doesn't fit is tried again a little differently. Each link is kept as a test: run a
+- `rock.py` — mountains and the range in the block style: `Block` (one stretched terrain cube,
+  turned, from y0 up to y1), `Group`, `put` (writes a block as a rock body with a grass / dry
+  grass / sand cap, snow above the snow line). A `Mountain` is a cluster of columns round a
+  point, its spine (`massif`: tiers from a broad foot to the spires, each column sized, turned
+  and set off its own way, the spine always inside). A column's height isn't chosen up front:
+  the climbing route settles it when it steps onto its top, so every terrace is one the climb
+  uses; `finalize` gives the rest heights in their tier's share. Because each column holds the
+  spine, the columns still standing make a star-shaped outline round it, so the route can
+  follow the flank round. `extras` are pieces grown on afterwards where they keep clear of every
+  route: side towers (one joined back by an arch), needles, buttresses, roofs jutting out under
+  a column's top, strata (thin grass-topped bands along the cliffs) and fallen blocks. The edge
+  of a level: `stations` along the outline, `range_peak` (a broad front wall with higher parts
+  set back behind it, several ways), `hill`, `offset_loop`, `invisible_wall`.
+- `route.py` — `Route`, a platforming route up a Mountain: `hop`(s), `crumbles` (loose blocks,
+  `CrumblingLedge`), `ridge` (a knife-edge), `rest` (a big ledge), `long` (a long-jump gap),
+  `high` (a sheer step for a pound jump), `vine` (walk into it, or `leap=True` across a gap),
+  `mushroom` (a giant one bouncing you up), `updraft` (an `Updraft` column beside a rib of rock),
+  `onto` (up onto the top of the column you're climbing by any of those moves, settling its
+  height; a walk across the terrace to the next face if it's far), `perch` (start partway up,
+  off a bridge), `top_out` (on to the summit). Ledges and ribs are blocks jutting out of the
+  face, built back into the rock however far that is, and standing on whatever's below when
+  it's close. Each piece is placed round the flank by the gap you ask for and checked as it
+  goes: the gap and rise against what the move can do (`MOVES`, from the player's real
+  numbers), the way across against the mountain and everything already built, no new piece in
+  the way of a jump already made or the headroom over a ledge; a piece that doesn't fit is
+  tried again a little differently, and a mountain whose climb doesn't work out is laid out
+  again. Nothing is written until the route `commit`s. Each link is kept as a test: run a
   level script with `ROUTE_TESTS=<file.json>` set and it writes them all out, for a harness
   to play with the real player (take off where it says, do the move, see where you land).
 
