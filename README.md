@@ -406,23 +406,41 @@ iris wipe as a door):
 
 - **`world/chesburg.tscn`** — the town. Its west gate (`FieldGate`) leads to the Outskirts.
 - **`world/outskirts.tscn`** — the countryside south of the town gate, built from the same
-  terrain blocks as Chesburg. The road runs from the gate (a `TownGate` facing the field, its
-  mist hiding the void behind) through a meadow (groves, a fenced farm, terraces with vine
-  walls up to a chest), over a river on a stone bridge (fishing: `river`), past a camp with a
-  campfire and log seats, across dry plains (a ruined watch post with pots and crates) into the
-  sand (cacti, an oasis pool with palms: fishing `lake`), and ends at a canyon pass into the
-  desert. Slimes in the meadow, spinners and piercers further south. Checkpoints:
-  *Riverside Camp* and *Dune Oasis*. Arrivals: `from_chesburg`, `from_desert`.
-- **`world/desert_town.tscn`** — the main quest's destination. Arrive from the canyon in the
-  north (the `TownArrival` QuestTrigger sets `reached_desert_town`); adobe houses ring a paved
-  plaza with the town's dry spring in the middle, a market street to the east (stalls, crates,
-  bunting, Tarek in the shade) and Mayor Cox's domed house to the south. Delivering the water
-  spirits (`delivered_water_spirits`) swaps the cracked bed for water (`FlagVisibility`). One
-  house has an outside stair and a chest on its roof. Its own lighting: `LevelEnvironment`
-  with `world/desert_lighting.tres` (warmer sun, sandy haze). Checkpoint: *Desert Town*.
-  The three villagers (Mayor Cox, Ama, Tarek) are capsule stand-ins until they have models;
-  their talk is in `dialogue/npcs/desert_mayor.dlg`, `ama.dlg`, `tarek.dlg` and their barks in
-  `data/barks.cfg`.
+  terrain blocks as Chesburg, in tiers rather than flat: the lower meadow by the gate (a
+  `TownGate` facing the field, its mist hiding the void behind, y 0), a stone ramp up onto a
+  plateau with a fenced farm (y 4), a high bridge over a river gorge (the water is 7 m down;
+  ladders and banks at the bottom, stepping stones to wade across, fishing `river`), the hills
+  with a camp, a ramp down to the dry plains (y 0) and another down into a sunken sand basin
+  (y -3: cacti, hoodoos, an oasis pool with palms, fishing `lake`), ending at a canyon pass into
+  the desert. Climbs, each with a chest: shelves up the great wall west of the gate to an
+  alcove (ladder back down), a crag lookout on the hills (ladder), a ruined watchtower with a
+  spiral of ledges (14 m), a rock arch over the road (vine wall), a mesa with ledges up its west
+  face (10 m) and hoodoo pillars to hop across in the basin. Shortcuts up the plateau's face (a
+  ladder, two boulders). Slimes in the meadow, spinners and piercers further south.
+  Checkpoints: *Gorge Camp* and *Dune Oasis*. Arrivals: `from_chesburg`, `from_desert`.
+- **`world/desert_town.tscn`** — the main quest's destination, a town on terraces. You come out
+  of the canyon high up (y 8) onto a lookout over the town (the `TownArrival` QuestTrigger sets
+  `reached_desert_town`) and walk down a long causeway ramp to the plaza (y 0): adobe houses
+  ring the town's dry spring, the market runs along the east (stalls, crates, bunting, Tarek in
+  the shade). A grand stair climbs to Mayor Cox's domed house on the south terrace (y 8). The
+  west terrace (y 4) has more houses and is reached by a stair, or from the flat roofs of the
+  two houses below it (outside stairs up, plank bridges across). A watchtower by the plaza has a
+  ladder to its roof; cliff dwellings with doorways and ladders climb the east wall to 15 m.
+  Chests: the tower roof, the top dwelling, the far corner of the mayor's terrace. Delivering
+  the water spirits (`delivered_water_spirits`) swaps the spring's cracked bed for water
+  (`FlagVisibility`). Its own lighting: `LevelEnvironment` with `world/desert_lighting.tres`
+  (warmer sun, sandy haze). Checkpoint: *Desert Town*. The three villagers (Mayor Cox, Ama,
+  Tarek) are capsule stand-ins until they have models; their talk is in
+  `dialogue/npcs/desert_mayor.dlg`, `ama.dlg`, `tarek.dlg` and their barks in `data/barks.cfg`.
+
+**Climbing pieces** (both `@tool`, rebuilt live):
+- `Ladder` (`world/ladder.gd`) — a wooden ladder on the climbable layer (like the vine walls):
+  walk into it to climb, and you pop over the top. Stands on y = 0, back against -Z, climbed
+  from +Z; make it reach a little past the ledge.
+- `PlankBridge` (`world/plank_bridge.gd`) — a rope-and-plank footbridge from its origin along
+  +Z (`length`, `width`, `rise` for a gentle slope, rope rails).
+For reference when placing climbs: a jump is about 2.2 m high, steps up to 0.6 m are climbed
+automatically, and slopes steeper than 30° make you slide.
 
 **Desert pieces** (all `@tool`, rebuilt live from their exports):
 - Terrain: `sand_terrain.glb`, `sandstone_terrain.glb`, `dry_grass_terrain.glb` (with

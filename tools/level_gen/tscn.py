@@ -139,3 +139,25 @@ def seg_dist(px, pz, ax, az, bx, bz):
 
 def poly_dist(px, pz, pts):
     return min(seg_dist(px, pz, *pts[i], *pts[i + 1]) for i in range(len(pts) - 1))
+
+
+def box_xf(center, size, yaw=0.0):
+    """Transform for one of the 2x2x2 terrain cubes, scaled to `size` (x, y, z) and turned by `yaw`."""
+    return xf(center, yaw=yaw, scale=(size[0] / 2, size[1] / 2, size[2] / 2))
+
+
+def ramp_xf(p0, p1, width, thick=0.6):
+    """Transform for a terrain cube laid as a ramp: its top surface runs along the centreline
+    from p0 to p1 (3D points), `width` wide."""
+    dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+    horiz = math.hypot(dx, dz)
+    length = math.hypot(horiz, dy)
+    yaw = math.degrees(math.atan2(dx, dz))
+    pitch = -math.degrees(math.atan2(dy, horiz))
+    n = basis(yaw, pitch)[:, 1]   # the top surface's normal
+    mid = np.array([(p0[i] + p1[i]) / 2 for i in range(3)]) - n * thick / 2
+    return xf(tuple(mid), yaw=yaw, pitch=pitch, scale=(width / 2, thick / 2, length / 2))
+
+
+def ramp_angle(p0, p1):
+    return math.degrees(math.atan2(abs(p1[1] - p0[1]), math.hypot(p1[0] - p0[0], p1[2] - p0[2])))
