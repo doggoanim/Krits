@@ -11,16 +11,63 @@ extends RefCounted
 ## plain static ones (no draw-distance limit of their own, one surface, not moving). The
 ## originals stay where they are, hidden, so their collision is untouched.
 ##
+## One-off static meshes can opt in to a second pass: a MeshInstance3D carrying the meta
+## `merge_static` (RockMass sets it) has its surfaces copied into one merged mesh per material
+## per patch, so a whole mountain range of unique rocks is a handful of draw calls.
+##
 ## Main calls apply() on every level it loads, after the toon materials are swapped in.
 
 const GROUP := &"batch_terrain"
 const CHUNK := 128.0   ## side of a batch's patch of ground (m): frustum culling still works per patch
 const MIN_COPIES := 2  ## a lone copy isn't worth a batch
+const MERGE_META := &"merge_static"
 
 static func apply(level: Node) -> void:
 	for root in level.get_tree().get_nodes_in_group(GROUP):
 		if root == level or level.is_ancestor_of(root):
 			_batch(root as Node3D)
+			_merge(root as Node3D)
+
+## The second pass: every opted-in one-off mesh in a patch, merged per material.
+static func _merge(root: Node3D) -> void:
+	var groups := {}   # key -> [material, cast_shadow, Array of [mesh, surface, transform]]
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if not mi.has_meta(MERGE_META) or mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var p := mi.global_position
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.get_surface_override_material(s)
+			if mat == null:
+				mat = mi.mesh.surface_get_material(s)
+			var key := "%d|%d|%d|%d" % [mat.get_instance_id() if mat else 0, mi.cast_shadow,
+					floori(p.x / CHUNK), floori(p.z / CHUNK)]
+			if not groups.has(key):
+				groups[key] = [mat, mi.cast_shadow, []]
+			(groups[key][2] as Array).append([mi.mesh, s, mi.global_transform])
+		mi.visible = false
+	for key: String in groups:
+		var spec: Array = groups[key]
+		var parts: Array = spec[2]
+		var center := Vector3.ZERO
+		for part: Array in parts:
+			center += (part[2] as Transform3D).origin
+		center /= parts.size()
+		var to_local := Transform3D(Basis.IDENTITY, -center)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for part: Array in parts:
+			st.append_from(part[0] as Mesh, part[1] as int, to_local * (part[2] as Transform3D))
+		var mesh := st.commit()
+		if spec[0] != null:
+			mesh.surface_set_material(0, spec[0] as Material)
+		var out := MeshInstance3D.new()
+		out.name = "TerrainMerge"
+		out.mesh = mesh
+		out.cast_shadow = spec[1]
+		out.top_level = true
+		root.add_child(out)
+		out.global_transform = Transform3D(Basis.IDENTITY, center)
 
 static func _batch(root: Node3D) -> void:
 	var groups := {}   # key -> Array of MeshInstance3D

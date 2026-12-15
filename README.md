@@ -408,25 +408,37 @@ Three open-air levels, each its own scene, joined by walk-through `RegionGate`s 
 iris wipe as a door):
 
 - **`world/chesburg.tscn`** — the town. Its west gate (`FieldGate`) leads to the Outskirts.
-- **`world/outskirts.tscn`** — the countryside round the town gate, about 300 x 450 m, built
-  from the same terrain blocks as Chesburg in tiers rather than flat, ringed by mountains. North
-  (y 0): the meadow by the gate (a `TownGate` facing the field, its mist hiding the void
-  behind), the NW woods (Twin Peak; shelves up the west side of Chesburg's hill to an alcove)
-  and the NE mushroom forest (giant bounce mushrooms up to a treetop walk of rock stumps and
-  plank bridges). Up a ramp, the plateau (y 4) with a fenced farm and Grey Peak in the west, a
-  44 m terraced mountain. The river gorge (water 7 m down; banks, ladders, stepping stones,
-  fishing `river`) is crossed by the road's stone bridge, a rope bridge upstream and a broken
-  bridge downstream whose old piers you hop across; it flows east into a lake (beaches all
-  round, stairs and ladders down, Heron Isle, a ferry to Tower Isle and its 19 m ruin, a path of
-  stone pillars, fishing `lake`). South of it the hills (y 4: camp, crag), then the dry plains
-  (y 0): the West Ridge, a ruined watchtower, a rock arch over the road, an old fort (walk the
-  walls, ladders up the corner towers) and three mesas joined by plank bridges, the last with a
-  lift. Down into the sand basin (y -3): dunes, cacti, an oasis pool with palms, the hoodoo
-  forest (hop up twelve pillars to the Needle) and the great arch over the road (ledges up its
-  west leg), ending at a canyon pass into the desert. Fifteen chests, one at the end of each
+- **`world/outskirts.tscn`** — the countryside round the town gate: a valley about 500 x 520 m
+  with an uneven outline (bays hold the mountains), built from the same terrain blocks as
+  Chesburg in tiers. It is ringed by a range of tall natural peaks (`RockMass`, 90-200 m, rock
+  and snow in the north and west, sandstone round the basin) with foothills, a far higher range
+  behind it for the skyline and an invisible wall behind that. North (y 0): the meadow by the
+  gate (a `TownGate` facing the field), the NW woods (shelves up the west side of Chesburg's
+  hill to an alcove) and the NE mushroom forest (giant bounce mushrooms up to a treetop walk of
+  rock stumps and plank bridges). Up a ramp, the plateau (y 4) with a fenced farm. The river
+  gorge (water 7 m down; banks, ladders, stepping stones, fishing `river`) runs out from under
+  Grey Peak and is crossed by the road's stone bridge, a rope bridge upstream and a broken bridge
+  downstream whose old piers you hop across; it flows east into a lake whose far shore is the
+  range's cliffs (beaches, stairs and ladders down, Heron Isle, a ferry to Tower Isle and its
+  19 m ruin, a path of stone pillars, fishing `lake`). South of it the hills (y 4: camp, crag),
+  then the dry plains (y 0): a ruined watchtower, a rock arch over the road, an old fort (walk
+  the walls, ladders up the corner towers) and three mesas joined by plank bridges, the last
+  with a lift. Down into the sand basin (y -3): dunes, cacti, an oasis pool with palms, the
+  hoodoo forest (hop up twelve pillars to the Needle) and the great arch over the road (ledges
+  up its west leg), ending at a canyon pass into the desert.
+  Four mountains have a platforming route up them, each move checked against the player's
+  reach and played through with the real player (see tools/level_gen/route.py):
+  **Grey Peak** (126 m, the long one: ledges, a vine, sheer steps for a pound jump, the
+  *Grey Peak Shoulder* checkpoint, a long jump, loose ledges, vines across gaps, the *Grey Peak
+  Eyrie* checkpoint, an updraft, a knife-edge ridge, more loose rock, a last sheer step);
+  **the West Ridge** (95 m: a long jump, two updrafts, loose rock, sheer steps, the *West Ridge
+  Saddle* checkpoint, the crest); **the Twins** (up the west spire, 74 m, on giant mushrooms and
+  vines, across a plank bridge in the sky to *The Sky Bridge* checkpoint on the east spire and
+  up that, 92 m); **Toadstool Peak** (82 m, bounced up from ledge to ledge by giant mushrooms).
+  A dirt path leads from the road to each one's foot. Sixteen chests, one at the end of each
   climb. Slimes in the north, spinners and piercers further south. Checkpoints: *Gorge Camp*,
-  *Grey Peak Foot*, *Lakeside*, *Old Fort*, *Dune Oasis*. Arrivals: `from_chesburg`,
-  `from_desert`.
+  *Grey Peak Foot*, *Lakeside*, *Old Fort*, *Dune Oasis* and the four on the mountains.
+  Arrivals: `from_chesburg`, `from_desert`.
 - **`world/desert_town.tscn`** — the main quest's destination, a town on terraces. You come out
   of the canyon high up (y 8) onto a lookout over the town (the `TownArrival` QuestTrigger sets
   `reached_desert_town`) and walk down a long causeway ramp to the plaza (y 0): adobe houses
@@ -452,9 +464,24 @@ iris wipe as a door):
   back (a ferry sideways, a lift upwards) over `period` seconds, resting `pause` at each end;
   `phase` puts neighbours out of step. Its top is at its origin, and it carries the player.
 - Giant mushrooms: a `PlayProp` set to MUSHROOM, scaled up, with a higher `mushroom_bounce`
-  (the Outskirts' are 2.2-2.8x with 1.9: about 11 m of bounce).
-For reference when placing climbs: a jump is about 2.2 m high, steps up to 0.6 m are climbed
-automatically, and slopes steeper than 30° make you slide.
+  (the Outskirts' are 2.2-2.8x with 1.9: about 10 m of bounce).
+- `RockMass` (`world/rock_mass.gd`) — natural rock (a mountain, a crag, a ledge jutting out of
+  a cliff, a pillar) built from stacked rings of outline points (`points`, `ring_size`, bottom
+  ring first, the top ring its top surface), with faceted, slanting sides instead of a cube's.
+  Faces use the terrain cubes' own materials: rock or sandstone sides, the cap (grass, dry
+  grass, sand) on anything flat enough to stand on, snow above `snow_above`. Its mesh and
+  trimesh collision are built when it loads; TerrainBatch merges all of them in a patch.
+- `CrumblingLedge` (`world/crumbling_ledge.gd`) — a loose slab (a paler shade of the rock):
+  stand on it and it shudders for `delay`, then drops (not solid) and grows back after
+  `respawn`. `reset()` puts it back at once.
+- `Updraft` (`world/updraft.gd`) — a column of rising wind (`radius`, `height` from its foot):
+  while you're in the air in it, it carries you up at `lift_speed`, and pulls you back to its
+  middle while you aren't steering. Streaks and leaves rise in it.
+For reference when placing climbs (player/player_config.gd): a jump is about 2.25 m high and
+clears about 4.8 m across, steps up to 0.6 m are climbed automatically, slopes steeper than
+30° make you slide; a pound jump (jump, pound, jump as you land) rises about 6 m, a side flip
+about 5 m, a long jump (roll, then jump) clears about 10 m and can't be cut short much, a
+jump off a vine kicks you 1.6 m up and 7 m/s away. tools/level_gen/route.py holds these.
 
 **Desert pieces** (all `@tool`, rebuilt live from their exports):
 - Terrain: `sand_terrain.glb`, `sandstone_terrain.glb`, `dry_grass_terrain.glb` (with
@@ -514,7 +541,7 @@ Procedural props are built from many little `HouseParts` / `PlayProps` meshes, a
 `DrawDistance.apply(level)` (`world/draw_distance.gd`) runs on every level Main loads. Small things stop drawing past a distance that grows with their size (under 0.5 m: 35 m, under 1.5 m: 60 m, under 4 m: 110 m, bigger: always), and parts under 0.25 m cast no sun shadow. An instanced scene (a house model, an NPC) is sized as one object, so its pieces never vanish separately. Placed props (instanced scenes: trees, carts) also stop at 180 m under 12 m (`PROP_TIERS`), except terrain under a `TerrainBatch` root. Opt a node out with the meta `always_draw`, or give it its own visibility range. The KillerFish's body hides and stops posing beyond 45 m (`EldritchBody.AWAKE_DISTANCE`). Smashables and stomp zones only run their per-frame check while the player is inside their area. Graphics settings have a Shadow Quality option (Low: 2 cascades, Medium: 4 unblended, High: 4 blended, the default). Procedural spheres, capsules and tori set low segment counts (`HouseParts.sphere_mesh()`); Godot's defaults are thousands of triangles each.
 
 ### Batched terrain
-Generated levels are built from hundreds of copies of the same few terrain cubes. `TerrainBatch.apply(level)` (`world/terrain_batch.gd`, run by Main on every level after the toon materials) turns the copies of one cube under a node in the `batch_terrain` group into one `MultiMeshInstance3D` per 128 m patch: same look, same collision (the originals stay, hidden), far fewer draw calls (the Outskirts' Terrain node is in the group). Pieces with their own draw distance and lone copies are left alone. Don't put anything that moves or toggles its visibility under such a node.
+Generated levels are built from hundreds of copies of the same few terrain cubes. `TerrainBatch.apply(level)` (`world/terrain_batch.gd`, run by Main on every level after the toon materials) turns the copies of one cube under a node in the `batch_terrain` group into one `MultiMeshInstance3D` per 128 m patch: same look, same collision (the originals stay, hidden), far fewer draw calls (the Outskirts' Terrain node is in the group). Pieces with their own draw distance and lone copies are left alone. One-off meshes can opt in to a second pass with the meta `merge_static` (every `RockMass` does): all of them in a patch are copied into one mesh per material, so a whole mountain range is a handful of draw calls. Don't put anything that moves or toggles its visibility under such a node (`CrumblingLedge`s, `Updraft`s and `MovingPlatform`s are fine: they're not cubes and don't opt in).
 
 ### Stepped (choppy) animation
 

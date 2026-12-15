@@ -1,39 +1,43 @@
 """Generates world/outskirts.tscn: the countryside round Chesburg, between its gate and the
 desert. Re-running it overwrites the scene (see README).
 
-Map (north is +Z, the Chesburg gate at (0, 0, 120) facing south):
+Map (north is +Z, the Chesburg gate at (0, 0, 120) facing south). The valley is ringed by a
+range of tall peaks (rock in the north, sandstone round the basin) following an uneven
+outline with bays; a far, higher, snowier range stands behind it.
 
-    NW WOODS (y 0)       | CHESBURG'S HILL |   NE MUSHROOM FOREST (y 0)
-    Twin Peak, the Rise  |  (its wall and  |   giant bounce mushrooms,
-    climb to an alcove   |   the gate)     |   a treetop walk of plank bridges
-    ----------------------- MEADOW (y 0) --------------------------------
-    GREY PEAK (west)       PLATEAU (y 4), farm                     |
-    ----------------------- GORGE: river (y -3.2), stone bridge,   | LAKE: islands, a
-       rope bridge, a broken bridge to hop, ladders                 | tower, a ferry
-    ----------------------- HILLS (y 4): camp, crag ----------------|
-    WEST RIDGE             PLAINS (y 0, dry): ruined tower, arch,   MESAS joined by
-                           old fort                                 plank bridges
-    ----------------------- BASIN (y -3, sand) ---------------------------------
-    HOODOO FOREST (hop up  oasis, the great arch over the road,     the high mesa
-    to the Needle)                                                  and its lift
-                           canyon pass -> the Desert Town
+     THE TWINS (two spires,   NW WOODS     | CHESBURG'S |  NE MUSHROOM FOREST   TOADSTOOL
+     a sky bridge between)    the Rise     |   HILL     |  giant mushrooms,     PEAK
+                                           |  (the gate)|  a treetop walk      (bounce up it)
+     ----------------------- MEADOW (y 0) ------------------------------------------------
+     GREY PEAK (126 m, the    PLATEAU (y 4), farm                     |
+     long climb)             GORGE: river (y -3.2), bridges, ladders  | LAKE: islands, a tower,
+     ----------------------- HILLS (y 4): camp, crag -----------------| a ferry; its far shore
+     WEST RIDGE (95 m,        PLAINS (y 0, dry): ruined tower, arch,    is the range's cliffs
+     wind and loose rock)     old fort, mesas joined by plank bridges
+     ----------------------- BASIN (y -3, sand) ------------------------------------------
+     HOODOO FOREST            oasis, the great arch over the road, the high mesa and its lift
+                              canyon pass -> the Desert Town
 
 The road climbs and drops through the tiers on ramps; other ramps, stairs and ladders join
-the tiers elsewhere. Every climb ends at a chest. Movement numbers the climbs are built
-around: see landforms.py."""
+the tiers elsewhere. Every climb ends at a chest. The four mountains are natural rock
+(rock.py) with routes of platforming up them (route.py), each link checked against the
+player's reach; set ROUTE_TESTS=<file> to write those links out for the harness to play."""
 import os
+import json
 import math
 import random
-from tscn import Scene, Raw, SN, xf, vec3, vec2, color, poly_dist, ramp_angle
+from tscn import Scene, Raw, SN, xf, vec3, vec2, color, poly_dist, ramp_angle, box_xf
 from field import Field
 from kit import Kit
 import landforms as L
+import rock as R
+from route import Route
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))   # the project folder
 OUT = os.path.join(ROOT, 'world', 'outskirts.tscn')
 rng = random.Random(1207)
 S = Scene('Outskirts')
-F = Field(-240, 240, -320, 260)
+F = Field(-440, 440, -480, 440)
 K = Kit(S, F, seed=77)
 
 NAT = 'res://assets/world/nature/'
@@ -52,21 +56,32 @@ WATER = K.res('res://world/water/water.tscn')
 G, DRY, SAND, DIRT, ROCK, STONE = K.GRASS, K.DRY, K.SAND, K.DIRT, K.ROCK, K.STONE
 
 # ================================================================== layout
-XW, XE = -160.0, 160.0       # the tiers run this far, under the boundary ranges
-X_IN = 150.0                 # inner faces of the west / east ranges (about)
-N_IN = 205.0                 # inner faces of the north ranges beside Chesburg's hill
-S_IN = -250.0                # inner faces of the south ranges (the canyon pass cuts on south)
+XW, XE = -270.0, 250.0       # the tiers run this far, under the range
 S_END = -300.0               # the basin's ground runs this far south, under the canyon
 GORGE = (23.0, 37.0)         # z range of the river gorge
 RIVER_Y = -3.2
 BED_Y = -6.0
 BANK_TOP = RIVER_Y + 0.55
 BASIN_Y = -3.0
-LAKE = (88.0, 160.0, -30.0, 76.0)        # x0, x1, z0, z1 of the lake (east of the gorge)
-LAKE_CUT = (87.0, 160.0, -30.0, 76.0)    # cut from the tiers 1 m wider, so their faces stay apart
+LAKE = (88.0, 236.0, -30.0, 76.0)        # x0, x1, z0, z1 of the lake (east of the gorge; its far end under the range)
+LAKE_CUT = (87.0, 236.0, -30.0, 76.0)    # cut from the tiers 1 m wider, so their faces stay apart
 HILL_OF_CHESBURG = (-48.0, 48.0, 118.0, 250.0)
 POOL = (41.0, 59.0, -178.0, -162.0)      # the oasis pool
 OX, OZ = 50.0, -170.0
+SNOW = 104.0                 # snow on flat and gentle rock above this height
+REGION = 'Chesburg Outskirts'
+
+# The valley's edge, where the range's feet stand: round from Chesburg's hill (west side) to
+# the canyon pass, behind it, and back up the east to the hill. Bays hold the mountains.
+RANGE_LINE = R.smooth_open([
+    (-48, 214), (-70, 238), (-100, 256), (-142, 256), (-178, 234), (-210, 204), (-224, 162), (-216, 132),
+    (-242, 110), (-266, 72), (-258, 28), (-232, 4), (-244, -32), (-244, -84), (-228, -124), (-198, -152),
+    (-178, -192), (-150, -234), (-100, -260), (-44, -266), (-25, -264), (-28, -318), (28, -318), (25, -264),
+    (62, -262), (112, -250), (162, -224), (202, -186), (220, -140), (208, -96), (198, -60), (216, -24),
+    (226, 30), (218, 78), (198, 104), (218, 132), (236, 170), (224, 210), (190, 238), (142, 250), (96, 242),
+    (66, 228), (48, 214)])
+VALLEY = [(48.0, 121.0), (-48.0, 121.0)] + RANGE_LINE   # closed: the hill's face is the rest of it
+VALLEY_SIGN = R.loop_sign(VALLEY)
 
 # Ramps: (x, z_top, z_bottom, y_top, y_bottom, width), each in a notch cut into the higher tier.
 R_MEADOW = (3.0, 70.0, 86.0, 4.0, 0.0, 6.0)
@@ -133,7 +148,7 @@ PLATEAU_N = pin(pin(edge_line(87.0, 11, XW, LAKE[0]), R_MEADOW[0], R_MEADOW[2]),
 HILLS_S = pin(pin(pin(edge_line(-3.0, 12, XW, LAKE[0]), R_HILLS[0], R_HILLS[2]), R_HILLS_W[0], R_HILLS_W[2]), R_HILLS_E[0], R_HILLS_E[2])
 PLAINS_S = pin(pin(edge_line(-110.0, 13, XW, XE, wobble=2.0), R_BASIN[0], R_BASIN[2]), R_BASIN_E[0], R_BASIN_E[2])
 
-T_MEADOW = subtract(subtract([(XW, XE, 60.0, 240.0)], HILL_OF_CHESBURG), LAKE_CUT)
+T_MEADOW = subtract(subtract([(XW, XE, 60.0, 272.0)], HILL_OF_CHESBURG), LAKE_CUT)
 T_PLATEAU = tier_rects(PLATEAU_N, GORGE[1], True, [notch(R_MEADOW), notch(R_MEADOW_W)])
 T_HILLS = tier_rects(HILLS_S, GORGE[0], False, [notch(R_HILLS), notch(R_HILLS_W), notch(R_HILLS_E)])
 T_PLAINS = subtract(tier_rects(PLAINS_S, 12.0, False, [notch(R_BASIN), notch(R_BASIN_E)]), LAKE_CUT)
@@ -144,8 +159,10 @@ S.node('Ambience', type_='Node', props={'script': K.scr('level_ambience'), 'stre
 S.node('AmbienceLayers', type_='Node', props={'script': K.scr('ambience_layers')})
 S.node('TimeOfDay', type_='Node', props={'script': K.scr('time_of_day')})
 S.node('Terrain', type_='Node3D', groups=['batch_terrain'])
-for g in ('Ground', 'Road', 'Ramps', 'Gorge', 'Lake', 'Cliffs', 'Canyon', 'Mountains', 'Landforms', 'Climbs'):
+for g in ('Ground', 'Road', 'Ramps', 'Gorge', 'Lake', 'Cliffs', 'Canyon', 'Mountains', 'Range', 'Backdrop', 'Landforms', 'Climbs'):
     S.node(g, 'Terrain', type_='Node3D')
+S.node('Bounds', type_='Node3D')
+S.node('Spawnpoints', type_='Node3D')
 S.node('Props', type_='Node3D')
 for g in ('Trees', 'Plants', 'Desert', 'Interactives', 'Fences'):
     S.node(g, 'Props', type_='Node3D')
@@ -218,8 +235,8 @@ for x in (-22.0, 26.0, -104.0):
 LX0, LX1, LZ0, LZ1 = LAKE
 K.block(DIRT, LX0, LX1, -14, BED_Y, LZ0, LZ1, parent='Terrain/Lake', name='LakeBed')
 BEACH = BANK_TOP
-for (x0, x1, z0, z1) in [(87.0, 148.0, LZ0, -24.5), (87.0, 94.0, -24.5, GORGE[0] - 2.0), (87.0, 94.0, GORGE[1] + 2.0, LZ1),
-                         (94.0, 143.0, 71.0, LZ1), (143.0, 152.0, -24.5, LZ1)]:
+for (x0, x1, z0, z1) in [(87.0, 214.0, LZ0, -24.5), (87.0, 94.0, -24.5, GORGE[0] - 2.0), (87.0, 94.0, GORGE[1] + 2.0, LZ1),
+                         (94.0, 212.0, 71.0, LZ1)]:   # the far shore is the range's cliffs, straight out of the water
     K.layer(STONE, SAND, (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, BED_Y, BEACH, parent='Terrain/Lake', name='Beach', lip=0.0)
 F.flood(LX0, LX1, LZ0, LZ1, RIVER_Y)   # the water
 # stairs down to the beach from the plains (south) and the meadow (north); a ladder from the hills
@@ -259,14 +276,6 @@ for (sx, z0, z1) in ((-1, 176.0, 206.0), (1, 126.0, 206.0)):
         x0, x1 = sorted((sx * 48.0, sx * (48.0 + d)))
         K.layer(ROCK, G, (x0 + x1) / 2, (z + z2) / 2, x1 - x0, z2 - z, -2.0, rng.uniform(5, 16), parent=C, name='HillFoot')
         z = z2
-L.boundary(K, 'z', S_IN, 250.0, -X_IN, -215.0, 0.0, (16, 30), 21, ROCK, K.NC_GRASS)
-L.boundary(K, 'z', S_IN, -34.0, X_IN, 215.0, 0.0, (16, 30), 22, ROCK, K.NC_GRASS)
-L.boundary(K, 'z', -34.0, 80.0, X_IN, 215.0, 0.0, (16, 30), 23, ROCK, K.NC_GRASS, jitter=(2.5, 6.0))
-L.boundary(K, 'z', 80.0, 250.0, X_IN, 215.0, 0.0, (16, 30), 24, ROCK, K.NC_GRASS)
-L.boundary(K, 'x', -215.0, -48.0, N_IN, 250.0, 0.0, (18, 32), 25, ROCK, K.NC_GRASS)
-L.boundary(K, 'x', 48.0, 215.0, N_IN, 250.0, 0.0, (18, 32), 26, ROCK, K.NC_GRASS)
-L.boundary(K, 'x', -215.0, -25.0, S_IN, -320.0, BASIN_Y, (22, 36), 27, STONE, K.NC_SAND)
-L.boundary(K, 'x', 25.0, 215.0, S_IN, -320.0, BASIN_Y, (22, 36), 28, STONE, K.NC_SAND)
 
 # the canyon pass at the basin's south end (it bends east past the gate)
 B = BASIN_Y
@@ -283,20 +292,169 @@ for i in range(7):
     K.block(STONE, x - h * 0.6, x + h * 0.6, B - 0.2, B + h, z - h * 0.7, z + h * 0.7, parent=CN, yaw=rng.uniform(0, 60), name='Boulder')
 
 # ================================================================== mountains you can climb
+# Natural rock (rock.Massif) with a route of platforming round and up each (route.Route); spurs
+# grown on afterwards only where they keep clear of the route. Each ends at a chest.
 M = 'Terrain/Mountains'
-# Grey Peak, the big one in the west: up from the plateau, a chest on its summit
-grey = L.peak(K, 'GreyPeak', -118.0, 62.0, 4.0, 44.0, (22.0, 19.0), 31, ROCK, G, start_side=1)
-gs = grey[-1]
-K.chest('ChestGreyPeak', gs.cx, gs.top + 0.2, gs.cz, 90, 'outskirts_peak_chest', 'steel_sword')
-# Twin Peak in the north-west woods
-twin = L.peak(K, 'TwinPeak', -112.0, 165.0, 0.0, 24.0, (19.0, 17.0), 32, ROCK, G, start_side=2, aids=('ladder', 'ledges', 'vine', 'ledges'))
-ts = twin[-1]
-K.chest('ChestTwinPeak', ts.cx, ts.top + 0.2, ts.cz, 0, 'outskirts_nw_peak_chest', 'apprentice_staff')
-# the West Ridge above the plains
-ridge = L.peak(K, 'WestRidge', -118.0, -40.0, 0.0, 30.0, (21.0, 23.0), 33, ROCK, DRY, start_side=1, aids=('ledges', 'vine', 'ledges', 'ladder'))
-rs = ridge[-1]
-K.chest('ChestWestRidge', rs.cx, rs.top + 0.2, rs.cz, -90, 'outskirts_ridge_chest', 'round_shield')
+ROUTES = []
 
+
+def finish(r):
+    """Up to within a sheer step of the top, then onto it."""
+    while r.M.top - r.cur.top > 4.6:
+        left = r.M.top - r.cur.top
+        if left > 9.0:
+            r.vine(min(left - 4.0, 8.0), leap=True)
+        else:
+            r.hop(min(r.rng.uniform(1.2, 1.6), left - 3.0), r.rng.uniform(1.4, 2.0))
+    r.summit_rib()
+    return r.summit()
+
+
+def summit_chest(r, name, cid, loot, count=1):
+    top = r.summit()
+    K.chest(name, top.cx, top.top + 0.2, top.cz, rng.uniform(0, 360), cid, loot, count)
+    return top
+
+
+def big():
+    """A roomy ledge (a mushroom's, a run-up's)."""
+    return dict(size=6.4, aspect=1.2)
+
+
+# Grey Peak, the long climb, on the plateau's west end (126 m): ledges, a vine, sheer steps,
+# the Shoulder (a checkpoint), a long jump, loose ledges, vines across gaps, the Eyrie (another
+# checkpoint), an updraft, a knife-edge ridge, more loose rock and a last sheer step.
+rg = random.Random(41)
+grey = R.Mountain(R.Massif(rg, -178.0, 68.0, [(-14, 50), (4, 47), (14, 43.5), (26, 39.5), (38, 35.5), (50, 31.5), (62, 27.5),
+                                              (74, 23.5), (86, 19.5), (98, 15.5), (108, 12), (116, 9), (122, 7), (126, 6)],
+                           n=22, rough=0.22, aspect=1.15, heading=0.5, lean=(8, -5), crag=0.09, twist=0.9, step=6.0))
+g = Route(K, 'GreyPeak', grey, rg, parent=M, dir=1, cap='grass', snow=SNOW)
+GREY_FOOT = g.start(0.0, 4.0)
+g.hops(4, rise=(1.1, 1.5))
+g.vine(9)
+g.hops(3)
+g.high(3.8)
+g.high(4.1)
+g.hops(2, size=(4.0, 4.6))
+g.checkpoint(g.rest(1.2, 1.6, size=8.0), 'outskirts_grey_shoulder', 'Grey Peak Shoulder', REGION)
+g.hop(0.2, 1.6, size=3.6, aspect=2.2)
+g.long()
+g.crumbles(5)
+g.vine(6, leap=True)
+g.vine(5.5, leap=True)
+g.hops(3)
+g.checkpoint(g.rest(1.2, 1.8, size=8.0), 'outskirts_grey_eyrie', 'Grey Peak Eyrie', REGION)
+g.updraft(30)
+g.hops(2)
+g.ridge(5)
+g.high(4.2)
+g.crumbles(4, rise=(0.6, 1.0))
+g.vine(7, leap=True)
+finish(g)
+grey.add_spurs(R.spurs(rg, grey.main, 6, [110, 160, 200, 250, 300, 340]), g)
+grey.write(K, 'GreyPeak', M, cap='grass', snow=SNOW)
+summit_chest(g, 'ChestGreyPeak', 'outskirts_peak_chest', 'steel_sword')
+ROUTES.append(g)
+
+# The West Ridge above the plains (95 m, long north to south): ledges, a long jump, an updraft,
+# loose rock, sheer steps, the Saddle (a checkpoint), a second updraft, the crest, a vine.
+rw = random.Random(52)
+ridge = R.Mountain(R.Massif(rw, -184.0, -62.0, [(-14, 33), (0, 31), (12, 28), (24, 25), (36, 22), (48, 19), (60, 16), (72, 13),
+                                                (82, 10.5), (90, 8.5), (95, 7.5)],
+                            n=22, rough=0.2, aspect=1.7, heading=math.pi / 2, lean=(-6, 4), crag=0.09, twist=0.6, step=6.0))
+w = Route(K, 'WestRidge', ridge, rw, parent=M, dir=-1, cap='dry', snow=SNOW)
+RIDGE_FOOT = w.start(0.0, 0.0)
+w.hops(3)
+w.hop(0.3, 1.6, size=3.6, aspect=2.2)
+w.long()
+w.hop(1.0, 1.6)
+w.updraft(22)
+w.crumbles(5)
+w.high(3.6)
+w.high(4.0)
+w.checkpoint(w.rest(1.0, 1.6, size=8.0), 'outskirts_ridge_saddle', 'West Ridge Saddle', REGION)
+w.updraft(24)
+w.ridge(6)
+w.crumbles(4)
+w.vine(7, leap=True)
+finish(w)
+ridge.add_spurs(R.spurs(rw, ridge.main, 6, [60, 120, 170, 200, 250, 300], height=(0.3, 0.55)), w)
+ridge.write(K, 'WestRidge', M, cap='dry', snow=SNOW)
+summit_chest(w, 'ChestWestRidge', 'outskirts_ridge_chest', 'round_shield')
+ROUTES.append(w)
+
+# The Twins in the north-west woods: up the west spire (74 m) on giant mushrooms and vines,
+# over a plank bridge in the sky to a ledge on the east one, and up that (92 m) to the top.
+rt = random.Random(63)
+west_twin = R.Mountain(R.Massif(rt, -164.0, 168.0, [(-14, 28), (0, 26.5), (10, 24), (20, 21.5), (30, 19), (40, 16.5), (50, 14),
+                                                    (60, 11.5), (68, 9), (74, 7.5)],
+                                n=20, rough=0.2, aspect=1.1, heading=0.3, lean=(4, 3), crag=0.1, twist=1.0, step=6.0))
+east_twin = R.Mountain(R.Massif(rt, -122.0, 210.0, [(-14, 27), (0, 25.5), (12, 23), (24, 20.5), (36, 18), (48, 15.5), (60, 13),
+                                                    (72, 10.5), (82, 8.5), (88, 7), (92, 6)],
+                                n=20, rough=0.2, aspect=1.15, heading=-0.6, lean=(-3, 4), crag=0.1, twist=0.8, step=6.0))
+t = Route(K, 'WestTwin', west_twin, rt, parent=M, dir=1, cap='grass', snow=SNOW)
+TWIN_FOOT = t.start(-0.4, 0.0)
+t.hops(2)
+t.hop(1.0, 1.6, **big())
+t.mushroom(8.0)
+t.hops(2)
+t.vine(8)
+t.vine(5.5, leap=True)
+t.hop(1.0, 1.6, **big())
+t.mushroom(8.5)
+t.hops(2)
+t.vine(8)
+west_top = finish(t)
+e = Route(K, 'EastTwin', east_twin, rt, parent=M, dir=-1, cap='grass', snow=SNOW)
+bx, bz = R.centroid([(p[0], p[2]) for p in west_twin.main.rings[-1]])
+ex_, ez_ = east_twin.main.section(west_twin.top)[:2]
+perch = e.perch(math.atan2(bz - ez_, bx - ex_), west_twin.top, size=7.0)
+e.checkpoint(perch, 'outskirts_sky_bridge', 'The Sky Bridge', REGION)
+# the bridge: from the edge of the west spire's top to the edge of the perch, level
+ux, uz, dist = west_top.toward(perch)
+p0 = (west_top.cx + ux * (west_top.edge(ux, uz) - 0.3), west_twin.top + 0.03, west_top.cz + uz * (west_top.edge(ux, uz) - 0.3))
+p1 = (perch.cx - ux * (perch.edge(-ux, -uz) - 0.3), west_twin.top + 0.03, perch.cz - uz * (perch.edge(-ux, -uz) - 0.3))
+K.plank_bridge(p0, p1, width=2.2, parent=t.parent, name='SkyBridge')
+t.cur = west_top
+t.walk_to(perch, t._path((p0[0], p0[2], west_twin.top + 0.1), (p1[0], p1[2], west_twin.top + 0.1)))
+e.hops(2)
+e.vine(6, leap=True)
+e.crumbles(3)
+finish(e)
+for (mtn, r, ang) in ((west_twin, t, [100, 160, 220, 300]), (east_twin, e, [40, 120, 200, 280])):
+    mtn.add_spurs(R.spurs(rt, mtn.main, 4, ang, height=(0.3, 0.55)), r)
+west_twin.write(K, 'WestTwin', M, cap='grass', snow=SNOW)
+east_twin.write(K, 'EastTwin', M, cap='grass', snow=SNOW)
+summit_chest(e, 'ChestTwinPeak', 'outskirts_nw_peak_chest', 'apprentice_staff')
+ROUTES += [t, e]
+
+# Toadstool Peak beyond the mushroom forest (82 m): giant mushrooms on its ledges bounce you up
+# from one to the next, between loose rock and vines.
+rm = random.Random(74)
+toad = R.Mountain(R.Massif(rm, 184.0, 166.0, [(-14, 33), (0, 31), (12, 28), (24, 25), (36, 22), (48, 19), (60, 16), (70, 13),
+                                              (78, 10.5), (82, 9.5)],
+                           n=20, rough=0.25, aspect=1.2, heading=1.2, lean=(5, -4), crag=0.1, twist=0.7, step=6.0))
+m = Route(K, 'ToadstoolPeak', toad, rm, parent=M, dir=-1, cap='grass', snow=SNOW)
+TOAD_FOOT = m.start(math.pi, 0.0)
+m.hops(2)
+m.hop(1.0, 1.6, **big())
+m.mushroom(8.5)
+m.hops(2)
+m.hop(1.0, 1.6, **big())
+m.mushroom(8.5)
+m.crumbles(4)
+m.vine(6, leap=True)
+m.hop(1.0, 1.6, **big())
+m.mushroom(8.5)
+m.hops(2)
+m.vine(9)
+m.hop(1.0, 1.6, **big())
+m.mushroom(8.0)
+finish(m)
+toad.add_spurs(R.spurs(rm, toad.main, 5, [40, 100, 170, 250, 310], height=(0.3, 0.55)), m)
+toad.write(K, 'ToadstoolPeak', M, cap='grass', snow=SNOW)
+summit_chest(m, 'ChestToadstool', 'outskirts_toadstool_chest', 'spirit_elixir', 2)
+ROUTES.append(m)
 # ================================================================== the Rise climb: shelves up the west wall of Chesburg's hill
 for i in range(6):
     z0 = 124.0 + 6.0 * i
@@ -472,16 +630,16 @@ ROAD = [   # (points, y): the main road on the flat parts
     ([(9, -6.4), (12, -10), (14, -24), (12, -46), (2, -70), (-8, -86), (-8, -95.6)], 0.0),
     ([(-8, -110.4), (-6, -140), (0, -170), (4, -200), (0, -230), (0, -258)], BASIN_Y),
 ]
-PATHS = [   # (points, y, sandy): narrower dirt paths off the road
-    ([(-4, 100), (-40, 104), (-70, 118), (-92, 140)], 0.0, False),
-    ([(4, 100), (40, 104), (62, 116)], 0.0, False),
-    ([(-3, 52), (-40, 58), (-72, 66)], 4.0, False),
+PATHS = [   # (points, y, sandy): narrower dirt paths off the road (four of them out to the mountains' feet)
+    ([(-4, 100), (-40, 104), (-70, 118), (-92, 140), (-114, 150), (TWIN_FOOT.cx, TWIN_FOOT.cz)], 0.0, False),
+    ([(4, 100), (40, 104), (62, 116), (92, 110), (118, 106), (146, 138), (TOAD_FOOT.cx, TOAD_FOOT.cz)], 0.0, False),
+    ([(-3, 52), (-40, 58), (-72, 66), (-104, 70), (GREY_FOOT.cx, GREY_FOOT.cz)], 4.0, False),
     ([(9, 8), (40, 6), (60, 10), (84, 8)], 4.0, False),
     ([(12, -50), (18, -70), (25, -78)], 0.0, False),
     ([(14, -24), (44, -36), (72, -50)], 0.0, False),
     ([(-6, -140), (-40, -136), (-60, -132)], BASIN_Y, True),
     ([(1, -172), (36, -170)], BASIN_Y, True),
-    ([(-84, -6.4), (-84, -20), (-90, -36)], 0.0, False),
+    ([(-84, -6.4), (-84, -20), (-90, -36), (-122, -50), (RIDGE_FOOT.cx, RIDGE_FOOT.cz)], 0.0, False),
 ]
 for pts, y in ROAD:
     for i in range(len(pts) - 1):
@@ -502,11 +660,84 @@ for pts, y, sandy in PATHS:
         K.slab(K.NC_SAND_DARK if sandy else K.NC_MUD, (ax + bx) / 2, (az + bz) / 2, 2.6, ln + 1.6, y + 0.12 + 0.003 * (i % 3), yaw=yaw, parent='Terrain/Road', name='PathPiece')
     F.reserve_line(pts, 2.6)
 
+# ================================================================== the range round the valley, and the far peaks behind it
+# Tall peaks stand along RANGE_LINE, their valley-side feet on it, leaning away: rock in the north
+# and the west (tallest behind the mountains), sandstone round the basin. Each is checked against
+# every climbing route (a peak may never crowd a ledge or a jump). Lower foothills stand out into
+# the valley where the ground is free; a far higher range rings it all for the skyline, and an
+# invisible wall behind the range is the last word on where the level ends.
+RG, BG = 'Terrain/Range', 'Terrain/Backdrop'
+rr = random.Random(88)
+
+
+def range_style(x, z):
+    """(body, cap, height range, snow line) of the range at (x, z)."""
+    if z < -112:
+        return 'sandstone', 'sand', (95, 150), SNOW + 30
+    if x < -150 and -20 < z < 135:
+        return 'rock', 'grass', (150, 200), SNOW     # behind Grey Peak
+    if x < -150 or (x > 150 and z > 110):
+        return 'rock', 'grass', (125, 175), SNOW     # behind the West Ridge, the Twins, Toadstool Peak
+    if z > 200 and abs(x) < 110:
+        return 'rock', 'grass', (90, 140), SNOW      # either side of Chesburg's hill
+    return 'rock', 'grass', (115, 165), SNOW
+
+
+def clear_of_routes(massif, margin=3.0):
+    return all(r.keeps_clear(massif, margin) for r in ROUTES)
+
+
+def free_ground(x, z, r):
+    """Open ground nobody has claimed, all round (x, z) out to r."""
+    for k in range(13):
+        a = k / 12 * math.tau
+        px, pz = (x, z) if k == 12 else (x + math.cos(a) * r, z + math.sin(a) * r)
+        c = F._cell(px, pz)
+        if c is None or F.res[c] or F.zone_at(px, pz) in ('water', 'road', 'none', 'rock', 'stone') or not R.contains(VALLEY, px, pz):
+            return False
+    return True
+
+
+count = 0
+for (x, z, nx, nz, tx, tz) in R.stations(RANGE_LINE, VALLEY_SIGN, (24, 34), rr):
+    body, cap, hts, snow = range_style(x, z)
+    ground = BASIN_Y if z < -112 else 0.0
+    for attempt in range(5):
+        h = rr.uniform(*hts) * (1 - 0.1 * attempt)
+        pk = R.range_peak(rr, x + nx * 6 * attempt, z + nz * 6 * attempt, nx, nz, tx, tz, h, h * rr.uniform(0.3, 0.4), ground=ground)
+        if clear_of_routes(pk):
+            pk.write(K, 'Peak', RG, body, cap, snow)
+            count += 1
+            break
+foot = 0
+for (x, z, nx, nz, tx, tz) in R.stations(RANGE_LINE, VALLEY_SIGN, (34, 58), rr, start=14):
+    body, cap, _, snow = range_style(x, z)
+    ground = BASIN_Y if z < -112 else (4.0 if F.height(x - nx * 8, z - nz * 8) == 4.0 else 0.0)
+    h, r = rr.uniform(14, 40), rr.uniform(9, 17)
+    cx, cz = x - nx * r * 0.5, z - nz * r * 0.5
+    if not free_ground(x - nx * r * 1.1, z - nz * r * 1.1, r * 0.6):
+        continue
+    hill = R.Massif(rr, cx, cz, R.peak_profile(rr, -14, ground, ground + h, r, sharp=rr.random() < 0.5, steps=5), n=14,
+                    rough=0.2, aspect=rr.uniform(1.0, 1.5), heading=math.atan2(tz, tx), crag=0.1)
+    if clear_of_routes(hill):
+        hill.write(K, 'Foothill', RG, body, cap, snow)
+        foot += 1
+far = [(-8.0 + 440.0 * math.cos(a * math.tau / 72), -20.0 + 470.0 * math.sin(a * math.tau / 72)) for a in range(73)]   # a wide, plain ring
+for (x, z, nx, nz, tx, tz) in R.stations(far, R.loop_sign(far[:-1]), (55, 80), rr):
+    body, cap, _, snow = range_style(x, z)
+    h = rr.uniform(190, 300)
+    pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, h * rr.uniform(0.3, 0.38), ground=-4.0, n=14)
+    pk.write(K, 'FarPeak', BG, body, cap, snow + 40, collide=False, stamp=False)
+S.node('FarGround', BG, instance=K.NC_GRASS, props={'transform': box_xf((0.0, -8.0, -20.0), (1200.0, 2.0, 1240.0))})
+R.invisible_wall(K, R.offset_loop(VALLEY, 28.0), 700.0, 'Bounds')
+F.reserve_outside(VALLEY)
+print('range: %d peaks, %d foothills' % (count, foot))
+
 # ================================================================== patches of colour on the ground
-for i in range(150):
-    x, z = rng.uniform(-146, 146), rng.uniform(-250, 200)
+for i in range(240):
+    x, z = rng.uniform(-250, 236), rng.uniform(-262, 256)
     s = F.flat(x, z, 5.0, zones=('grass', 'dry', 'sand'), ignore_reserved=True)
-    if s is None:
+    if s is None or not F.inside(x, z) or s[0] > 4.5:
         continue
     y, zone = s
     if zone == 'grass':
@@ -518,9 +749,9 @@ for i in range(150):
     K.slab(r, x, z, rng.uniform(4, 11), rng.uniform(3, 8), y + 0.1 + 0.003 * (i % 5), yaw=rng.uniform(0, 90), parent='Terrain/Ground', name='Patch')
 
 # ================================================================== low dunes in the basin
-for i in range(34):
+for i in range(44):
     for _ in range(40):
-        x, z = rng.uniform(-145, 145), rng.uniform(-246, -114)
+        x, z = rng.uniform(-230, 225), rng.uniform(-258, -114)
         s = F.flat(x, z, 6.0, zones=('sand',))
         if s:
             break
@@ -533,20 +764,21 @@ for i in range(34):
     F.reserve_box(x, z, w + 2, d + 2, yaw)
 
 # ================================================================== rock outcrops to hop on
-for i in range(46):
+for i in range(70):
     for _ in range(40):
-        x, z = rng.uniform(-145, 145), rng.uniform(-245, 198)
+        x, z = rng.uniform(-240, 228), rng.uniform(-255, 248)
         s = F.flat(x, z, 4.5)
         if s:
             break
     else:
         continue
     y, zone = s
-    w, d, h = rng.uniform(2.5, 6), rng.uniform(2.5, 6), rng.uniform(1.0, 2.0)
+    size, h = rng.uniform(3.0, 6.5), rng.uniform(1.0, 2.2)
     sandy = zone in ('sand', 'stone')
-    cap = None if sandy else (G if zone == 'grass' else K.DRY)
-    K.layer(STONE if sandy else ROCK, cap, x, z, w, d, y - 1.0, y + h, yaw=rng.uniform(0, 90), parent=LF, name='Outcrop')
-    F.reserve_disc(x, z, max(w, d) / 2 + 1.0)
+    pts = R.outline(rng, size / 2, 8, 0.18, rng.uniform(1.0, 1.6), rng.uniform(0, math.pi), x, z)
+    R.rock(K, 'Outcrop', LF, R.pillar_rings(pts, y + h, y - 1.0, rng, flare=1.3, steps=2),
+           'sandstone' if sandy else 'rock', None if sandy else ('grass' if zone == 'grass' else 'dry'))
+    F.reserve_disc(x, z, size / 2 + 1.0)
 
 # ================================================================== water
 S.node('Water', type_='Node3D')
@@ -574,7 +806,7 @@ def water_body(name, cx, cy, cz, sx, sz, area):
 
 
 water_body('River', (XW + LX0) / 2, RIVER_Y, GZ, LX0 - XW, GORGE[1] - GORGE[0] - 3.2, 'river')
-water_body('Lake', (LX0 + 156.0) / 2, RIVER_Y, (LZ0 + LZ1) / 2, 156.0 - LX0, LZ1 - LZ0, 'lake')
+water_body('Lake', (LX0 + 224.0) / 2, RIVER_Y, (LZ0 + LZ1) / 2, 224.0 - LX0, LZ1 - LZ0, 'lake')
 water_body('OasisPool', OX, BASIN_Y - 0.6, OZ, POOL[1] - POOL[0], POOL[3] - POOL[2], 'lake')
 for nm in ('River', 'Lake', 'OasisPool'):
     S.node(nm + 'Fish', 'Water', type_='Node', props={'script': K.scr('fish_jumps'), 'volume_path': Raw('NodePath("../%s/WaterVolume")' % nm)})
@@ -630,12 +862,12 @@ def desert(kind, x, z, y, size, seed, lean=None):
 GREEN = ('grass',)
 # trees: (x0, x1, z0, z1, count, dry)
 for (x0, x1, z0, z1, n, dry) in [
-        (-146, -52, 92, 202, 70, False),     # NW woods
-        (52, 146, 92, 202, 55, False),       # NE forest
+        (-236, -52, 92, 252, 120, False),    # NW woods, round the Twins
+        (52, 232, 92, 250, 90, False),       # NE forest, round Toadstool Peak
         (-50, 50, 88, 116, 8, False),        # by the gate
-        (-146, 86, 40, 86, 46, False),       # plateau (and Grey Peak's terraces)
-        (-146, 86, 0, 21, 26, False),        # hills
-        (-146, 146, -108, -6, 44, True),     # plains (and the mesa tops)
+        (-262, 86, 40, 86, 64, False),       # plateau
+        (-250, 86, 0, 21, 36, False),        # hills
+        (-246, 236, -108, -6, 64, True),     # plains (and the mesa tops)
         (100, 140, 10, 62, 8, False)]:       # the lake isles
     placed = 0
     for _ in range(n * 6):
@@ -645,8 +877,8 @@ for (x0, x1, z0, z1, n, dry) in [
         if p:
             tree(p[0], p[1], p[2], dry=dry or p[3] == 'dry')
             placed += 1
-for i in range(36):   # stumps and logs
-    p = spot(-146, 146, -108, 200, radius=2.2, zones=('grass', 'dry'))
+for i in range(56):   # stumps and logs
+    p = spot(-240, 232, -108, 250, radius=2.2, zones=('grass', 'dry'))
     if p:
         if i % 2:
             S.node('stump', 'Props/Trees', instance=rng.choice(STUMPS), props={'transform': xf((p[0], p[2], p[1]), yaw=rng.uniform(0, 360), scale=rng.uniform(0.6, 0.95))})
@@ -654,39 +886,39 @@ for i in range(36):   # stumps and logs
         else:
             S.node('log', 'Props/Plants', instance=LOG, props={'transform': xf((p[0], p[2] + 0.33, p[1]), yaw=rng.uniform(0, 180))})
             F.reserve_disc(p[0], p[1], 2.2)
-for i in range(150):   # grass
-    p = spot(-146, 146, -108, 202, radius=1.6, zones=('grass', 'dry'))
+for i in range(230):   # grass
+    p = spot(-250, 232, -108, 252, radius=1.6, zones=('grass', 'dry'))
     if p:
         green = p[3] == 'grass'
         clump(GRASS_TUFTS, p[0], p[1], p[2], rng.randint(4, 7), 1.6, (0.9, 1.4) if green else (0.7, 1.1), sy=(1.6, 2.8) if green else (1.0, 1.8))
-for i in range(90):   # flowers
-    p = spot(-146, 146, -6, 202, radius=1.4, zones=GREEN)
+for i in range(130):   # flowers
+    p = spot(-250, 232, -6, 252, radius=1.4, zones=GREEN)
     if p:
         fi = rng.randrange(len(FLOWERS))
         clump([FLOWERS[fi]], p[0], p[1], p[2], rng.randint(3, 5), 1.0, (0.9, 1.3), name=FLOWER_NAMES[fi])
-for i in range(48):   # bushes
-    p = spot(-146, 146, -6, 202, radius=1.8, zones=GREEN)
+for i in range(70):   # bushes
+    p = spot(-250, 232, -6, 252, radius=1.8, zones=GREEN)
     if p:
         plant(rng.choice([BUSH] + BERRY), p[0], p[1], p[2], scale=rng.uniform(0.8, 1.3))
         F.reserve_disc(p[0], p[1], 1.6)
-for i in range(170):   # rocks
-    p = spot(-146, 146, -248, 202, radius=1.6)
+for i in range(240):   # rocks
+    p = spot(-250, 236, -260, 252, radius=1.6)
     if p:
         S.node('rock', 'Props/Plants', instance=rng.choice(ROCKS), props={'transform': xf((p[0], p[2], p[1]), yaw=rng.uniform(0, 360), scale=rng.uniform(1.0, 3.2))})
         F.reserve_disc(p[0], p[1], 1.4)
 # the desert: scrub creeping onto the plains, cacti and prickly pear in the basin, palms by the water
-for i in range(40):
-    p = spot(-146, 146, -108, -20, radius=1.4, zones=('dry',))
+for i in range(56):
+    p = spot(-246, 236, -108, -20, radius=1.4, zones=('dry',))
     if p:
         desert(4, p[0], p[1], p[2], rng.uniform(0.35, 0.6), i)
-for i in range(14):
-    p = spot(-146, 146, -108, -60, radius=2.0, zones=('dry',))
+for i in range(20):
+    p = spot(-246, 236, -108, -60, radius=2.0, zones=('dry',))
     if p:
         desert(1, p[0], p[1], p[2], rng.uniform(2.6, 4.2), 100 + i)
         F.reserve_disc(p[0], p[1], 1.6)
-for (kind, n, size, seed) in [(1, 52, (2.8, 5.2), 200), (2, 44, (0.35, 0.6), 300), (3, 36, (1.0, 1.0), 400), (4, 64, (0.35, 0.6), 600)]:
+for (kind, n, size, seed) in [(1, 72, (2.8, 5.2), 200), (2, 60, (0.35, 0.6), 300), (3, 50, (1.0, 1.0), 400), (4, 86, (0.35, 0.6), 600)]:
     for i in range(n):
-        p = spot(-146, 146, -248, -112, radius=2.0 if kind == 1 else 1.4, zones=('sand',))
+        p = spot(-236, 230, -262, -112, radius=2.0 if kind == 1 else 1.4, zones=('sand',))
         if p:
             desert(kind, p[0], p[1], p[2], rng.uniform(*size), seed + i)
             F.reserve_disc(p[0], p[1], 1.6 if kind == 1 else 1.0)
@@ -751,7 +983,7 @@ def open_ground(x, z, radius=2.5, reach=16.0, zones=('grass', 'dry', 'sand')):
             a = k / max(1, r * 3) * math.tau
             px, pz = x + math.cos(a) * r, z + math.sin(a) * r
             s = F.flat(px, pz, radius, zones=zones, ignore_reserved=True)
-            if s:
+            if s and F.inside(px, pz) and s[0] <= 4.5:   # down on the valley floor, not on a ledge
                 return px, pz, s[0]
     raise ValueError('no open ground near (%s, %s)' % (x, z))
 
@@ -761,17 +993,17 @@ ENEMY = K.scr('world_enemy')
 for (x, z, t) in [(-22, 98, 0), (24, 102, 0), (-90, 120, 0), (-120, 132, 0), (-75, 186, 1), (96, 110, 0), (120, 176, 0), (70, 140, 1),
                   (-26, 60, 0), (-70, 46, 1), (60, 70, 0), (-12, 6, 1), (36, 4, 0), (-110, 10, 1), (-18, -30, 2), (30, -58, 1),
                   (40, -74, 2), (-60, -80, 2), (-90, -100, 1), (100, -40, 1), (20, -130, 2), (-24, -160, 1), (70, -200, 2),
-                  (-90, -200, 2), (100, -180, 1), (-40, -236, 2)]:
+                  (-90, -200, 2), (100, -180, 1), (-40, -236, 2),
+                  (-150, 118, 0), (-200, 128, 1), (-200, 20, 1), (-140, 30, 0), (-200, -130, 2), (-150, -170, 2),
+                  (160, 118, 0), (196, 96, 1), (190, -120, 2), (150, -205, 1), (-180, 230, 0), (150, 230, 0)]:
     in_fort = fx0 < x < fx1 and fz0 < z < fz1   # the fort's yard is paved
     x, z, y = open_ground(x, z, zones=('grass', 'dry', 'sand', 'rock') if in_fort else ('grass', 'dry', 'sand'))
     S.node('Enemy', 'Enemies', type_='CharacterBody3D', props={'transform': xf((x, y + 0.62, z)), 'script': ENEMY, 'type': t})
 
 # ================================================================== checkpoints, arrivals, gates
-S.node('Spawnpoints', type_='Node3D')
 SPAWN = K.scr('spawnpoint')
-REGION = 'Chesburg Outskirts'
 for (nm, pos, sid, label) in [('CampSpawn', (CX - 1.5, 4.0, CZ - 6.0), 'outskirts_camp', 'Gorge Camp'),
-                             ('PeakSpawn', (-88.0, 4.0, 60.0), 'outskirts_peak', 'Grey Peak Foot'),
+                             ('PeakSpawn', (GREY_FOOT.cx, 4.0, GREY_FOOT.cz), 'outskirts_peak', 'Grey Peak Foot'),
                              ('LakeSpawn', LAKE_SPOT, 'outskirts_lake', 'Lakeside'),
                              ('FortSpawn', (FTX - FW / 2 - 6.0, 0.0, FTZ), 'outskirts_fort', 'Old Fort'),
                              ('OasisSpawn', (OX - 16, BASIN_Y, OZ + 6), 'outskirts_oasis', 'Dune Oasis')]:
@@ -794,20 +1026,24 @@ S.node('DesertGate', 'Gates', type_='Area3D', props={'transform': xf((0, BASIN_Y
        'target_level': 'res://world/desert_town.tscn', 'target_spawn_id': SN('from_outskirts'), 'width': 11.0, 'height': 8.0})
 
 # ================================================================== ambience
-S.node('CloudShadows', type_='Node3D', props={'transform': xf((0, 0, -30)), 'script': K.scr('cloud_shadows'), 'height': 62.0, 'drift_area': vec2(330, 480), 'blob_count': 40})
+S.node('CloudShadows', type_='Node3D', props={'transform': xf((0, 0, -30)), 'script': K.scr('cloud_shadows'), 'height': 62.0, 'drift_area': vec2(500, 540), 'blob_count': 64})
 S.node('Scatter', type_='Node3D')
-for (x, z) in [(-20, 100), (18, 96), (-30, 64), (10, 56), (-44, 12), (40, 2), (-100, 120), (-80, 180), (90, 100), (120, 190), (-60, 50), (112, 54)]:
+for (x, z) in [(-20, 100), (18, 96), (-30, 64), (10, 56), (-44, 12), (40, 2), (-100, 120), (-80, 180), (90, 100), (120, 190), (-60, 50), (112, 54),
+               (-190, 130), (-120, 230), (160, 120), (-200, 20)]:
     s = F.flat(x, z, 1.0, ignore_reserved=True)
     S.node('Butterflies', 'Scatter', type_='Node3D', props={'transform': xf((x, s[0] if s else F.height(x, z), z)), 'script': K.scr('butterflies')})
 MOTES = K.scr('ambient_motes')
-S.node('DustMotes', 'Scatter', type_='GPUParticles3D', props={'transform': xf((0, 3, -20)), 'fixed_fps': 12, 'script': MOTES, 'area_size': vec3(300, 8, 450), 'mote_count': 160})
+S.node('DustMotes', 'Scatter', type_='GPUParticles3D', props={'transform': xf((0, 3, -20)), 'fixed_fps': 12, 'script': MOTES, 'area_size': vec3(480, 8, 520), 'mote_count': 220})
 S.node('DayOnly', 'Scatter/DustMotes', type_='Node', props={'script': K.scr('night_only'), 'day_only': True})
 for (nm, pos, size) in [('Fireflies', ((XW + LX0) / 2, RIVER_Y + 2.0, GZ), (LX0 - XW, 4, 14)), ('LakeFireflies', (120.0, RIVER_Y + 2.0, 23.0), (64, 4, 104))]:
     S.node(nm, 'Scatter', type_='GPUParticles3D', props={'transform': xf(pos), 'fixed_fps': 12, 'script': MOTES, 'area_size': vec3(*size),
            'mote_count': 50, 'color': color(0.75, 1, 0.45, 0.8), 'glow_energy': 3.5, 'mote_size': 0.035, 'drift_speed': 0.3})
     S.node('NightOnly', 'Scatter/' + nm, type_='Node', props={'script': K.scr('night_only')})
 S.node('WindLines', 'Scatter', type_='GPUParticles3D', props={'transform': xf((0, 3, -20)), 'fixed_fps': 12, 'script': K.scr('wind_lines'),
-       'area_size': vec3(300, 60, 450), 'line_thickness': 0.08, 'trail_fraction': 1.0})
+       'area_size': vec3(480, 90, 520), 'line_thickness': 0.08, 'trail_fraction': 1.0})
 
 S.write(OUT)
 print('wrote', OUT, len(S.nodes), 'nodes')
+if os.environ.get('ROUTE_TESTS'):   # every climbing link, for the harness to play (see route.py)
+    json.dump([t for r in ROUTES for t in r.tests()], open(os.environ['ROUTE_TESTS'], 'w'))
+    print('route tests:', sum(len(r.tests()) for r in ROUTES))

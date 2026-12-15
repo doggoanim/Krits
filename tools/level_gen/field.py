@@ -75,6 +75,71 @@ class Field:
     def reserve_disc(self, cx, cz, r):
         self.reserve_box(cx, cz, 2 * r, 2 * r, 0.0)
 
+    def _poly(self, pts):
+        """(slices, mask) of the cells inside a polygon [(x, z), ...] (any winding)."""
+        xs = [p[0] for p in pts]
+        zs = [p[1] for p in pts]
+        i0 = max(0, int((min(xs) - self.x0) / self.cell)); i1 = min(self.nx, int((max(xs) - self.x0) / self.cell) + 2)
+        k0 = max(0, int((min(zs) - self.z0) / self.cell)); k1 = min(self.nz, int((max(zs) - self.z0) / self.cell) + 2)
+        if i0 >= i1 or k0 >= k1:
+            return None, None
+        X = self.xs[i0:i1][:, None]
+        Zc = self.zs[k0:k1][None, :]
+        inside = np.zeros((i1 - i0, k1 - k0), bool)
+        n = len(pts)
+        for a in range(n):
+            (xa, za), (xb, zb) = pts[a], pts[(a + 1) % n]
+            if za == zb:
+                continue
+            crosses = (za > Zc) != (zb > Zc)
+            x_at = xa + (Zc - za) * (xb - xa) / (zb - za)
+            inside ^= crosses & (X < x_at)
+        return (slice(i0, i1), slice(k0, k1)), inside
+
+    def raise_poly(self, pts, top, zone):
+        """A solid shape with a level top: wherever it's the highest thing, its top becomes the ground."""
+        sl, m = self._poly(pts)
+        if sl is None:
+            return
+        h, zn = self.h[sl], self.zone[sl]
+        up = m & (top >= h - 1e-3)
+        h[up] = top
+        zn[up] = Z[zone]
+
+    def reserve_poly(self, pts, exclude=None):
+        """Reserves a polygon, less the `exclude` polygon if given (a rock's flanks, not its top)."""
+        sl, m = self._poly(pts)
+        if sl is None:
+            return
+        if exclude is not None:
+            esl, em = self._poly(exclude)
+            if esl is not None:
+                full = np.zeros(self.res.shape, bool)
+                full[esl] = em
+                m = m & ~full[sl]
+        self.res[sl] |= m
+
+    def reserve_outside(self, pts):
+        """Reserves everything outside a polygon (a level's outline), so nothing is scattered there."""
+        sl, m = self._poly(pts)
+        outside = np.ones(self.res.shape, bool)
+        if sl is not None:
+            outside[sl] = ~m
+        self.res |= outside
+        self.outline = pts
+
+    def inside(self, x, z):
+        """Inside the level's outline (if reserve_outside() gave one)."""
+        pts = getattr(self, 'outline', None)
+        if pts is None:
+            return True
+        c, n = False, len(pts)
+        for a in range(n):
+            (xa, za), (xb, zb) = pts[a], pts[(a + 1) % n]
+            if (za > z) != (zb > z) and x < xa + (z - za) * (xb - xa) / (zb - za):
+                c = not c
+        return c
+
     def reserve_line(self, pts, half_width):
         """Reserves a corridor along a polyline (a road)."""
         for (ax, az), (bx, bz) in zip(pts, pts[1:]):
