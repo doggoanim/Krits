@@ -60,12 +60,25 @@ uniform float wind_strength = 0.06;   // world-space sway per world unit of loca
 uniform float wind_speed = 1.5;
 uniform float wind_scale = 0.3;       // world-space frequency of the sway — lower = broader, slower gusts
 
-// Live multiplier on top of wind_strength, pushed every frame by
-// world/foliage_wind.gd from world/wind_gusts.gd's shared gust field — a
-// plain per-prop idle sway the rest of the time, periodically swelling as a
-// gust sweeps through. Not something this shader computes itself: it has no
-// idea what time of day or weather it is, FoliageWind just hands it a number.
-uniform float gust = 1.0;
+// The shared gust field (world/wind_gusts.gd: a plain idle sway most of the time, swelling
+// every few seconds as a gust sweeps along X). Computed right here from the prop's position
+// and the clock, so no script has to push it to every material every frame — a big
+// outdoor level has hundreds of these. Keep the numbers in sync with WindGusts.
+// follow_gusts = false (FoliageWind.react_to_gusts off) keeps a constant idle sway instead.
+uniform bool follow_gusts = true;
+uniform float gust = 1.0;   // an extra multiplier on top, for scripts that want one (1 = as is)
+const float GUST_BASE = 0.5;
+const float GUST_PEAK = 1.8;
+const float GUST_PERIOD = 8.5;
+const float GUST_SHARPNESS = 6.0;
+const float GUST_TRAVEL_SPEED = 6.0;
+
+float gust_field(float world_x) {
+	float local_time = held_time() - world_x / GUST_TRAVEL_SPEED;
+	float phase = mod(local_time, GUST_PERIOD) / GUST_PERIOD;
+	float bump = pow(max(sin(phase * PI), 0.0), GUST_SHARPNESS);
+	return GUST_BASE + bump * (GUST_PEAK - GUST_BASE);
+}
 
 // Stepping through it: 0 = this prop ignores the player (trees); 1 = grass-like, flattens
 // and leans away from the player's feet. `rustle` (0..1) is a quick shake pushed by
@@ -88,7 +101,8 @@ void vertex() {
 	// one samples a slightly different point of the same slow-moving "gust"
 	// field instead.
 	float phase = held_time() * wind_speed + dot(world_pos.xz, vec2(wind_scale));
-	float sway = height * wind_strength * gust;
+	float gusting = follow_gusts ? gust_field(MODEL_MATRIX[3].x) : 1.0;
+	float sway = height * wind_strength * gust * gusting;
 	VERTEX.x += sin(phase) * sway;
 	VERTEX.z += cos(phase * 0.7) * sway * 0.6;
 

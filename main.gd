@@ -114,6 +114,7 @@ func _ready() -> void:
 	add_child(level)
 	DrawDistance.apply(level)   # small things stop drawing far away (see DrawDistance)
 	_apply_level_lighting(level)
+	TerrainBatch.apply(level)   # copies of the same terrain cube drawn in one go (see TerrainBatch)
 	_apply_level_music(level)
 
 	_bell = BellCall.new()
@@ -272,6 +273,7 @@ func _swap_level(next_level: PackedScene, spawn_id: StringName) -> void:
 	add_child(level)
 	DrawDistance.apply(level)
 	_apply_level_lighting(level)
+	TerrainBatch.apply(level)
 	_apply_level_music(level)
 	_bell.set_indoors(level.is_in_group(INTERIOR_GROUP))
 	encounters.setup(player, level)

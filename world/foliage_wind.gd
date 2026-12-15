@@ -23,9 +23,9 @@ extends Node
 ## bump wind_strength down for a prop that reads as too wild (a tall tree's
 ## crown sways further for the same value, being further from its root).
 ##
-## Every frame, this also samples WindGusts.sample() (world/wind_gusts.gd)
-## at its own position and pushes the result into each material's `gust`
-## uniform — see that file for how the shared gust field works. Set
+## Gusts (world/wind_gusts.gd's shared field) are worked out by the shader itself, from the
+## prop's position and the clock, so most of these never tick at all; only bushes do, to
+## shiver and rustle when a gust passes (and only near the camera). Set
 ## `react_to_gusts = false` on a particular instance to opt it out and keep
 ## a constant idle sway instead (a prop tucked somewhere a sweeping gust
 ## wouldn't read as sensible, say).
@@ -46,6 +46,9 @@ const SHADER := preload("res://shading/foliage_wind.gdshader")
 ## trees and anything else are left alone. `step_bend` < 0 = the default for its kind.
 @export var react_to_steps := true
 @export var step_bend := -1.0
+
+const SLEEP_DISTANCE := 70.0   ## past this far from the camera, gusts stop updating
+const SLEEP_CHECK := 0.5       ## seconds between distance checks
 
 enum Kind { NONE, GRASS, FLOWER, BUSH }
 const GROUP := &"steppable_foliage"
@@ -81,6 +84,8 @@ var _prev_gust := 0.0
 
 var _materials: Array[ShaderMaterial] = []
 var _anchor: Node3D   ## whatever _ready() finds itself attached to, for gust position sampling
+var _sleep_check := randf() * SLEEP_CHECK   ## staggered, so they don't all check on one frame
+var _asleep := false
 
 func _ready() -> void:
 	var parent := get_parent()
@@ -89,15 +94,24 @@ func _ready() -> void:
 	_anchor = parent as Node3D
 	if react_to_steps and _anchor != null:
 		_detect_kind()
-	set_process((react_to_gusts or kind != Kind.NONE) and _anchor != null)
+	# The sway and the gusts run in the shader on their own. Only bushes need a script tick:
+	# a passing gust (sampled here too) makes them shiver and rustle, and a shake decays.
+	set_process(kind == Kind.BUSH and _anchor != null)
 
 func _process(delta: float) -> void:
+	# Far from the camera nothing here would be seen or heard, so it only checks back now
+	# and then.
+	_sleep_check -= delta
+	if _sleep_check <= 0.0:
+		_sleep_check = SLEEP_CHECK
+		var cam := get_viewport().get_camera_3d()
+		_asleep = cam != null and cam.global_position.distance_squared_to(_anchor.global_position) > SLEEP_DISTANCE * SLEEP_DISTANCE
+	if _asleep and _rustle <= 0.0:
+		return
 	var pos := _anchor.global_position
 	if react_to_gusts:
 		var gust := WindGusts.sample(Vector2(pos.x, pos.z), Time.get_ticks_msec() / 1000.0)
-		for mat in _materials:
-			mat.set_shader_parameter(&"gust", gust)
-		if kind == Kind.BUSH and _prev_gust < BREEZE_THRESHOLD and gust >= BREEZE_THRESHOLD:
+		if _prev_gust < BREEZE_THRESHOLD and gust >= BREEZE_THRESHOLD:
 			_on_breeze()
 		_prev_gust = gust
 	if _rustle > 0.0:
@@ -246,5 +260,6 @@ func _wind_ify(mi: MeshInstance3D) -> void:
 		wind_mat.set_shader_parameter(&"wind_scale", wind_scale)
 		wind_mat.set_shader_parameter(&"base_y", base_y)
 		wind_mat.set_shader_parameter(&"green_tint", green_tint)
+		wind_mat.set_shader_parameter(&"follow_gusts", react_to_gusts)
 		mi.set_surface_override_material(i, wind_mat)
 		_materials.append(wind_mat)

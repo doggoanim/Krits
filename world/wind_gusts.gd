@@ -1,6 +1,6 @@
 class_name WindGusts
 extends RefCounted
-## A shared gust field, sampled by FoliageWind (and AmbientMotes) so every
+## A shared gust field, sampled by bushes (FoliageWind) and AmbientMotes so every
 ## planted prop gusts together instead of each swaying to its own
 ## independent, unrelated rhythm — real wind sweeps across a whole field at
 ## once, not clump by clump. Pure function of world position + time, so
@@ -13,6 +13,9 @@ extends RefCounted
 ## traveling across the level along X at TRAVEL_SPEED, arriving at props
 ## further along a little later than ones near X=0, the same way a real
 ## gust of wind arrives.
+##
+## The foliage shader (shading/foliage_wind.gdshader, gust_field()) computes this same field
+## on the GPU for the sway itself — keep the numbers there in sync with these.
 
 const BASE_LEVEL := 0.5     ## the idle multiplier between gusts — never fully still
 const PEAK := 1.8           ## the multiplier at a gust's strongest moment

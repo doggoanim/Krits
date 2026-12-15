@@ -385,7 +385,7 @@ Redesigned (`player/water_splash_fx.gd`): a crown of pointed water petals that s
 
 ## Foliage
 Chesburg has a `LevelAmbience` (the grassland bed, daytime only via `day_only`; `sounds/Ambience/grassland.ogg`). Bushes rustle with four randomly picked takes (`sounds/SFX/others/bush_rustle_*.wav`) when you walk into them and, quieter and not too often, when a breeze (`WindGusts`) sweeps across the ones near you; see `FoliageWind`'s `RUSTLE_*` and `BREEZE_*` constants.
-Grass and flowers flatten and lean away from your feet, bushes shake, and all three kick up blades, petals or leaves (`player/foliage_steps.gd` + the `step_bend`/`rustle` parts of `shading/foliage_wind.gdshader`). Props with a `FoliageWind` child opt in automatically by name (grass / flower / bush / berry; trees and terrain don't). The player's position reaches the shader through the `foliage_pusher_pos` / `foliage_pusher_radius` global shader parameters (in `project.godot`).
+The sway and the gusts are worked out in `shading/foliage_wind.gdshader` itself (its `gust_field()` mirrors `WindGusts`; keep them in sync), so only bushes run a script each frame, and only near the camera. Grass and flowers flatten and lean away from your feet, bushes shake, and all three kick up blades, petals or leaves (`player/foliage_steps.gd` + the `step_bend`/`rustle` parts of `shading/foliage_wind.gdshader`). Props with a `FoliageWind` child opt in automatically by name (grass / flower / bush / berry; trees and terrain don't). The player's position reaches the shader through the `foliage_pusher_pos` / `foliage_pusher_radius` global shader parameters (in `project.godot`).
 
 ## Fantasy interiors
 
@@ -405,19 +405,25 @@ Three open-air levels, each its own scene, joined by walk-through `RegionGate`s 
 iris wipe as a door):
 
 - **`world/chesburg.tscn`** — the town. Its west gate (`FieldGate`) leads to the Outskirts.
-- **`world/outskirts.tscn`** — the countryside south of the town gate, built from the same
-  terrain blocks as Chesburg, in tiers rather than flat: the lower meadow by the gate (a
-  `TownGate` facing the field, its mist hiding the void behind, y 0), a stone ramp up onto a
-  plateau with a fenced farm (y 4), a high bridge over a river gorge (the water is 7 m down;
-  ladders and banks at the bottom, stepping stones to wade across, fishing `river`), the hills
-  with a camp, a ramp down to the dry plains (y 0) and another down into a sunken sand basin
-  (y -3: cacti, hoodoos, an oasis pool with palms, fishing `lake`), ending at a canyon pass into
-  the desert. Climbs, each with a chest: shelves up the great wall west of the gate to an
-  alcove (ladder back down), a crag lookout on the hills (ladder), a ruined watchtower with a
-  spiral of ledges (14 m), a rock arch over the road (vine wall), a mesa with ledges up its west
-  face (10 m) and hoodoo pillars to hop across in the basin. Shortcuts up the plateau's face (a
-  ladder, two boulders). Slimes in the meadow, spinners and piercers further south.
-  Checkpoints: *Gorge Camp* and *Dune Oasis*. Arrivals: `from_chesburg`, `from_desert`.
+- **`world/outskirts.tscn`** — the countryside round the town gate, about 300 x 450 m, built
+  from the same terrain blocks as Chesburg in tiers rather than flat, ringed by mountains. North
+  (y 0): the meadow by the gate (a `TownGate` facing the field, its mist hiding the void
+  behind), the NW woods (Twin Peak; shelves up the west side of Chesburg's hill to an alcove)
+  and the NE mushroom forest (giant bounce mushrooms up to a treetop walk of rock stumps and
+  plank bridges). Up a ramp, the plateau (y 4) with a fenced farm and Grey Peak in the west, a
+  44 m terraced mountain. The river gorge (water 7 m down; banks, ladders, stepping stones,
+  fishing `river`) is crossed by the road's stone bridge, a rope bridge upstream and a broken
+  bridge downstream whose old piers you hop across; it flows east into a lake (beaches all
+  round, stairs and ladders down, Heron Isle, a ferry to Tower Isle and its 19 m ruin, a path of
+  stone pillars, fishing `lake`). South of it the hills (y 4: camp, crag), then the dry plains
+  (y 0): the West Ridge, a ruined watchtower, a rock arch over the road, an old fort (walk the
+  walls, ladders up the corner towers) and three mesas joined by plank bridges, the last with a
+  lift. Down into the sand basin (y -3): dunes, cacti, an oasis pool with palms, the hoodoo
+  forest (hop up twelve pillars to the Needle) and the great arch over the road (ledges up its
+  west leg), ending at a canyon pass into the desert. Fifteen chests, one at the end of each
+  climb. Slimes in the north, spinners and piercers further south. Checkpoints: *Gorge Camp*,
+  *Grey Peak Foot*, *Lakeside*, *Old Fort*, *Dune Oasis*. Arrivals: `from_chesburg`,
+  `from_desert`.
 - **`world/desert_town.tscn`** — the main quest's destination, a town on terraces. You come out
   of the canyon high up (y 8) onto a lookout over the town (the `TownArrival` QuestTrigger sets
   `reached_desert_town`) and walk down a long causeway ramp to the plaza (y 0): adobe houses
@@ -439,6 +445,11 @@ iris wipe as a door):
   from +Z; make it reach a little past the ledge.
 - `PlankBridge` (`world/plank_bridge.gd`) — a rope-and-plank footbridge from its origin along
   +Z (`length`, `width`, `rise` for a gentle slope, rope rails).
+- `MovingPlatform` (`world/moving_platform.gd`) — a stone slab that glides `travel` away and
+  back (a ferry sideways, a lift upwards) over `period` seconds, resting `pause` at each end;
+  `phase` puts neighbours out of step. Its top is at its origin, and it carries the player.
+- Giant mushrooms: a `PlayProp` set to MUSHROOM, scaled up, with a higher `mushroom_bounce`
+  (the Outskirts' are 2.2-2.8x with 1.9: about 11 m of bounce).
 For reference when placing climbs: a jump is about 2.2 m high, steps up to 0.6 m are climbed
 automatically, and slopes steeper than 30° make you slide.
 
@@ -460,7 +471,8 @@ takes you back there even from another level, and fast travel lists every checkp
 reached in any level (the ones elsewhere load their level first).
 
 The two new levels were laid out by the scripts in `tools/level_gen/` (see its README);
-re-running one overwrites its scene, so edit the scenes in Godot from here on.
+re-running one overwrites its scene, so if you hand-edit one in Godot, treat the scene as the
+source from then on.
 
 ### Chesburg
 
@@ -496,7 +508,10 @@ re-running one overwrites its scene, so edit the scenes in Godot from here on.
 Procedural props are built from many little `HouseParts` / `PlayProps` meshes, and each one is a draw call (plus one per sun shadow split). `MeshMerge.merge(root)` (`world/mesh_merge.gd`) folds the static toon parts under a node into one mesh, with each part's colour baked into its vertices (the toon shader's `use_vertex_color` + `vertex_color_is_srgb`). It is opt-in per builder: the town gate (and each door leaf), prop slots (except notice boards and chickens), swinging signs, smashables, kickables, seats and gatherables call it. Don't call it over plain `Node3D` pivots a script turns later (a bell, a critter's head); a subtree can opt out with the meta `no_merge`. Cloud shadows bake each cloud into one shadow-only mesh the same way.
 
 ### Draw distance and shadow budget
-`DrawDistance.apply(level)` (`world/draw_distance.gd`) runs on every level Main loads. Small things stop drawing past a distance that grows with their size (under 0.5 m: 35 m, under 1.5 m: 60 m, under 4 m: 110 m, bigger: always), and parts under 0.25 m cast no sun shadow. An instanced scene (a house model, an NPC) is sized as one object, so its pieces never vanish separately. Opt a node out with the meta `always_draw`, or give it its own visibility range. The KillerFish's body hides and stops posing beyond 45 m (`EldritchBody.AWAKE_DISTANCE`). Smashables and stomp zones only run their per-frame check while the player is inside their area. Graphics settings have a Shadow Quality option (Low: 2 cascades, Medium: 4 unblended, High: 4 blended, the default). Procedural spheres, capsules and tori set low segment counts (`HouseParts.sphere_mesh()`); Godot's defaults are thousands of triangles each.
+`DrawDistance.apply(level)` (`world/draw_distance.gd`) runs on every level Main loads. Small things stop drawing past a distance that grows with their size (under 0.5 m: 35 m, under 1.5 m: 60 m, under 4 m: 110 m, bigger: always), and parts under 0.25 m cast no sun shadow. An instanced scene (a house model, an NPC) is sized as one object, so its pieces never vanish separately. Placed props (instanced scenes: trees, carts) also stop at 180 m under 12 m (`PROP_TIERS`), except terrain under a `TerrainBatch` root. Opt a node out with the meta `always_draw`, or give it its own visibility range. The KillerFish's body hides and stops posing beyond 45 m (`EldritchBody.AWAKE_DISTANCE`). Smashables and stomp zones only run their per-frame check while the player is inside their area. Graphics settings have a Shadow Quality option (Low: 2 cascades, Medium: 4 unblended, High: 4 blended, the default). Procedural spheres, capsules and tori set low segment counts (`HouseParts.sphere_mesh()`); Godot's defaults are thousands of triangles each.
+
+### Batched terrain
+Generated levels are built from hundreds of copies of the same few terrain cubes. `TerrainBatch.apply(level)` (`world/terrain_batch.gd`, run by Main on every level after the toon materials) turns the copies of one cube under a node in the `batch_terrain` group into one `MultiMeshInstance3D` per 128 m patch: same look, same collision (the originals stay, hidden), far fewer draw calls (the Outskirts' Terrain node is in the group). Pieces with their own draw distance and lone copies are left alone. Don't put anything that moves or toggles its visibility under such a node.
 
 ### Stepped (choppy) animation
 
