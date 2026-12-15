@@ -54,8 +54,38 @@ static func fishing() -> AbilityData:
 	return _make(&"fishing",
 		AbilityData.Effect.FISH, 0.0, 0, Color(0.45, 0.8, 0.95))
 
+## A quick horizontal burst in whatever direction you're holding (facing, if
+## you're not holding one) — usable on the ground or in the air.
+static func dash() -> AbilityData:
+	var a := _make(&"dash",
+		AbilityData.Effect.DASH, 6.0, 0, Color(0.95, 0.95, 0.3))
+	a.amount = 16.0   # burst speed, replaces horizontal velocity outright
+	a.stamina_cost = 25.0
+	return a
+
+## An airborne-only slam: drops you into the same ground-pound fall as
+## crouch_pound, but the impact also hits everything nearby — see
+## AbilityRunner (it waits for Player.pound_landed, so the AoE lands exactly
+## on touchdown, not on activation).
+static func slam() -> AbilityData:
+	var a := _make(&"slam",
+		AbilityData.Effect.SLAM, 12.0, 0, Color(0.9, 0.45, 0.2))
+	a.amount = 2.5    # x your damage stat
+	a.radius = 7.0
+	a.stamina_cost = 45.0
+	return a
+
+## A bright, wide flash from the lantern that staggers everything nearby
+## without hurting it — crowd control before a real hit, not a finisher.
+static func lantern_pulse() -> AbilityData:
+	var a := _make(&"lantern_pulse",
+		AbilityData.Effect.LANTERN_PULSE, 9.0, 0, Color(1.0, 0.92, 0.6))
+	a.radius = 10.0
+	a.stamina_cost = 30.0
+	return a
+
 static func all_abilities() -> Array[AbilityData]:
-	return [heal(), air_step(), guard_up(), shockwave(), orb_stack(), fishing()]
+	return [heal(), air_step(), guard_up(), shockwave(), orb_stack(), fishing(), dash(), slam(), lantern_pulse()]
 
 ## A new game starts with fishing; the rest are earned through quests and the story, not bought (a
 ## price of 0 keeps an ability out of every shop; give one a price to put it on sale again).

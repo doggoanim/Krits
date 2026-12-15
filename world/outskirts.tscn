@@ -1313,7 +1313,7 @@ transform = Transform3D(0.4, 0, 0, 0, 0.45, 0, 0, 0, 0.4, 124.1, 19.65, 22.1)
 [node name="ChestLakeTower" parent="Props" instance=ExtResource("46_chest")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 19.4, 20)
 chest_id = &"outskirts_lake_chest"
-loot_id = &"spirit_elixir"
+loot_id = &"medium_backpack"
 loot_count = 1
 
 [node name="HeronIsle" parent="Terrain/Lake" instance=ExtResource("6_sandstone_terrain")]
@@ -2666,7 +2666,7 @@ height = 5.55531
 [node name="ChestGreyPeak" parent="Props" instance=ExtResource("46_chest")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -117.47732, 44.2, 64.5249)
 chest_id = &"outskirts_peak_chest"
-loot_id = &"spirit_elixir"
+loot_id = &"steel_sword"
 loot_count = 1
 
 [node name="TwinPeak" type="Node3D" parent="Terrain/Mountains"]
@@ -2754,7 +2754,7 @@ transform = Transform3D(0.75, 0, 0, 0, 0.3, 0, 0, 0, 1.2, -98.17068, 22.32059, 1
 [node name="ChestTwinPeak" parent="Props" instance=ExtResource("46_chest")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.89107, 24.2, 163.55475)
 chest_id = &"outskirts_nw_peak_chest"
-loot_id = &"greater_health_potion"
+loot_id = &"apprentice_staff"
 loot_count = 1
 
 [node name="WestRidge" type="Node3D" parent="Terrain/Mountains"]
@@ -2854,8 +2854,8 @@ transform = Transform3D(0.75, 0, 0, 0, 0.3, 0, 0, 0, 1.2, -105.47651, 28.24807, 
 [node name="ChestWestRidge" parent="Props" instance=ExtResource("46_chest")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -118.04049, 30.2, -39.77084)
 chest_id = &"outskirts_ridge_chest"
-loot_id = &"glow_shard"
-loot_count = 2
+loot_id = &"round_shield"
+loot_count = 1
 
 [node name="Shelf" parent="Terrain/Climbs" instance=ExtResource("5_rock_terrain")]
 transform = Transform3D(2.5, 0, 0, 0, 1.175, 0, 0, 0, 2, -50.5, 0.175, 126)
@@ -3062,7 +3062,7 @@ shape = SubResource("BoxShape3D_9")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13, 8.85, -32)
 chest_id = &"outskirts_arch_chest"
 loot_id = &"old_coin"
-loot_count = 2
+loot_count = 3
 
 [node name="Fort" type="Node3D" parent="Terrain/Landforms"]
 
@@ -3639,8 +3639,8 @@ transform = Transform3D(0.65, 0, 0, 0, 0.25, 0, 0, 0, 2.2, -17.15, 16, -205)
 [node name="ChestGreatArch" parent="Props" instance=ExtResource("46_chest")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.2, -205)
 chest_id = &"outskirts_great_arch_chest"
-loot_id = &"old_coin"
-loot_count = 3
+loot_id = &"spirit_elixir"
+loot_count = 1
 
 [node name="Hoodoo" parent="Terrain/Landforms/Basin" instance=ExtResource("6_sandstone_terrain")]
 transform = Transform3D(1.35074, 0, 0.6523, 0, 1.25, 0, -0.6523, 0, 1.35074, -64, -2.75, -132)

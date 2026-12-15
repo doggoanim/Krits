@@ -363,7 +363,10 @@ Biscuit (both the hilltop cat and the one at Mrs. Vael's) now uses `assets/npcs/
 - A quest starts when its `start_flag` is set (empty = from the start of the game) and its `requires_quest` is done. `QuestTrigger` (`world/`) sets `reached_<place_id>` when the player walks in. Active quests are listed in the inventory's Quests tab, main first (there is no on-screen tracker).
 
 ## Hotbar and abilities
-- `abilities/`: `AbilityData` (effect, cooldown, stamina cost, price), `AbilityLibrary` (catalog: Heal, Air Step, Guard Up, Shockwave, Orb Stack; each spends stamina, see `PlayerStats`), `AbilityRunner.activate()` does the effect.
+- `abilities/`: `AbilityData` (effect, cooldown, stamina cost, price), `AbilityLibrary` (catalog: Heal, Air Step, Guard Up, Shockwave, Orb Stack, Dash, Slam, Lantern Pulse; each spends stamina, see `PlayerStats`), `AbilityRunner.activate()` does the effect.
+  - Dash: an instant horizontal speed burst in whatever direction is held (facing, if none is) — usable on the ground or in the air, decays back to normal speed on its own through the existing ground/air friction, no new state needed.
+  - Slam: airborne-only; drops the player into the same `PoundState` fall as a manual ground-pound (`crouch_pound`), but the touchdown also hits everything within its radius. `Player.pound_landed` (emitted the instant `PoundState`'s fall connects with the floor) is what lets `AbilityRunner` land the AoE exactly on impact without `PoundState` needing to know abilities exist — it connects to the signal one-shot when the ability activates, and only a slam-triggered pound ever does; a manual ground-pound never fires it.
+  - Lantern Pulse: a wide, no-damage stagger (same `Arena`/radius pattern as Shockwave) — opens a fight up before a real hit, doesn't need the lantern to be lit.
 - `inventory/hotbar.gd` (`Game.hotbar`, saved per slot): 6 slots — keys **1-3 abilities, 4-6 consumables** (fixed keys, not rebindable). Assign from the inventory (**Tab**) Items/Abilities tabs; abilities are earned through quests and the story, not sold in shops (an ability with a `price` above 0 would show up in shops again).
 - `ui/widgets/hotbar_bar.tscn`: the HUD strip (cooldown wipe, item counts); a display-only copy sits at the bottom of the inventory screen.
 

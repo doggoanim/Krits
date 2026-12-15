@@ -5,6 +5,12 @@ extends CharacterBody3D
 
 @export var config: PlayerConfig = PlayerConfig.new()
 
+## Fired the instant a ground pound's slam touches down (PoundState, right
+## where it sets pound_landed_frame) — before PoundLand's recovery even
+## starts. Used by AbilityRunner's SLAM effect to land its AoE hit exactly
+## on impact without PoundState needing to know abilities exist.
+signal pound_landed(position: Vector3)
+
 const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 0.9   ## capsule radius is 0.4, so 0.8 is the smallest this can be
 const RADIUS := 0.4

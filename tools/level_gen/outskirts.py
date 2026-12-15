@@ -231,7 +231,7 @@ ISLE = -1.8
 # Tower Isle, with a tall ruin and a spiral of ledges up it
 K.layer(STONE, G, 122.0, 20.0, 16.0, 16.0, BED_Y, ISLE, parent='Terrain/Lake', name='TowerIsle')
 tower_top = L.spiral_tower(K, 122.0, 20.0, ISLE, 11, ROCK, 'Terrain/Lake', start_face=2, name='LakeTower')
-K.chest('ChestLakeTower', 122.0, tower_top + 0.2, 20.0, 0, 'outskirts_lake_chest', 'spirit_elixir')
+K.chest('ChestLakeTower', 122.0, tower_top + 0.2, 20.0, 0, 'outskirts_lake_chest', 'medium_backpack')
 # Heron Isle to the north, a ferry between them, stepping stones from the north beach
 K.layer(STONE, G, 118.0, 53.0, 16.0, 14.0, BED_Y, ISLE, parent='Terrain/Lake', name='HeronIsle')
 K.mover(118.0, ISLE, 46.0 - 1.5 - 0.3, (0.0, 0.0, -(46.0 - 28.0 - 3.6)), period=10.0, pause=1.6, parent='Terrain/Lake', name='Ferry')
@@ -287,15 +287,15 @@ M = 'Terrain/Mountains'
 # Grey Peak, the big one in the west: up from the plateau, a chest on its summit
 grey = L.peak(K, 'GreyPeak', -118.0, 62.0, 4.0, 44.0, (22.0, 19.0), 31, ROCK, G, start_side=1)
 gs = grey[-1]
-K.chest('ChestGreyPeak', gs.cx, gs.top + 0.2, gs.cz, 90, 'outskirts_peak_chest', 'spirit_elixir')
+K.chest('ChestGreyPeak', gs.cx, gs.top + 0.2, gs.cz, 90, 'outskirts_peak_chest', 'steel_sword')
 # Twin Peak in the north-west woods
 twin = L.peak(K, 'TwinPeak', -112.0, 165.0, 0.0, 24.0, (19.0, 17.0), 32, ROCK, G, start_side=2, aids=('ladder', 'ledges', 'vine', 'ledges'))
 ts = twin[-1]
-K.chest('ChestTwinPeak', ts.cx, ts.top + 0.2, ts.cz, 0, 'outskirts_nw_peak_chest', 'greater_health_potion')
+K.chest('ChestTwinPeak', ts.cx, ts.top + 0.2, ts.cz, 0, 'outskirts_nw_peak_chest', 'apprentice_staff')
 # the West Ridge above the plains
 ridge = L.peak(K, 'WestRidge', -118.0, -40.0, 0.0, 30.0, (21.0, 23.0), 33, ROCK, DRY, start_side=1, aids=('ledges', 'vine', 'ledges', 'ladder'))
 rs = ridge[-1]
-K.chest('ChestWestRidge', rs.cx, rs.top + 0.2, rs.cz, -90, 'outskirts_ridge_chest', 'glow_shard', 2)
+K.chest('ChestWestRidge', rs.cx, rs.top + 0.2, rs.cz, -90, 'outskirts_ridge_chest', 'round_shield')
 
 # ================================================================== the Rise climb: shelves up the west wall of Chesburg's hill
 for i in range(6):
@@ -346,7 +346,7 @@ for sx in (-1, 1):
 K.block(ROCK, AX - 8.2, AX + 8.2, 7.0, 8.6, AZ - 1.4, AZ + 1.4, parent=LF, name='ArchSpan')
 K.block(K.NC_DRY, AX - 8.1, AX + 8.1, 8.57, 8.78, AZ - 1.3, AZ + 1.3, parent=LF, name='ArchCap')
 K.vine_wall(AX - 6.5, 0.0, AZ + 1.46, 8.8, 0, parent=LF)
-K.chest('ChestArch', AX, 8.85, AZ, 90, 'outskirts_arch_chest', 'old_coin', 2)
+K.chest('ChestArch', AX, 8.85, AZ, 90, 'outskirts_arch_chest', 'old_coin', 3)
 F.reserve(AX - 10, AX + 10, AZ - 3, AZ + 3)
 
 # the old fort: walls you can walk along, corner towers, a breach in the south wall
@@ -440,7 +440,7 @@ for i in range(11):
     h = BASIN_Y + 1.75 * (i + 1)
     w, d = (4.4, 1.3) if fz != 0 else (1.3, 4.4)
     K.box(STONE, -14.0 + fx * 3.15, GAZ + fz * 3.15, w, d, h - 0.5, h, parent=BS, name='GreatArchLedge')
-K.chest('ChestGreatArch', 0.0, GA_TOP + 0.2, GAZ, 0, 'outskirts_great_arch_chest', 'old_coin', 3)
+K.chest('ChestGreatArch', 0.0, GA_TOP + 0.2, GAZ, 0, 'outskirts_great_arch_chest', 'spirit_elixir')
 F.reserve(-21, -7, GAZ - 6, GAZ + 6)
 F.reserve(7, 21, GAZ - 6, GAZ + 6)
 # the hoodoo forest: hop from pillar to pillar up to the Needle
