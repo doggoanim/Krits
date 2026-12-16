@@ -1,18 +1,16 @@
 class_name SlantedBar
 extends Control
 ## A parallelogram-shaped meter: the top edge is horizontally offset from the
-## bottom edge by `skew` pixels, so `skew = 0.0` draws a plain rectangle (used
-## for the Stamina bar) and `skew > 0.0` gives the slanted look used for the
-## HP bar and its shield frame.
-##
-## Two draw modes, picked per instance so several of these can be stacked on
-## the same rect to build a layered meter (see Hud._build_meter_cluster):
-##   - solid fill (outline_only = false): a colored polygon sized to `value`,
-##     used for the HP/Stamina track (background) and fill (foreground).
-##   - outline only (outline_only = true): just the border, used for the
-##     shield frame. It shares the HP bar's rect and skew, so as shield drains
-##     its right edge draws inward — the border "burns down" from right to
-##     left rather than fading out.
+## bottom edge by `skew` pixels, so `skew = 0.0` draws a plain rectangle and
+## `skew > 0.0` gives a slanted look. Two draw modes:
+##   - solid fill (outline_only = false): a colored polygon sized to `value`.
+##     With value/max_value left at their 1.0 defaults it just draws the full
+##     rect every frame — used in hud.tscn as the solid wood-colored Backing
+##     behind the HP/Stamina bars (see TexturedSlantedBar's Track, which sits
+##     on top of this and used to be the only thing behind the live fill —
+##     a translucent "ghost" of the art rather than a real backing).
+##   - outline only (outline_only = true): just the border, for anything that
+##     wants a drawn frame rather than a filled shape (unused right now).
 
 @export var skew := 0.0
 @export var fill_color := Color.WHITE
