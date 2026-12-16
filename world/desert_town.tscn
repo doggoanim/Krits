@@ -32,9 +32,12 @@
 [ext_resource type="Script" path="res://world/door_spawn.gd" id="30_door_spawn"]
 [ext_resource type="Script" path="res://world/region_gate.gd" id="31_region_gate"]
 [ext_resource type="Script" path="res://world/quest_trigger.gd" id="32_quest_trigger"]
-[ext_resource type="Script" path="res://world/cloud_shadows.gd" id="33_cloud_shadows"]
-[ext_resource type="Script" path="res://world/ambient_motes.gd" id="34_ambient_motes"]
-[ext_resource type="Script" path="res://world/wind_lines.gd" id="35_wind_lines"]
+[ext_resource type="Script" path="res://world/vista/vista_link.gd" id="33_vista_link"]
+[ext_resource type="Script" path="res://world/vista/vista_bounds.gd" id="34_vista_bounds"]
+[ext_resource type="Script" path="res://world/vista/vista_slot.gd" id="35_vista_slot"]
+[ext_resource type="Script" path="res://world/cloud_shadows.gd" id="36_cloud_shadows"]
+[ext_resource type="Script" path="res://world/ambient_motes.gd" id="37_ambient_motes"]
+[ext_resource type="Script" path="res://world/wind_lines.gd" id="38_wind_lines"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.16, 0.12, 0.12, 1)
@@ -301,16 +304,10 @@ transform = Transform3D(16, 0, 0, 0, 10.875, 0, 0, 0, 6, 0, -3.125, 50)
 transform = Transform3D(16.15, 0, 0, 0, 0.125, 0, 0, 0, 6.15, 0, 7.875, 50)
 
 [node name="LookoutWall2" parent="Terrain/Terraces" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(6, 0, 0, 0, 10.875, 0, 0, 0, 17, 0, -3.125, 73)
+transform = Transform3D(6, 0, 0, 0, 10.875, 0, 0, 0, 7, 0, -3.125, 63)
 
 [node name="Lookout2" parent="Terrain/Terraces" instance=ExtResource("1_sand_terrain")]
-transform = Transform3D(6.15, 0, 0, 0, 0.125, 0, 0, 0, 17.15, 0, 7.875, 73)
-
-[node name="LookoutWall3" parent="Terrain/Terraces" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(6, 0, 0, 0, 10.875, 0, 0, 0, 4, -12, -3.125, 76)
-
-[node name="Lookout3" parent="Terrain/Terraces" instance=ExtResource("1_sand_terrain")]
-transform = Transform3D(6.15, 0, 0, 0, 0.125, 0, 0, 0, 4.15, -12, 7.875, 76)
+transform = Transform3D(6.15, 0, 0, 0, 0.125, 0, 0, 0, 7.15, 0, 7.875, 63)
 
 [node name="LookoutParapet" parent="Terrain/Terraces" instance=ExtResource("2_sandstone_terrain")]
 transform = Transform3D(6.25, 0, 0, 0, 0.45, 0, 0, 0, 0.3, -9.75, 8.45, 44.3)
@@ -580,43 +577,34 @@ transform = Transform3D(11.8094, 0, 0, 0, 20.91276, 0, 0, 0, 28.09995, 83.07138,
 transform = Transform3D(3.30961, 0, 0, 0, 20.19435, 0, 0, 0, 30.00186, 97.19039, 6.19435, -99.99814)
 
 [node name="NorthWestWall" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(52, 0, 0, 0, 25, 0, 0, 0, 14, -68, 11, 58)
-
-[node name="CanyonWestFar" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(51, 0, 0, 0, 26, 0, 0, 0, 34, -69, 12, 106)
+transform = Transform3D(52, 0, 0, 0, 25, 0, 0, 0, 13, -68, 11, 57)
 
 [node name="NorthEastWall" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
 transform = Transform3D(52, 0, 0, 0, 26, 0, 0, 0, 6, 68, 12, 50)
 
 [node name="CanyonEast" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(57, 0, 0, 0, 27, 0, 0, 0, 42, 63, 13, 98)
-
-[node name="CanyonEnd" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(6, 0, 0, 0, 26, 0, 0, 0, 25, 0, 12, 115)
-
-[node name="CanyonEnd2" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(6, 0, 0, 0, 26, 0, 0, 0, 30, -12, 12, 110)
+transform = Transform3D(57, 0, 0, 0, 27, 0, 0, 0, 7, 63, 13, 63)
 
 [node name="CanyonWestNear" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(5, 0, 0, 0, 26, 0, 0, 0, 8, -11, 12, 64)
+transform = Transform3D(5, 0, 0, 0, 26, 0, 0, 0, 7, -11, 12, 63)
 
 [node name="Boulder" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(0.5488, 0, 0.07494, 0, 0.56045, 0, -0.06423, 0, 0.64026, 4.60311, 8.36045, 73.38936)
+transform = Transform3D(0.5488, 0, 0.07494, 0, 0.56045, 0, -0.06423, 0, 0.64026, 4.60311, 8.36045, 66.54965)
 
 [node name="Boulder2" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(0.5245, 0, 0.65476, 0, 0.74014, 0, -0.56123, 0, 0.61192, -5.10288, 8.54014, 62.74096)
+transform = Transform3D(0.5245, 0, 0.65476, 0, 0.74014, 0, -0.56123, 0, 0.61192, -5.10288, 8.54014, 60.63386)
 
 [node name="Boulder3" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(1.09403, 0, 0.24913, 0, 1.02889, 0, -0.21354, 0, 1.27637, 5.0981, 8.82889, 68.99747)
+transform = Transform3D(1.09403, 0, 0.24913, 0, 1.02889, 0, -0.21354, 0, 1.27637, 5.0981, 8.82889, 64.10971)
 
 [node name="Boulder4" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(0.98582, 0, 0.66061, 0, 1.04739, 0, -0.56624, 0, 1.15013, 4.96056, 8.84739, 58.32205)
+transform = Transform3D(0.98582, 0, 0.66061, 0, 1.04739, 0, -0.56624, 0, 1.15013, 4.96056, 8.84739, 58.17892)
 
 [node name="Boulder5" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(0.59291, 0, 0.09604, 0, 0.59883, 0, -0.08232, 0, 0.69173, 5.13332, 8.39883, 68.04748)
+transform = Transform3D(0.59291, 0, 0.09604, 0, 0.59883, 0, -0.08232, 0, 0.69173, 5.13332, 8.39883, 63.58193)
 
 [node name="Boulder6" parent="Terrain/Cliffs" instance=ExtResource("2_sandstone_terrain")]
-transform = Transform3D(0.74843, 0, 0.72289, 0, 0.9097, 0, -0.61962, 0, 0.87317, -4.52357, 8.7097, 65.73696)
+transform = Transform3D(0.74843, 0, 0.72289, 0, 0.9097, 0, -0.61962, 0, 0.87317, -4.52357, 8.7097, 62.29831)
 
 [node name="DwellingCliff" parent="Terrain/Dwellings" instance=ExtResource("2_sandstone_terrain")]
 transform = Transform3D(30, 0, 0, 0, 22, 0, 0, 0, 22, 90, 8, -20)
@@ -2129,19 +2117,35 @@ notice = "The Desert Town"
 [node name="Shape" type="CollisionShape3D" parent="Gates/TownArrival"]
 shape = SubResource("BoxShape3D_20")
 
-[node name="CloudShadows" type="Node3D" parent="."]
+[node name="Vistas" type="Node3D" parent="."]
+
+[node name="OutskirtsLink" type="Node3D" parent="Vistas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 70)
+script = ExtResource("33_vista_link")
+link = &"desert_canyon"
+other_level = "res://world/outskirts.tscn"
+
+[node name="TownBounds" type="Node3D" parent="Vistas"]
+script = ExtResource("34_vista_bounds")
+polygon = PackedVector2Array(-120, -130, 120, -130, 120, 70, -120, 70)
+
+[node name="Outskirts" type="Node3D" parent="Vistas"]
+script = ExtResource("35_vista_slot")
+vista = "res://world/vista/baked/outskirts_from_desert.scn"
+
+[node name="CloudShadows" type="Node3D" parent="." groups=["no_vista"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
-script = ExtResource("33_cloud_shadows")
+script = ExtResource("36_cloud_shadows")
 height = 48
 drift_area = Vector2(140, 160)
 blob_count = 10
 
-[node name="Scatter" type="Node3D" parent="."]
+[node name="Scatter" type="Node3D" parent="." groups=["no_vista"]]
 
 [node name="SandMotes" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -5)
 fixed_fps = 12
-script = ExtResource("34_ambient_motes")
+script = ExtResource("37_ambient_motes")
 area_size = Vector3(110, 8, 130)
 mote_count = 70
 color = Color(1, 0.9, 0.7, 0.5)
@@ -2149,7 +2153,7 @@ color = Color(1, 0.9, 0.7, 0.5)
 [node name="WindLines" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -5)
 fixed_fps = 12
-script = ExtResource("35_wind_lines")
+script = ExtResource("38_wind_lines")
 area_size = Vector3(120, 50, 140)
 line_thickness = 0.08
 trail_fraction = 1

@@ -88,6 +88,9 @@
 [ext_resource type="Script" uid="uid://db2vbs67yn6cp" path="res://world/window_glow.gd" id="window_glow_script"]
 [ext_resource type="PackedScene" uid="uid://81wxfed5n0k3" path="res://assets/npcs/Yule.glb" id="yule_model"]
 [ext_resource type="Script" uid="uid://cqm40rgc7tlpf" path="res://world/npc.gd" id="yule_npc_script"]
+[ext_resource type="Script" path="res://world/vista/vista_link.gd" id="vista_link"]
+[ext_resource type="Script" path="res://world/vista/vista_bounds.gd" id="vista_bounds"]
+[ext_resource type="Script" path="res://world/vista/vista_slot.gd" id="vista_slot"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7dut"]
 albedo_color = Color(0.30980393, 0.72156864, 0.05882353, 1)
@@ -1174,7 +1177,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.622246, 0.100000024)
 script = ExtResource("21_nqvox")
 kind = 11
 
-[node name="Chickens" type="Node3D" parent="Buildings/Extras_1" unique_id=1860188396]
+[node name="Chickens" type="Node3D" parent="Buildings/Extras_1" groups=["no_vista"] unique_id=1860188396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9999995, 0, 4.1671305)
 script = ExtResource("21_nqvox")
 kind = 9
@@ -1309,7 +1312,7 @@ kind = 11
 
 [node name="Props" type="Node3D" parent="." unique_id=1770766056]
 
-[node name="Birds" type="Node3D" parent="Props" unique_id=1026983212]
+[node name="Birds" type="Node3D" parent="Props" groups=["no_vista"] unique_id=1026983212]
 script = ExtResource("birds_script")
 
 [node name="HenryCampfire" type="Node3D" parent="Props" unique_id=554473658]
@@ -2288,7 +2291,7 @@ continuous_cd = true
 script = ExtResource("ip_kickable")
 kind = 1
 
-[node name="CloudShadows" type="Node3D" parent="." unique_id=2069795992]
+[node name="CloudShadows" type="Node3D" parent="." groups=["no_vista"] unique_id=2069795992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -5)
 script = ExtResource("44_cloud_shadows")
 height = 43.0
@@ -2464,7 +2467,7 @@ metadata/_custom_type_script = "uid://clp3wyeg4gtqe"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.9, -3.5, 1.4)
 script = ExtResource("killer_fish_script")
 
-[node name="Scatter" type="Node3D" parent="." unique_id=920000001]
+[node name="Scatter" type="Node3D" parent="." groups=["no_vista"] unique_id=920000001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -10)
 
 [node name="Butterflies1" type="Node3D" parent="Scatter" unique_id=920000004]
@@ -2527,6 +2530,22 @@ width = 5.4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 3.1, 0.55)
 script = ExtResource("47_door_spawn")
 spawn_id = &"from_field"
+
+[node name="Vistas" type="Node3D" parent="."]
+
+[node name="OutskirtsLink" type="Node3D" parent="Vistas"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -72, 2.95, 0.55)
+script = ExtResource("vista_link")
+link = &"chesburg_gate"
+other_level = "res://world/outskirts.tscn"
+
+[node name="TownBounds" type="Node3D" parent="Vistas"]
+script = ExtResource("vista_bounds")
+polygon = PackedVector2Array(-76, -140, 145, -140, 145, 140, -76, 140)
+
+[node name="Outskirts" type="Node3D" parent="Vistas"]
+script = ExtResource("vista_slot")
+vista = "res://world/vista/baked/outskirts_from_chesburg.scn"
 
 [editable path="Terrain/rock_terrain62"]
 [editable path="Terrain/rock_terrain83"]

@@ -48,6 +48,7 @@ GRAND = (0.0, -24.0, -40.0, 9.0)            # the grand stair: x, z_bottom, z_to
 WEST_EDGE = -30.0                           # the west terrace's east edge (it runs west from here)
 SOUTH_EDGE = -40.0                          # the mayor's terrace's north edge (it runs south from here)
 X_IN = 62.0
+GATE_Z = 70.0                               # the canyon gate to the Outskirts; their canyon runs on from here
 
 def edge_pieces(a0, a1, at, seed, wobble=2.5, pins=()):
     """Pieces (a0, a1, edge) along one axis, with the edge wobbling; `pins` holds (a, value)
@@ -68,7 +69,7 @@ WEST = edge_pieces(-46.0, 44.0, WEST_EDGE, 21, pins=[(4.0, WEST_EDGE), (-20.0, W
 SOUTH = edge_pieces(-44.0, 30.0, SOUTH_EDGE, 22, wobble=2.0, pins=[(0.0, SOUTH_EDGE), (-33.0, SOUTH_EDGE)])   # x pieces, edge z
 T_WEST = [(-100.0, ex, z0, z1) for (z0, z1, ex) in WEST]
 T_SOUTH = [(x0, x1, -100.0, ez) for (x0, x1, ez) in SOUTH]
-T_LOOKOUT = [LOOKOUT, (-6.0, 6.0, 56.0, 90.0), (-18.0, -6.0, 72.0, 80.0)]   # + the canyon floor and its bend
+T_LOOKOUT = [LOOKOUT, (-6.0, 6.0, 56.0, GATE_Z)]   # + the canyon floor up to the gate
 T_FLOOR = [(-100.0, 100.0, -100.0, 60.0)]
 TIERS = [(T_LOOKOUT, UP), (T_SOUTH, UP), (T_WEST, MID), (T_FLOOR, 0.0)]
 
@@ -205,17 +206,15 @@ while x < 100:
     x2 = min(x + rng.uniform(14, 24), 100)
     block(STONE, x - 0.5, x2 + 0.5, -14, UP + rng.uniform(16, 30), -130, -72 + rng.uniform(-3, 3), parent='Terrain/Cliffs', name='Cliff')
     x = x2
-# the north: walls either side of the lookout and the canyon (which bends west past the trigger)
-block(STONE, -120, LOOKOUT[0], -14, 36, 44, 72, parent='Terrain/Cliffs', name='NorthWestWall')
-block(STONE, -120, -18, -14, 38, 72, 140, parent='Terrain/Cliffs', name='CanyonWestFar')
+# the north: walls either side of the lookout and the canyon, up to the gate; past it the
+# canyon is the Outskirts' own, seen here in their vista (see the Vistas group below)
+block(STONE, -120, LOOKOUT[0], -14, 36, 44, GATE_Z, parent='Terrain/Cliffs', name='NorthWestWall')
 block(STONE, LOOKOUT[1], 120, -14, 38, 44, 56, parent='Terrain/Cliffs', name='NorthEastWall')
-block(STONE, 6, 120, -14, 40, 56, 140, parent='Terrain/Cliffs', name='CanyonEast')
-block(STONE, -6, 6, -14, 38, 90, 140, parent='Terrain/Cliffs', name='CanyonEnd')
-block(STONE, -18, -6, -14, 38, 80, 140, parent='Terrain/Cliffs', name='CanyonEnd')
-block(STONE, -16, -6, -14, 38, 56, 72, parent='Terrain/Cliffs', name='CanyonWestNear')
+block(STONE, 6, 120, -14, 40, 56, GATE_Z, parent='Terrain/Cliffs', name='CanyonEast')
+block(STONE, -16, -6, -14, 38, 56, GATE_Z, parent='Terrain/Cliffs', name='CanyonWestNear')
 for i in range(6):
     xx = rng.choice((-1, 1)) * rng.uniform(4.2, 5.2)
-    zz = rng.uniform(58, 76)
+    zz = rng.uniform(58, GATE_Z - 2.0)
     h = rng.uniform(0.8, 2.0)
     block(STONE, xx - h * 0.6, xx + h * 0.6, UP - 0.2, UP + h, zz - h * 0.7, zz + h * 0.7, parent='Terrain/Cliffs', yaw=rng.uniform(0, 60), name='Boulder')
 
@@ -416,15 +415,25 @@ S.node('TownSpawn', 'Spawnpoints', type_='Area3D', props={'transform': xf((-9.5,
        'spawn_id': SN('desert_town'), 'display_name': 'Desert Town', 'region_name': 'The Desert'})
 S.node('FromOutskirts', 'Spawnpoints', type_='Node3D', props={'transform': xf((0, UP + 0.3, 62)), 'script': scr('door_spawn'), 'spawn_id': SN('from_outskirts')})
 S.node('Gates', type_='Node3D')
-S.node('OutskirtsGate', 'Gates', type_='Area3D', props={'transform': xf((-5, UP, 70)), 'collision_layer': 0, 'collision_mask': 2, 'script': scr('region_gate'),
+S.node('OutskirtsGate', 'Gates', type_='Area3D', props={'transform': xf((-5, UP, GATE_Z)), 'collision_layer': 0, 'collision_mask': 2, 'script': scr('region_gate'),
        'target_level': 'res://world/outskirts.tscn', 'target_spawn_id': SN('from_desert'), 'width': 26.0, 'height': 8.0})
 qt = S.node('TownArrival', 'Gates', type_='Area3D', props={'transform': xf((0, UP + 2, 51)), 'script': scr('quest_trigger'), 'place_id': SN('desert_town'), 'notice': 'The Desert Town'})
 S.node('Shape', qt, type_='CollisionShape3D', props={'shape': S.sub('BoxShape3D', {'size': vec3(14, 4, 3)})})
 
+# ------------------------------------------------------------------ the Outskirts round us, seen from here
+# The canyon gate is the same spot as the Outskirts' (a VistaLink pair, +Z out of this level);
+# tools/vista/bake_vistas.gd bakes the Outskirts into our space from it, minus our own ground.
+S.node('Vistas', type_='Node3D')
+S.node('OutskirtsLink', 'Vistas', type_='Node3D', props={'transform': xf((0, UP, GATE_Z)), 'script': scr('vista/vista_link'),
+       'link': SN('desert_canyon'), 'other_level': 'res://world/outskirts.tscn'})
+S.node('TownBounds', 'Vistas', type_='Node3D', props={'script': scr('vista/vista_bounds'),
+       'polygon': Raw('PackedVector2Array(-120, -130, 120, -130, 120, %g, -120, %g)' % (GATE_Z, GATE_Z))})
+S.node('Outskirts', 'Vistas', type_='Node3D', props={'script': scr('vista/vista_slot'), 'vista': 'res://world/vista/baked/outskirts_from_desert.scn'})
+
 # ------------------------------------------------------------------ ambience
-S.node('CloudShadows', type_='Node3D', props={'transform': xf((0, 0, -5)), 'script': scr('cloud_shadows'), 'height': 48.0, 'drift_area': vec2(140, 160), 'blob_count': 10})
+S.node('CloudShadows', type_='Node3D', groups=['no_vista'], props={'transform': xf((0, 0, -5)), 'script': scr('cloud_shadows'), 'height': 48.0, 'drift_area': vec2(140, 160), 'blob_count': 10})
 MOTES = scr('ambient_motes')
-S.node('Scatter', type_='Node3D')
+S.node('Scatter', type_='Node3D', groups=['no_vista'])
 S.node('SandMotes', 'Scatter', type_='GPUParticles3D', props={'transform': xf((0, 4, -5)), 'fixed_fps': 12, 'script': MOTES, 'area_size': vec3(110, 8, 130),
        'mote_count': 70, 'color': color(1, 0.9, 0.7, 0.5)})
 S.node('WindLines', 'Scatter', type_='GPUParticles3D', props={'transform': xf((0, 4, -5)), 'fixed_fps': 12, 'script': scr('wind_lines'),
