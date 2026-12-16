@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://betohqoffgkfq" path="res://assets/ui/stamina_fill.png" id="4"]
 [ext_resource type="Texture2D" uid="uid://bfj231jx7567i" path="res://assets/ui/portrait_frame_crop.png" id="5"]
 [ext_resource type="Script" uid="uid://sjd0lyqkiai" path="res://ui/widgets/textured_slanted_bar.gd" id="6"]
+[ext_resource type="Script" path="res://ui/widgets/bar_frame.gd" id="bar_frame"]
 [ext_resource type="Script" uid="uid://cji8cv4nhnvxx" path="res://ui/widgets/portrait_viewport.gd" id="7"]
 [ext_resource type="Script" path="res://ui/widgets/rune_bar.gd" id="rune_bar"]
 [ext_resource type="Script" path="res://ui/widgets/rock_armor_indicator.gd" id="rock_indicator"]
@@ -75,6 +76,14 @@ offset_right = 426.0
 offset_bottom = 102.0
 mouse_filter = 2
 
+[node name="Frame" type="Control" parent="HpGroup"]
+anchors_preset = 0
+offset_right = 270.0
+offset_bottom = 52.0
+mouse_filter = 2
+script = ExtResource("bar_frame")
+wobble_seed = 11
+
 [node name="Track" type="Control" parent="HpGroup" unique_id=662709949]
 anchors_preset = 0
 offset_right = 270.0
@@ -109,6 +118,16 @@ offset_right = 270.0
 offset_bottom = 52.0
 script = ExtResource("6")
 texture = ExtResource("3")
+
+[node name="StaminaFrame" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 164.0
+offset_top = 86.0
+offset_right = 388.0
+offset_bottom = 133.0
+mouse_filter = 2
+script = ExtResource("bar_frame")
+wobble_seed = 23
 
 [node name="StaminaTrack" type="Control" parent="." unique_id=662885565]
 unique_name_in_owner = true
