@@ -156,6 +156,7 @@ T_PLAINS = subtract(tier_rects(PLAINS_S, 12.0, False, [notch(R_BASIN), notch(R_B
 T_BASIN = subtract([(XW, XE, S_END, -100.0)], POOL)
 
 # ================================================================== level-wide nodes
+S.node('LevelEnvironment', type_='Node', props={'script': K.scr('level_environment'), 'config': K.res('res://world/outskirts_lighting.tres', 'Resource')})
 S.node('Ambience', type_='Node', props={'script': K.scr('level_ambience'), 'stream': K.res('res://sounds/Ambience/grassland.ogg', 'AudioStream'), 'day_only': True})
 S.node('AmbienceLayers', type_='Node', props={'script': K.scr('ambience_layers')})
 S.node('TimeOfDay', type_='Node', props={'script': K.scr('time_of_day')})
