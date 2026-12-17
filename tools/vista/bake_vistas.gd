@@ -1,7 +1,8 @@
 extends Node
 ## Bakes Vistas: a view-only copy of one level, placed in another level's space, so standing in
-## the Outskirts you see Chesburg and the Desert Town where they really are, and from those
-## towns you see the Outskirts round them instead of empty sky and void.
+## the Outskirts you see Chesburg where it really is, and from Chesburg's gate you see the
+## Outskirts beyond it instead of empty sky and void. (The Desert Town has none: its canyon is
+## closed on both sides, so the walk through it hides the change of level.)
 ##
 ## Run it after any of the levels below change (it overwrites the .scn files in BAKED_DIR):
 ##     godot --headless --path . res://tools/vista/bake_vistas.tscn
@@ -21,9 +22,7 @@ extends Node
 const BAKED_DIR := "res://world/vista/baked/"
 const BAKES := [
 	{"source": "res://world/chesburg.tscn", "target": "res://world/outskirts.tscn", "link": &"chesburg_gate", "out": "chesburg_from_outskirts.scn"},
-	{"source": "res://world/desert_town.tscn", "target": "res://world/outskirts.tscn", "link": &"desert_canyon", "out": "desert_from_outskirts.scn"},
 	{"source": "res://world/outskirts.tscn", "target": "res://world/chesburg.tscn", "link": &"chesburg_gate", "out": "outskirts_from_chesburg.scn"},
-	{"source": "res://world/outskirts.tscn", "target": "res://world/desert_town.tscn", "link": &"desert_canyon", "out": "outskirts_from_desert.scn"},
 ]
 const NO_VISTA_GROUP := &"no_vista"   ## put a node (or a parent) in this group to keep it out of every vista
 const CHUNK := 96.0          ## merged meshes are cut on a grid this size (m), so the camera can cull them

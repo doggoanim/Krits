@@ -72,20 +72,17 @@ OX, OZ = 50.0, -170.0
 SNOW = 104.0                 # snow on flat and gentle rock above this height
 REGION = 'Chesburg Outskirts'
 
-# The towns beyond the gates are levels of their own, shown here as baked vistas (world/vista,
-# tools/vista/bake_vistas.gd) where they really stand. Each meets this level at a VistaLink: the
-# same point in both worlds, +Z pointing out of this one. Chesburg's link is its own gate, at
+# Chesburg is a level of its own, shown here as a baked vista (world/vista,
+# tools/vista/bake_vistas.gd) where it really stands. It meets this level at a VistaLink: the
+# same point in both worlds, +Z pointing out of this one. The link is Chesburg's own gate, at
 # the far end of a pass through the hill from ours, so its bowl of cliffs sits behind the hill
-# and the range; the Desert Town's is the gate in the canyon, which runs on into the town's.
+# and the range. (The Desert Town has no vista: the canyon is closed past its gate, as the
+# town's is past its own, so the walk through hides the change of level.)
 CHESBURG_LINK = (0.0, 0.0, 250.0)          # Chesburg's gate (its (-72, 2.95, 0.55)), facing north
-DESERT_LINK = (0.0, BASIN_Y, -265.5)       # the canyon gate (the town's (0, 8, 70)), facing south
 HILL_END = CHESBURG_LINK[2] - 4.0          # the hill (and the pass through it) stop at Chesburg's walls
 PASS_W = 12.0
-# The towns' floors seen from here (x0, x1, z0, z1): nothing of ours may stand on them.
+# Chesburg's floor seen from here (x0, x1, z0, z1): nothing of ours may stand on it.
 CHESBURG_FLOOR = (-82.5, 77.5, 245.0, 405.0)    # its town and lake, inside its cliffs
-DESERT_FLOOR = (-66.0, 66.0, -440.5, -265.5)    # its terraces, plaza and canyon mouth
-DESERT_ALL = (-120.0, 120.0, -465.5, -265.5)    # ...and its sandstone walls round them
-TOWN_FLOORS = [CHESBURG_FLOOR, DESERT_FLOOR]
 
 # The valley's edge, where the range's feet stand: round from Chesburg's hill (west side) to
 # the canyon pass, behind it, and back up the east to the hill. Bays hold the mountains.
@@ -168,7 +165,7 @@ T_MEADOW = subtract(subtract(subtract([(XW, XE, 60.0, 272.0)], HILL_OF_CHESBURG)
 T_PLATEAU = tier_rects(PLATEAU_N, GORGE[1], True, [notch(R_MEADOW), notch(R_MEADOW_W)])
 T_HILLS = tier_rects(HILLS_S, GORGE[0], False, [notch(R_HILLS), notch(R_HILLS_W), notch(R_HILLS_E)])
 T_PLAINS = subtract(tier_rects(PLAINS_S, 12.0, False, [notch(R_BASIN), notch(R_BASIN_E)]), LAKE_CUT)
-T_BASIN = subtract(subtract([(XW, XE, S_END, -100.0)], POOL), DESERT_ALL)   # the canyon floor stops at its gate
+T_BASIN = subtract([(XW, XE, S_END, -100.0)], POOL)
 
 # ================================================================== level-wide nodes
 S.node('LevelEnvironment', type_='Node', props={'script': K.scr('level_environment'), 'config': K.res('res://world/outskirts_lighting.tres', 'Resource')})
@@ -296,13 +293,14 @@ for (sx, z0, z1) in ((-1, 176.0, 206.0), (1, 126.0, 206.0)):
         K.layer(ROCK, G, (x0 + x1) / 2, (z + z2) / 2, x1 - x0, z2 - z, -2.0, rng.uniform(5, 16), parent=C, name='HillFoot')
         z = z2
 
-# the canyon pass at the basin's south end; at the gate it runs on into the Desert Town's own
+# the canyon pass at the basin's south end (it bends east past the gate)
 B = BASIN_Y
 CN = 'Terrain/Canyon'
-CG = DESERT_LINK[2]
-K.block(STONE, -25.0, -5.5, -14, B + 34, CG, -250, parent=CN, name='CanyonWest')
-K.block(STONE, 14.0, 25.0, -14, B + 30, CG, -250, parent=CN, name='CanyonEast')
-K.block(STONE, 5.5, 14.0, -14, B + 26, CG, -250, parent=CN, name='CanyonBendWall')
+K.block(STONE, -25.0, -5.5, -14, B + 34, -300, -250, parent=CN, name='CanyonWest')
+K.block(STONE, 5.5, 25.0, -14, B + 30, -300, -273, parent=CN, name='CanyonEast')
+K.block(STONE, 14.0, 25.0, -14, B + 30, -273, -250, parent=CN, name='CanyonEast')
+K.block(STONE, -6.0, 16.0, -14, B + 34, -300, -281, parent=CN, name='CanyonEnd')
+K.block(STONE, 5.5, 14.0, -14, B + 26, -266, -250, parent=CN, name='CanyonBendWall')
 for i in range(7):
     x = rng.choice((-1, 1)) * rng.uniform(3.6, 5.0)
     z = rng.uniform(-264, -250)
@@ -807,10 +805,11 @@ def convex_overlap(a, b):
 
 
 def on_town_floor(grp):
-    """Any block of grp standing on Chesburg's or the Desert Town's floor (they're beyond our
-    range, and their vistas show there)."""
-    floors = [[(x0, z0), (x1, z0), (x1, z1), (x0, z1)] for (x0, x1, z0, z1) in TOWN_FLOORS]
-    return any(convex_overlap(blk.corners(), f) for blk in grp.blocks for f in floors)
+    """Any block of grp standing on Chesburg's floor (it's beyond our range, and its vista
+    shows there)."""
+    (x0, x1, z0, z1) = CHESBURG_FLOOR
+    floor = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    return any(convex_overlap(blk.corners(), floor) for blk in grp.blocks)
 
 
 count = 0
@@ -844,7 +843,7 @@ for (x, z, nx, nz, tx, tz) in R.stations(far, R.loop_sign(far[:-1]), (55, 75), r
     pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, rr.uniform(100.0, 135.0), -4.0, depth=(80.0, 140.0), strata=0)
     if not on_town_floor(pk):
         put_group(pk, BG, 'FarPeak', body, cap, snow + 40, collide=False)
-for (x0, x1, z0, z1) in subtract(subtract([(-600.0, 600.0, -640.0, 600.0)], CHESBURG_FLOOR), DESERT_ALL):   # the towns have their own ground
+for (x0, x1, z0, z1) in subtract([(-600.0, 600.0, -640.0, 600.0)], CHESBURG_FLOOR):   # Chesburg has its own ground
     S.node('FarGround', BG, instance=K.NC_GRASS, props={'transform': box_xf(((x0 + x1) / 2, -8.0, (z0 + z1) / 2), (x1 - x0, 2.0, z1 - z0))})
 R.invisible_wall(K, R.offset_loop(VALLEY, 28.0), 700.0, 'Bounds')
 F.reserve_outside(VALLEY)
@@ -1146,21 +1145,7 @@ S.node('ChesburgGate', 'Gates', type_='Area3D', props={'transform': xf((0, 0, 12
 S.node('DesertGate', 'Gates', type_='Area3D', props={'transform': xf((0, BASIN_Y, -265.5)), 'collision_layer': 0, 'collision_mask': 2, 'script': GATE,
        'target_level': 'res://world/desert_town.tscn', 'target_spawn_id': SN('from_outskirts'), 'width': 11.0, 'height': 8.0})
 
-# ================================================================== the towns beyond, seen from here (see CHESBURG_LINK)
-def clip_south(poly, z_min):
-    """The part of a polygon north of z_min (Sutherland-Hodgman against one line)."""
-    out = []
-    for i in range(len(poly)):
-        (ax, az), (bx, bz) = poly[i - 1], poly[i]
-        a_in, b_in = az >= z_min, bz >= z_min
-        if a_in != b_in:
-            t = (z_min - az) / (bz - az)
-            out.append((ax + (bx - ax) * t, z_min))
-        if b_in:
-            out.append((bx, bz))
-    return out
-
-
+# ================================================================== Chesburg beyond, seen from here (see CHESBURG_LINK)
 def vec2s(pts):
     return Raw('PackedVector2Array(%s)' % ', '.join('%.2f, %.2f' % p for p in pts))
 
@@ -1168,18 +1153,15 @@ def vec2s(pts):
 S.node('Vistas', type_='Node3D')
 S.node('ChesburgLink', 'Vistas', type_='Node3D', props={'transform': xf(CHESBURG_LINK), 'script': K.scr('vista/vista_link'),
        'link': SN('chesburg_gate'), 'other_level': 'res://world/chesburg.tscn'})
-S.node('DesertLink', 'Vistas', type_='Node3D', props={'transform': xf(DESERT_LINK, yaw=180), 'script': K.scr('vista/vista_link'),
-       'link': SN('desert_canyon'), 'other_level': 'res://world/desert_town.tscn'})
-# our own ground: the valley (to the canyon gate), and the hill with the pass through it
-S.node('ValleyBounds', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_bounds'), 'polygon': vec2s(clip_south(VALLEY, DESERT_LINK[2]))})
+# our own ground: the valley, and the hill with the pass through it
+S.node('ValleyBounds', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_bounds'), 'polygon': vec2s(VALLEY)})
 S.node('HillBounds', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_bounds'),
        'polygon': vec2s([(-48.0, 118.0), (48.0, 118.0), (48.0, HILL_END), (-48.0, HILL_END)])})
-for (nm, f) in (('Chesburg', 'chesburg_from_outskirts'), ('DesertTown', 'desert_from_outskirts')):
-    S.node(nm, 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_slot'), 'vista': 'res://world/vista/baked/%s.scn' % f})
+S.node('Chesburg', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_slot'), 'vista': 'res://world/vista/baked/chesburg_from_outskirts.scn'})
 
 # ================================================================== ambience
 S.node('CloudShadows', type_='Node3D', groups=['no_vista'], props={'transform': xf((0, 0, -30)), 'script': K.scr('cloud_shadows'), 'height': 62.0, 'drift_area': vec2(500, 540), 'blob_count': 64})
-S.node('Scatter', type_='Node3D', groups=['no_vista'])   # critters and motes stay out of the towns' vistas
+S.node('Scatter', type_='Node3D', groups=['no_vista'])   # critters and motes stay out of Chesburg's vista
 for (x, z) in [(-20, 100), (18, 96), (-30, 64), (10, 56), (-44, 12), (40, 2), (-100, 120), (-80, 180), (90, 100), (120, 190), (-60, 50), (112, 54),
                (-190, 130), (-120, 230), (160, 120), (-200, 20)]:
     s = F.flat(x, z, 1.0, ignore_reserved=True)

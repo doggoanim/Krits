@@ -60,15 +60,14 @@ code changes gives the same level. Run with `python3 tools/level_gen/outskirts.p
 
 ## Vistas
 
-Where a generated level's gate faces another zone, `outskirts.py`/`desert_town.py` also write a
-`Vistas` node: a `VistaLink` at the shared gate point (see `world/vista/` and `tools/vista/
+Where a generated level's gate faces another zone (only the Outskirts' Chesburg gate; the desert
+canyon stays a closed corridor on both sides), `outskirts.py` also writes a `Vistas` node: a `VistaLink` at the shared gate point (see `world/vista/` and `tools/vista/
 bake_vistas.gd` for how that's baked into a believable view of the neighboring zone), a
 `VistaBounds` polygon marking the level's own ground so a baked vista doesn't draw under it, and
-a `VistaSlot` that loads the baked result at runtime. `outskirts.py`'s `CHESBURG_LINK`/
-`DESERT_LINK` and `CHESBURG_FLOOR`/`DESERT_FLOOR`/`DESERT_ALL` constants are both the link
-placement and the rectangles `on_town_floor()` uses to keep the range, foothills and far-ground
-from generating on a town's own floor — keep a town's `VistaBounds` polygon matched to those
-same rectangles (and to its real building footprint) if either changes, or the bake can leave a
+a `VistaSlot` that loads the baked result at runtime. `outskirts.py`'s `CHESBURG_LINK` and
+`CHESBURG_FLOOR` constants are both the link placement and the rectangle `on_town_floor()` uses
+to keep the range, foothills and far-ground from generating on Chesburg's floor — keep its
+`VistaBounds` polygon matched to that same rectangle (and to its real building footprint) if either changes, or the bake can leave a
 seam or let a vista chunk show through a real building. `world/chesburg.tscn` has no generator
 (it's hand-authored), so its `Vistas` node is hand-edited directly in the scene instead, reusing
 its real gate's own transform for the `VistaLink` so the two stay in sync.
