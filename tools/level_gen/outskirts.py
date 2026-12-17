@@ -83,7 +83,6 @@ REGION = 'Chesburg Outskirts'
 # and the range. (The Desert Town has no vista: the canyon is closed past its gate, as the
 # town's is past its own, so the walk through hides the change of level.)
 CHESBURG_LINK = (0.0, 0.0, 250.0)          # Chesburg's gate (its (-72, 2.95, 0.55)), facing north
-HILL_END = CHESBURG_LINK[2] - 4.0          # the hill (the Gatewood, gatewood.py) runs up to Chesburg's walls
 # Chesburg's floor seen from here (x0, x1, z0, z1): nothing of ours may stand on it.
 CHESBURG_FLOOR = (-82.5, 77.5, 245.0, 405.0)    # its town and lake, inside its cliffs
 
@@ -1173,7 +1172,7 @@ S.node('ChesburgLink', 'Vistas', type_='Node3D', props={'transform': xf(CHESBURG
 # our own ground: the valley, and the Gatewood in the hill
 S.node('ValleyBounds', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_bounds'), 'polygon': vec2s(VALLEY)})
 S.node('HillBounds', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_bounds'),
-       'polygon': vec2s([(-48.0, 118.0), (48.0, 118.0), (48.0, HILL_END), (-48.0, HILL_END)])})
+       'polygon': vec2s([(-48.0, 118.0), (48.0, 118.0), (48.0, GW.Z_NORTH), (-48.0, GW.Z_NORTH)])})   # all of it, up past Chesburg's gate
 S.node('Chesburg', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_slot'), 'vista': 'res://world/vista/baked/chesburg_from_outskirts.scn'})
 
 # ================================================================== ambience

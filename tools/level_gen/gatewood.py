@@ -94,9 +94,9 @@ class Gatewood:
     # ---------------------------------------------------------------- ground
     def floors(self):
         K, G = self.K, self.K.GRASS
-        tiles = [(YARD_N[0], YARD_N[1], YARD_N[2], YARD_N[3]), (-21.0, 21.0, YARD_N[3], CHESBURG_GATE_Z + 3.5),   # under Chesburg's gate
-                 (YARD_S[0], YARD_S[1], YARD_S[2], YARD_S[3]), (-4.0, 4.0, GATE_Z - 4.0, YARD_S[2]),               # under the old gate
-                 (LANE[0], LANE[1], LANE[2], LANE[3]), (MAZE[0], MAZE[1], MAZE[2], MAZE[3])]
+        tiles = [(YARD_N[0], YARD_N[1], YARD_N[2], YARD_N[3]), (-21.0, 21.0, YARD_N[3], Z_NORTH),                 # under Chesburg's gate
+                 (YARD_S[0], YARD_S[1], YARD_S[2], YARD_S[3]), (-21.5, 21.5, Z_SOUTH, YARD_S[2]),                  # under the old gate, its walls' feet
+                 (LANE[0], LANE[1], LANE[2], LANE[3]), (MAZE[0], MAZE[1], MAZE[2], YARD_N[2])]   # the maze's floor runs on under its way in
         for (x0, x1, z0, z1) in tiles:
             K.tiles(G, x0, x1, z0, z1, -3.0, 0.0, 'Floor', parent='%s/Floor' % self.T)
         K.tiles(K.DIRT, HOLLOW[0], HOLLOW[1], HOLLOW[2], HOLLOW[3], PIT_Y - 3.0, PIT_Y, 'PitFloor', parent='%s/Floor' % self.T)

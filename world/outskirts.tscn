@@ -2486,13 +2486,13 @@ transform = Transform3D(20, 0, 0, 0, 1.5, 0, 0, 0, 7, -20, -1.5, 239)
 transform = Transform3D(20, 0, 0, 0, 1.5, 0, 0, 0, 7, 20, -1.5, 239)
 
 [node name="Floor3" parent="Terrain/Gatewood/Floor" instance=ExtResource("1_grass_terrain")]
-transform = Transform3D(21, 0, 0, 0, 1.5, 0, 0, 0, 3.5, 0, -1.5, 249.5)
+transform = Transform3D(21, 0, 0, 0, 1.5, 0, 0, 0, 5, 0, -1.5, 251)
 
 [node name="Floor4" parent="Terrain/Gatewood/Floor" instance=ExtResource("1_grass_terrain")]
 transform = Transform3D(25, 0, 0, 0, 1.5, 0, 0, 0, 8, 15, -1.5, 130)
 
 [node name="Floor5" parent="Terrain/Gatewood/Floor" instance=ExtResource("1_grass_terrain")]
-transform = Transform3D(4, 0, 0, 0, 1.5, 0, 0, 0, 3, 0, -1.5, 119)
+transform = Transform3D(21.5, 0, 0, 0, 1.5, 0, 0, 0, 2, 0, -1.5, 120)
 
 [node name="Floor6" parent="Terrain/Gatewood/Floor" instance=ExtResource("1_grass_terrain")]
 transform = Transform3D(4, 0, 0, 0, 1.5, 0, 0, 0, 23.5, 36, -1.5, 161.5)
@@ -2501,7 +2501,7 @@ transform = Transform3D(4, 0, 0, 0, 1.5, 0, 0, 0, 23.5, 36, -1.5, 161.5)
 transform = Transform3D(4, 0, 0, 0, 1.5, 0, 0, 0, 23.5, 36, -1.5, 208.5)
 
 [node name="Floor8" parent="Terrain/Gatewood/Floor" instance=ExtResource("1_grass_terrain")]
-transform = Transform3D(33.5, 0, 0, 0, 1.5, 0, 0, 0, 26, -6.5, -1.5, 202)
+transform = Transform3D(33.5, 0, 0, 0, 1.5, 0, 0, 0, 28, -6.5, -1.5, 204)
 
 [node name="PitFloor" parent="Terrain/Gatewood/Floor" instance=ExtResource("4_dirt_terrain")]
 transform = Transform3D(33.5, 0, 0, 0, 1.5, 0, 0, 0, 15.9, -6.5, -8.5, 157.9)
@@ -29436,7 +29436,7 @@ polygon = PackedVector2Array(48.00, 121.00, -48.00, 121.00, -48.00, 214.00, -49.
 
 [node name="HillBounds" type="Node3D" parent="Vistas"]
 script = ExtResource("75_vista_bounds")
-polygon = PackedVector2Array(-48.00, 118.00, 48.00, 118.00, 48.00, 246.00, -48.00, 246.00)
+polygon = PackedVector2Array(-48.00, 118.00, 48.00, 118.00, 48.00, 256.00, -48.00, 256.00)
 
 [node name="Chesburg" type="Node3D" parent="Vistas"]
 script = ExtResource("76_vista_slot")
