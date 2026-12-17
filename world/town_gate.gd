@@ -81,6 +81,10 @@ const SLIT := Color(0.12, 0.1, 0.12)
 @export var can_open := false:
 	set(v): can_open = v; _queue_rebuild()
 @export var open_distance := 7.0          ## how far in front of the inside face the doors notice you
+## Also open for the player walking up from the outside (a gate inside a level, with walkable
+## ground on both sides, rather than one leading off it).
+@export var open_both_ways := false:
+	set(v): open_both_ways = v; _queue_rebuild()
 @export var open_time := 1.2              ## seconds for the doors to swing fully open
 @export var locked_text := "The gate is locked."
 
@@ -313,10 +317,11 @@ func _approach_zone() -> void:
 	_approach.collision_mask = PLAYER_LAYER
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	var reach := depth + open_distance
+	var reach := depth + open_distance * (2.0 if open_both_ways else 1.0)
 	box.size = Vector3(passage_width + 2.0, arch_spring + 2.0, reach)
 	shape.shape = box
-	shape.position = Vector3(0, box.size.y * 0.5, -depth * 0.5 + reach * 0.5)
+	var middle := 0.0 if open_both_ways else -depth * 0.5 + reach * 0.5
+	shape.position = Vector3(0, box.size.y * 0.5, middle)
 	_approach.add_child(shape)
 	_root.add_child(_approach)
 	_approach.body_entered.connect(_on_approach)

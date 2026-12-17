@@ -407,14 +407,26 @@ Everything that makes Chesburg and the well feel alive is a small, separate piec
 Three open-air levels, each its own scene, joined by walk-through `RegionGate`s (the same
 iris wipe as a door):
 
-- **`world/chesburg.tscn`** — the town. Its west gate (`FieldGate`) leads to the Outskirts.
+- **`world/chesburg.tscn`** — the town. Its west gate (`FieldGate`) leads to the Outskirts (into the Gatewood).
 - **`world/outskirts.tscn`** — the countryside round the town gate: a valley about 500 x 520 m
   with an uneven outline (bays hold the mountains), built from the same terrain blocks as
   Chesburg in tiers. It is ringed by a range of tall block peaks (70-145 m: broad front walls
   with higher parts set back behind them, strata of grass along the cliffs, snow on top; rock in
   the north and west, sandstone round the basin) with foothills, a far higher range behind it for
-  the skyline and an invisible wall behind that. North (y 0): the meadow by the
-  gate (a `TownGate` facing the field), the NW woods (shelves up the west side of Chesburg's
+  the skyline and an invisible wall behind that. Leaving Chesburg you don't see any of it yet:
+  you come out inside Chesburg's hill, in **the Gatewood** (`tools/level_gen/gatewood.py`), a
+  walled-in wood under cliffs of 40-70 m with the range above them: a forest maze of hedge walls
+  too tall to get over (a pound jump tops out at 6.25 m; they're 8.6 m and more), three slimes,
+  a chest at its far dead end; then the Hollow, a 7 m pit crossed on pillars (hops, a long jump
+  and a pound jump with `TutorialHint`s, loose rock, a plank bridge, a mushroom up to a perch
+  with a chest; a ladder back up if you fall, a checkpoint where you start it), and down off a
+  ledge to the old gate (a `TownGate` with `open_both_ways`), which opens onto the valley. The
+  old road beside the maze runs straight from Chesburg's gate to the old gate, but its plank
+  `BarredGate` (`world/barred_gate.gd`) is barred from the old gate's side: lift the bar once
+  and it stays open (story flag `gatewood_shortcut_open`), the quick way in and out from then
+  on. Chesburg's gate at the top of the Gatewood is a real `TownGate` standing where its vista
+  would draw Chesburg's (its `FieldGateArch` is in `no_vista`). North (y 0): the meadow by the
+  old gate, the NW woods (shelves up the west side of Chesburg's
   hill to an alcove) and the NE mushroom forest (giant bounce mushrooms up to a treetop walk of
   rock stumps and plank bridges). Up a ramp, the plateau (y 4) with a fenced farm. The river
   gorge (water 7 m down; banks, ladders, stepping stones, fishing `river`) runs out from under

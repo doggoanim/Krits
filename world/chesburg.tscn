@@ -2496,7 +2496,7 @@ script = ExtResource("91_butterflies")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 2, 28)
 script = ExtResource("91_butterflies")
 
-[node name="FieldGateArch" type="Node3D" parent="." unique_id=447429923]
+[node name="FieldGateArch" type="Node3D" parent="." groups=["no_vista"] unique_id=447429923]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -71.5, 2.95, 0.55)
 script = ExtResource("town_gate_script")
 passage_width = 5.6

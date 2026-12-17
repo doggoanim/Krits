@@ -1,13 +1,15 @@
 """Generates world/outskirts.tscn: the countryside round Chesburg, between its gate and the
 desert. Re-running it overwrites the scene (see README).
 
-Map (north is +Z, the Chesburg gate at (0, 0, 120) facing south). The valley is ringed by a
+Map (north is +Z, the old gate at (0, 0, 120) facing south). The valley is ringed by a
 range of tall block peaks (rock in the north, sandstone round the basin) following an uneven
 outline with bays; a far, higher, snowier range stands behind it.
 
-     THE TWINS (two spires,   NW WOODS     | CHESBURG'S |  NE MUSHROOM FOREST   TOADSTOOL
-     a sky bridge between)    the Rise     |   HILL     |  giant mushrooms,     PEAK
-                                           |  (the gate)|  a treetop walk      (bounce up it)
+     THE TWINS (two spires,   NW WOODS     | THE GATE-  |  NE MUSHROOM FOREST   TOADSTOOL
+     a sky bridge between)    the Rise     | WOOD (in   |  giant mushrooms,     PEAK
+                                           | Chesburg's |  a treetop walk      (bounce up it)
+                                           | hill; the  |
+                                           | old gate)  |
      ----------------------- MEADOW (y 0) ------------------------------------------------
      GREY PEAK (126 m, the    PLATEAU (y 4), farm                     |
      long climb)             GORGE: river (y -3.2), bridges, ladders  | LAKE: islands, a tower,
@@ -33,6 +35,8 @@ from kit import Kit
 import landforms as L
 import rock as R
 from route import Route
+from gatewood import Gatewood
+import gatewood as GW
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))   # the project folder
 OUT = os.path.join(ROOT, 'world', 'outskirts.tscn')
@@ -79,8 +83,7 @@ REGION = 'Chesburg Outskirts'
 # and the range. (The Desert Town has no vista: the canyon is closed past its gate, as the
 # town's is past its own, so the walk through hides the change of level.)
 CHESBURG_LINK = (0.0, 0.0, 250.0)          # Chesburg's gate (its (-72, 2.95, 0.55)), facing north
-HILL_END = CHESBURG_LINK[2] - 4.0          # the hill (and the pass through it) stop at Chesburg's walls
-PASS_W = 12.0
+HILL_END = CHESBURG_LINK[2] - 4.0          # the hill (the Gatewood, gatewood.py) runs up to Chesburg's walls
 # Chesburg's floor seen from here (x0, x1, z0, z1): nothing of ours may stand on it.
 CHESBURG_FLOOR = (-82.5, 77.5, 245.0, 405.0)    # its town and lake, inside its cliffs
 
@@ -275,14 +278,13 @@ for i in range(9):
     L.pillar(K, px, pz, 2.2, BED_Y, -2.2 + 0.7 * math.sin(i * 1.3), STONE, None, 'Terrain/Lake', yaw=rng.uniform(0, 40), name='Stone')
 LAKE_SPOT = (112.0, 0.0, -38.0)
 
-# ================================================================== Chesburg's hill and the ranges round the edge
+# ================================================================== Chesburg's hill (the Gatewood) and the ranges round the edge
+# Leaving Chesburg you come out inside its hill, in the walled-in Gatewood: a forest maze and a
+# pit to cross before the old gate opens onto the valley (see gatewood.py).
+GWOOD = Gatewood(K, {'trees': TREES, 'bush': BUSH, 'berry': BERRY, 'grass': GRASS_TUFTS, 'flowers': FLOWERS,
+                     'flower_names': FLOWER_NAMES, 'rocks': ROCKS, 'log': LOG, 'stumps': STUMPS})
+GWOOD.build()
 C = 'Terrain/Cliffs'
-for sx in (-1, 1):   # beside the gate, and behind it either side of the pass to Chesburg's own gate
-    x0, x1 = sorted((sx * 24.0, sx * 48.0))
-    K.layer(ROCK, K.NC_GRASS, (x0 + x1) / 2, (118.0 + HILL_END) / 2, x1 - x0, HILL_END - 118.0, -2.0, 38.0, parent=C, name='GateFlank')
-    x0, x1 = sorted((sx * PASS_W / 2, sx * 24.0))
-    K.layer(ROCK, K.NC_GRASS, (x0 + x1) / 2, (126.0 + HILL_END) / 2, x1 - x0, HILL_END - 126.0, -2.0, 40.0, parent=C, name='BehindGate')
-K.layer(ROCK, K.NC_DIRT, 0.0, (126.0 + HILL_END) / 2, PASS_W, HILL_END - 126.0, -2.0, 0.0, parent=C, name='Pass')
 # knobbly foot of the hill on its outer sides (the west one north of the climb)
 for (sx, z0, z1) in ((-1, 176.0, 206.0), (1, 126.0, 206.0)):
     z = z0
@@ -845,7 +847,7 @@ for (x, z, nx, nz, tx, tz) in R.stations(far, R.loop_sign(far[:-1]), (55, 75), r
         put_group(pk, BG, 'FarPeak', body, cap, snow + 40, collide=False)
 for (x0, x1, z0, z1) in subtract([(-600.0, 600.0, -640.0, 600.0)], CHESBURG_FLOOR):   # Chesburg has its own ground
     S.node('FarGround', BG, instance=K.NC_GRASS, props={'transform': box_xf(((x0 + x1) / 2, -8.0, (z0 + z1) / 2), (x1 - x0, 2.0, z1 - z0))})
-R.invisible_wall(K, R.offset_loop(VALLEY, 28.0), 700.0, 'Bounds')
+R.invisible_wall(K, R.offset_loop([(48.0, GW.Z_NORTH), (-48.0, GW.Z_NORTH)] + RANGE_LINE, 28.0), 700.0, 'Bounds')   # round the valley and the Gatewood
 F.reserve_outside(VALLEY)
 print('range: %d peaks, %d foothills' % (count, foot))
 
@@ -1119,6 +1121,7 @@ for (x, z, t) in [(-22, 98, 0), (24, 102, 0), (-90, 120, 0), (-120, 132, 0), (-7
     in_fort = fx0 < x < fx1 and fz0 < z < fz1   # the fort's yard is paved
     x, z, y = open_ground(x, z, zones=('grass', 'dry', 'sand', 'rock') if in_fort else ('grass', 'dry', 'sand'))
     S.node('Enemy', 'Enemies', type_='CharacterBody3D', props={'transform': xf((x, y + 0.62, z)), 'script': ENEMY, 'type': t})
+GWOOD.enemies('Enemies', ENEMY)
 
 # ================================================================== checkpoints, arrivals, gates
 SPAWN = K.scr('spawnpoint')
@@ -1129,19 +1132,33 @@ for (nm, pos, sid, label) in [('CampSpawn', (CX - 1.5, 4.0, CZ - 6.0), 'outskirt
                              ('OasisSpawn', (OX - 16, BASIN_Y, OZ + 6), 'outskirts_oasis', 'Dune Oasis')]:
     S.node(nm, 'Spawnpoints', type_='Area3D', props={'transform': xf(pos), 'script': SPAWN, 'spawn_id': SN(sid), 'display_name': label, 'region_name': REGION})
 DSPAWN = K.scr('door_spawn')
-S.node('FromChesburg', 'Spawnpoints', type_='Node3D', props={'transform': xf((0, 0.3, 113)), 'script': DSPAWN, 'spawn_id': SN('from_chesburg')})
+S.node('FromChesburg', 'Spawnpoints', type_='Node3D', props={'transform': xf((0, 0.3, 243.0)), 'script': DSPAWN, 'spawn_id': SN('from_chesburg')})   # under Chesburg's gate
+S.node('GatewoodSpawn', 'Spawnpoints', type_='Area3D', props={'transform': xf((GWOOD.start['x'] - 1.5, 0.0, GWOOD.start['z'] + 1.0)), 'script': SPAWN,
+       'spawn_id': SN('outskirts_gatewood'), 'display_name': 'Gatewood Hollow', 'region_name': REGION})
 S.node('FromDesert', 'Spawnpoints', type_='Node3D', props={'transform': xf((0, BASIN_Y + 0.3, -252)), 'script': DSPAWN, 'spawn_id': SN('from_desert')})
 
 S.node('Gates', type_='Node3D')
 GATE = K.scr('region_gate')
-S.node('ChesburgGateArch', 'Gates', type_='Node3D', props={
-    'transform': xf((0, 0, 120), yaw=180), 'script': K.scr('town_gate'),
+GATE_LOOK = {   # Chesburg's stonework (its FieldGateArch), on both of the hill's gates
     'passage_width': 5.6, 'gatehouse_height': 32.055, 'tower_height': 34.87, 'wall_length_left': 12.3, 'wall_length_right': 11.38,
     'wall_height': 32.155, 'gate_color': color(0.784, 0.784, 0.784), 'gate_trim_color': color(0.698, 0.698, 0.698),
     'wall_color': color(0.784, 0.784, 0.784), 'wall_trim_color': color(0.698, 0.698, 0.698), 'roof_color': color(1, 0, 0),
-    'banner_color': color(1, 0, 0), 'banner_top': 29.89, 'banner_size': vec2(4.015, 20.22), 'banner_offset': -1.48, 'can_open': True})
-S.node('ChesburgGate', 'Gates', type_='Area3D', props={'transform': xf((0, 0, 121.2)), 'collision_layer': 0, 'collision_mask': 2, 'script': GATE,
+    'banner_color': color(1, 0, 0), 'banner_top': 29.89, 'banner_size': vec2(4.015, 20.22), 'banner_offset': -1.48,
+    'can_open': True, 'open_both_ways': True, 'show_mist': False}
+# the old gate out of the Gatewood onto the valley (walkable ground both sides now)
+S.node('GatewoodGate', 'Gates', type_='Node3D', props=dict({'transform': xf((0, 0, GW.GATE_Z), yaw=180), 'script': K.scr('town_gate')}, **GATE_LOOK))
+# Chesburg's own gate at the top of the Gatewood: the real one (opening as you walk up) stands
+# where its vista would draw it (Chesburg's FieldGateArch is kept out of the vista), and the
+# RegionGate in its passage is the same spot as Chesburg's FieldGate.
+S.node('ChesburgTownGate', 'Gates', type_='Node3D', groups=['no_vista'],
+       props=dict({'transform': xf((0, 0, GW.CHESBURG_GATE_Z)), 'script': K.scr('town_gate')}, **GATE_LOOK))
+S.node('ChesburgGate', 'Gates', type_='Area3D', props={'transform': xf((0, 0, GW.CHESBURG_GATE_Z)), 'collision_layer': 0, 'collision_mask': 2, 'script': GATE,
        'target_level': 'res://world/chesburg.tscn', 'target_spawn_id': SN('from_field'), 'width': 5.4})
+QT = K.scr('quest_trigger')
+for (nm, pos, size, pid, notice) in [('GatewoodArrival', (0.0, 0.0, 236.0), (26.0, 4.0, 4.0), 'gatewood', 'The Gatewood'),
+                                     ('ValleyArrival', (0.0, 0.0, 113.0), (12.0, 4.0, 3.0), 'outskirts_valley', 'Chesburg Outskirts')]:
+    qt = S.node(nm, 'Gates', type_='Area3D', props={'transform': xf(pos), 'script': QT, 'place_id': SN(pid), 'notice': notice})
+    S.node('Shape', qt, type_='CollisionShape3D', props={'shape': S.sub('BoxShape3D', {'size': vec3(*size)}), 'transform': xf((0, size[1] / 2, 0))})
 S.node('DesertGate', 'Gates', type_='Area3D', props={'transform': xf((0, BASIN_Y, -265.5)), 'collision_layer': 0, 'collision_mask': 2, 'script': GATE,
        'target_level': 'res://world/desert_town.tscn', 'target_spawn_id': SN('from_outskirts'), 'width': 11.0, 'height': 8.0})
 
@@ -1153,7 +1170,7 @@ def vec2s(pts):
 S.node('Vistas', type_='Node3D')
 S.node('ChesburgLink', 'Vistas', type_='Node3D', props={'transform': xf(CHESBURG_LINK), 'script': K.scr('vista/vista_link'),
        'link': SN('chesburg_gate'), 'other_level': 'res://world/chesburg.tscn'})
-# our own ground: the valley, and the hill with the pass through it
+# our own ground: the valley, and the Gatewood in the hill
 S.node('ValleyBounds', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_bounds'), 'polygon': vec2s(VALLEY)})
 S.node('HillBounds', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista_bounds'),
        'polygon': vec2s([(-48.0, 118.0), (48.0, 118.0), (48.0, HILL_END), (-48.0, HILL_END)])})
@@ -1162,6 +1179,7 @@ S.node('Chesburg', 'Vistas', type_='Node3D', props={'script': K.scr('vista/vista
 # ================================================================== ambience
 S.node('CloudShadows', type_='Node3D', groups=['no_vista'], props={'transform': xf((0, 0, -30)), 'script': K.scr('cloud_shadows'), 'height': 62.0, 'drift_area': vec2(500, 540), 'blob_count': 64})
 S.node('Scatter', type_='Node3D', groups=['no_vista'])   # critters and motes stay out of Chesburg's vista
+GWOOD.ambience()
 for (x, z) in [(-20, 100), (18, 96), (-30, 64), (10, 56), (-44, 12), (40, 2), (-100, 120), (-80, 180), (90, 100), (120, 190), (-60, 50), (112, 54),
                (-190, 130), (-120, 230), (160, 120), (-200, 20)]:
     s = F.flat(x, z, 1.0, ignore_reserved=True)
@@ -1178,6 +1196,8 @@ S.node('WindLines', 'Scatter', type_='GPUParticles3D', props={'transform': xf((0
 
 S.write(OUT)
 print('wrote', OUT, len(S.nodes), 'nodes')
+if os.environ.get('GATEWOOD_TESTS'):   # the Hollow's jumps, for the harness to play
+    json.dump(GWOOD.tests, open(os.environ['GATEWOOD_TESTS'], 'w'))
 if os.environ.get('ROUTE_TESTS'):   # every climbing link, for the harness to play (see route.py)
     json.dump([t for r in ROUTES for t in r.tests()], open(os.environ['ROUTE_TESTS'], 'w'))
     print('route tests:', sum(len(r.tests()) for r in ROUTES))

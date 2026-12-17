@@ -58,6 +58,17 @@ editor since. Once you start hand-editing a level in Godot, treat the scene as t
 these scripts as a reference for how it was laid out. Everything is seeded, so a run without
 code changes gives the same level. Run with `python3 tools/level_gen/outskirts.py` (needs numpy).
 
+## The Gatewood
+
+`gatewood.py` builds the walled-in wood between Chesburg's gate and the valley, inside
+Chesburg's hill (x -48..48, z 118..256); `outskirts.py` calls `Gatewood.build()` where the hill
+used to be a solid block, then `enemies()` and `ambience()` once the `Enemies` and `Scatter`
+nodes exist. Its maze is carved depth first (re-seeded until the way through is at least 22 of
+its 48 cells), then opened up a little; the Hollow's jumps are checked against `route.py`'s
+reach as they're placed (an assert fails the run). With `GATEWOOD_TESTS=<file>` the script
+also writes every jump (the Hollow's, and the stumps up the maze's raised cell) as JSON, for a
+harness to play with the real player, as `ROUTE_TESTS` does for the valley's climbs.
+
 ## Vistas
 
 Where a generated level's gate faces another zone (only the Outskirts' Chesburg gate; the desert
