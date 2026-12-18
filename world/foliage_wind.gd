@@ -1,5 +1,6 @@
 class_name FoliageWind
 extends Node
+const Builds := preload("res://world/build_queue.gd")   ## loaded by path, not by class name: works before the editor has scanned it
 ## Drop this in as a CHILD of any world prop you want swaying in the wind —
 ## a tree, a grass clump, a bush, anything with MeshInstance3Ds underneath
 ## it (see world/chesburg.tscn's Props/Trees and Props/eyecandies for the
@@ -89,7 +90,7 @@ var _asleep := false
 
 func _ready() -> void:
 	set_process(false)
-	BuildQueue.defer_or_run(_setup)   # spread over frames while a level loads (see BuildQueue)
+	Builds.defer_or_run(_setup)   # spread over frames while a level loads (see BuildQueue)
 
 func _setup() -> void:
 	var parent := get_parent()

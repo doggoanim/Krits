@@ -1,6 +1,7 @@
 @tool
 class_name DesertPlant
 extends Node3D
+const Builds := preload("res://world/build_queue.gd")   ## loaded by path, not by class name: works before the editor has scanned it
 ## One desert plant placed in a level: a palm, a saguaro, a barrel cactus, a prickly pear or a
 ## dry scrub ball (looks from DesertProps). `plant_seed` picks its shape, so copies of the same
 ## kind can look different, and it is rebuilt live in the editor when you change anything.
@@ -32,7 +33,7 @@ var _root: Node3D
 var _rebuild_queued := false
 
 func _ready() -> void:
-	BuildQueue.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
+	Builds.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
 
 func _queue_rebuild() -> void:
 	if _rebuild_queued or not is_inside_tree():

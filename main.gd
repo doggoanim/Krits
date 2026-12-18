@@ -1,4 +1,6 @@
 extends Node3D
+const Builds := preload("res://world/build_queue.gd")   ## loaded by path, not by class name: works before the editor has scanned it
+const OccluderPass := preload("res://world/occluders.gd")
 ## Composition root: builds the world, player, camera, UI and wires systems together.
 
 ## Set this in the Inspector (select "Main" in main.tscn) to point at a level
@@ -115,7 +117,7 @@ func _ready() -> void:
 	DrawDistance.apply(level)   # small things stop drawing far away (see DrawDistance)
 	_apply_level_lighting(level)
 	TerrainBatch.apply(level)   # copies of the same terrain cube drawn in one go (see TerrainBatch)
-	Occluders.apply(level)   # what's hidden behind the rock isn't drawn (see Occluders)
+	OccluderPass.apply(level)   # what's hidden behind the rock isn't drawn (see Occluders)
 	_apply_level_music(level)
 
 	_bell = BellCall.new()
@@ -279,12 +281,12 @@ func _swap_level(next_level: PackedScene, spawn_id: StringName) -> void:
 		level.queue_free()   # deferred — see _find_spawn_in()'s doc comment for why that matters here
 		await get_tree().process_frame   # the old level goes in a frame of its own, not on top of building the new one
 	level = next_level.instantiate()
-	BuildQueue.active = true   # its procedural builders wait, then build a slice a frame (the spinner keeps turning)
+	Builds.active = true   # its procedural builders wait, then build a slice a frame (the spinner keeps turning)
 	add_child(level)
-	BuildQueue.active = false
+	Builds.active = false
 	var arrival: Variant = _find_spawn_in(level, spawn_id)   # stand there already while the rest is set up
 	player.teleport(arrival if arrival != null else level.global_position)
-	await BuildQueue.drain(get_tree())
+	await Builds.drain(get_tree())
 	# the passes over the whole level, a frame each, so no one frame holds the loading screen still for long
 	DrawDistance.apply(level)
 	await get_tree().process_frame
@@ -292,7 +294,7 @@ func _swap_level(next_level: PackedScene, spawn_id: StringName) -> void:
 	await get_tree().process_frame
 	TerrainBatch.apply(level)
 	await get_tree().process_frame
-	Occluders.apply(level)   # what's hidden behind the rock isn't drawn
+	OccluderPass.apply(level)   # what's hidden behind the rock isn't drawn
 	_apply_level_music(level)
 	_bell.set_indoors(level.is_in_group(INTERIOR_GROUP))
 	encounters.setup(player, level)

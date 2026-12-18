@@ -1,6 +1,7 @@
 @tool
 class_name PlayProp
 extends Smashable
+const Builds := preload("res://world/build_queue.gd")   ## loaded by path, not by class name: works before the editor has scanned it
 ## A prop with something to do, picked by `kind`:
 ##   POT / CRATE / BARREL  smash it (see Smashable): ground-pound onto it, or dive / long-jump /
 ##                         roll into it. Drops come from data/drops.cfg under [prop_pot],
@@ -25,7 +26,7 @@ const BODY := {Kind.POT: Vector2(0.3, 0.7), Kind.CRATE: Vector2(0.37, 0.72), Kin
 var _visual: Node3D
 
 func _ready() -> void:
-	BuildQueue.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
+	Builds.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
 
 func _rebuild() -> void:
 	if not is_inside_tree():

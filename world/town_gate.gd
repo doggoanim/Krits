@@ -1,6 +1,7 @@
 @tool
 class_name TownGate
 extends Node3D
+const Builds := preload("res://world/build_queue.gd")   ## loaded by path, not by class name: works before the editor has scanned it
 ## A big stone town gate: two round towers with red cone roofs and pennants, a gatehouse with a
 ## round arch, open oak doors, a raised portcullis, battlements, banners, lanterns, a crest over
 ## the arch, plus a stretch of curtain wall off each tower. Colours, banners and sizes are all
@@ -108,7 +109,7 @@ var _last_step := -1
 var _notice_left := 0.0
 
 func _ready() -> void:
-	BuildQueue.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
+	Builds.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
 
 func _queue_rebuild() -> void:
 	if _rebuild_queued or not is_inside_tree():
