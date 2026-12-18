@@ -30,7 +30,7 @@ from route import max_gap
 from tscn import Raw, SN, xf, vec3, color
 
 # ---------------------------------------------------------------- layout (outskirts.py's space)
-RIM_IN, RIM_OUT = 40.0, 48.0          # the side cliffs: their inner faces at x = +-40
+RIM_IN, RIM_OUT = 40.0, 52.0          # the side cliffs: their inner faces at x = +-40
 Z_SOUTH, Z_NORTH = 118.0, 256.0
 GATE_Z = 120.0                        # the old gate onto the valley (TownGate, yaw 180)
 CHESBURG_GATE_Z = 249.5               # Chesburg's own gate (its arch, where its FieldGate meets ours)
@@ -43,9 +43,10 @@ PIT_Y = -7.0
 LEDGE_Y = 4.5                         # the wall between the Hollow and the gate yard
 COLS, ROWS = 8, 6
 ENTRANCE_COL, EXIT_COL = 1, 6
-WALL_T = 2.2
-WALL_H = (8.6, 9.8)                   # maze walls: over a pound jump (6.25 m) from a stump (1.6 m), with room to spare
-POST_H = (9.8, 11.5)
+WALL_T = 3.0
+WALL_H = (17.2, 19.6)                 # maze walls: well over a pound jump (6.25 m) from a stump (1.6 m), with room to spare
+POST_H = (19.6, 23.0)
+_DRESS_WALL_T = 2.2                   # frozen at the original WALL_T: see dress()'s foot-count comment
 SHORTCUT_FLAG = 'gatewood_shortcut_open'
 REGION = 'Chesburg Outskirts'
 
@@ -125,7 +126,7 @@ class Gatewood:
             while z < Z_NORTH:
                 z2 = min(z + rng.uniform(9, 16), Z_NORTH)
                 t = (z - Z_SOUTH) / (Z_NORTH - Z_SOUTH)
-                top = 38.0 if z < 126 else 40.0 + 30.0 * t + rng.uniform(-4, 9)
+                top = 76.0 if z < 126 else 80.0 + 60.0 * t + rng.uniform(-8, 18)
                 self.rock(x0, x1, z, z2, -14.0, top, 'Rim', 'Cliff')
                 if z > 130 and rng.random() < 0.6:   # a buttress jutting out of the face, below the top
                     d = rng.uniform(1.0, 2.4)
@@ -137,11 +138,11 @@ class Gatewood:
                 z = z2
         for side in (-1, 1):   # beside the old gate (its walls stand in front), and beside Chesburg's
             x0, x1 = sorted((side * 21.0, side * RIM_IN))
-            self.rock(x0, x1, Z_SOUTH, 124.0, -14.0, 38.0, 'Rim', 'GateCliff')
+            self.rock(x0, x1, Z_SOUTH, 124.0, -14.0, 76.0, 'Rim', 'GateCliff')
             x0, x1 = sorted((side * 20.0, side * RIM_IN))
-            self.rock(x0, x1, 246.0, Z_NORTH, -14.0, rng.uniform(44, 52), 'Rim', 'GateCliff')
+            self.rock(x0, x1, 246.0, Z_NORTH, -14.0, rng.uniform(88, 104), 'Rim', 'GateCliff')
         # the block west of the gate yard (between it and the Hollow's corner)
-        self.rock(-RIM_IN, YARD_S[0], GATE_Z + 1.0, HOLLOW[2], -14.0, 12.0, 'Rim', 'Shoulder')
+        self.rock(-RIM_IN, YARD_S[0], GATE_Z + 1.0, HOLLOW[2], -14.0, 24.0, 'Rim', 'Shoulder')
 
     def _bulge_ok(self, z0, z1):
         """No buttress where it would crowd the Hollow's pillars, the barred gate or a yard's way in."""
@@ -162,8 +163,12 @@ class Gatewood:
                 if rng.random() < 0.7:
                     self.tree((MAZE[1] + LANE[0]) / 2, z + (k + 0.5) * (z2 - z) / 2, top, rng.uniform(0.9, 1.3))
             z = z2
-        # between the arrival yard and the maze, with the way in
-        gx0, gx1 = self._gap_x(ENTRANCE_COL)
+        # between the arrival yard and the maze, with the way in. The loop below steps in random
+        # strides, so how many times it runs depends on exactly where it stops (gx0/gx1) — frozen
+        # at the original WALL_T so retuning the wall's thickness can't nudge that count (see the
+        # same note in dress()). It's a yard ridge a hair short of the real gap either way; nothing
+        # a 0.4 m margin there would show.
+        gx0, gx1 = self._gap_x(ENTRANCE_COL, _DRESS_WALL_T)
         for (x0, x1) in ((MAZE[0], gx0), (gx1, MAZE[1])):
             x = x0
             while x < x1 - 0.1:
@@ -182,9 +187,9 @@ class Gatewood:
         self.rock(YARD_S[0], MAZE[1], YARD_S[3], HOLLOW[2], PIT_Y - 0.5, LEDGE_Y, 'Ridges', 'Ledge', cap=self.K.GRASS)
         L.stairs(self.K, (10.0, LEDGE_Y, YARD_S[3]), (10.0, 0.0, YARD_S[3] - 6.0), 3.0, self.K.ROCK, '%s/Ridges' % self.T)
 
-    def _gap_x(self, col):
+    def _gap_x(self, col, wall_t=WALL_T):
         """The way through a maze boundary at column `col` (x0, x1)."""
-        return MAZE[0] + col * PX + WALL_T / 2, MAZE[0] + (col + 1) * PX - WALL_T / 2
+        return MAZE[0] + col * PX + wall_t / 2, MAZE[0] + (col + 1) * PX - wall_t / 2
 
     # ---------------------------------------------------------------- the maze
     def cell_xz(self, c, r):
@@ -275,7 +280,7 @@ class Gatewood:
         rng, x0, z1 = self.rng, MAZE[0], MAZE[3]
         self.raised = self.path[len(self.path) // 2]   # the cell gone up a step (see _raised_cell)
         rc, rr = self.raised
-        STEP_WALL = (10.4, 11.5)   # round the step: over a pound jump from its top (3.2 + 6.25 m)
+        STEP_WALL = (20.8, 23.0)   # round the step: well over a pound jump from its top (3.2 + 6.25 m)
         clear_centres = {(c + 1, r + 1) for (c, r) in self.clearings}   # the post in a clearing's middle goes
         self.posts = []
         for i in range(1, COLS):
@@ -298,14 +303,20 @@ class Gatewood:
                 za += WALL_T / 2 if r + 1 < ROWS else 0.0
                 zb -= WALL_T / 2 if r > 0 else 0.0
                 self.hedge(x - WALL_T / 2, x + WALL_T / 2, za, zb, -3.0, top, 'Wall')
-                self.wall_tops.append((x, (za + zb) / 2, top, 90, zb - za))
+                # The frozen-thickness length (below) decides the foot-dressing count in dress();
+                # the real one (za/zb) only ever positions things — see dress()'s comment.
+                dza = z1 - (r + 1) * PZ + (_DRESS_WALL_T / 2 if r + 1 < ROWS else 0.0)
+                dzb = z1 - r * PZ - (_DRESS_WALL_T / 2 if r > 0 else 0.0)
+                self.wall_tops.append((x, (za + zb) / 2, top, 90, zb - za, dzb - dza))
             else:         # a wall along x, on the line z = z1 - r2 * PZ
                 z = z1 - r2 * PZ
                 xa, xb = x0 + c * PX, x0 + (c + 1) * PX
                 xa += WALL_T / 2 if c > 0 else 0.0
                 xb -= WALL_T / 2 if c + 1 < COLS else 0.0
                 self.hedge(xa, xb, z - WALL_T / 2, z + WALL_T / 2, -3.0, top, 'Wall')
-                self.wall_tops.append(((xa + xb) / 2, z, top, 0, xb - xa))
+                dxa = x0 + c * PX + (_DRESS_WALL_T / 2 if c > 0 else 0.0)
+                dxb = x0 + (c + 1) * PX - (_DRESS_WALL_T / 2 if c + 1 < COLS else 0.0)
+                self.wall_tops.append(((xa + xb) / 2, z, top, 0, xb - xa, dxb - dxa))
         # on the way through: two fallen logs to hop, and one cell gone up a step (a stump each side)
         path = self.path
         for i in (len(path) // 4, (3 * len(path)) // 4):
@@ -465,21 +476,31 @@ class Gatewood:
         for (x, z, top) in self.posts:
             if rng.random() < 0.6:
                 self.tree(x, z, top, rng.uniform(1.0, 1.45))
-        for (x, z, top, yaw, ln) in self.wall_tops:
+        for (x, z, top, yaw, ln, dress_ln) in self.wall_tops:
             r = rng.random()
             if r < 0.25:
                 self.tree(x, z, top, rng.uniform(0.9, 1.3))
             elif r < 0.6:
                 self.bush(x, z, top, rng.uniform(1.0, 1.5))
-            # trees and bushes along both its feet, so the corridors are woods under a canopy
+            # trees and bushes along both its feet, so the corridors are woods under a canopy.
+            # How many: off dress_ln (the wall's length at the original wall thickness), not its
+            # actual current length ln (which moves with WALL_T) — so retuning the wall's
+            # thickness later never nudges this count, which would otherwise ripple through
+            # every random draw that follows it (and silently break anything matching tree
+            # positions, like outskirts_edits.py).
             along = (1.0, 0.0) if yaw == 0 else (0.0, 1.0)
-            n = max(1, int(ln / 3.2))
+            n = max(1, int(dress_ln / 3.2))
             for k in range(n):
                 t = (k + 0.5) / n - 0.5
                 for side in (-1, 1):
                     px = x + along[0] * t * ln + along[1] * side * (WALL_T / 2 + 0.9)
                     pz = z + along[1] * t * ln + along[0] * side * (WALL_T / 2 + 0.9)
-                    if self._near_path_feature(px, pz):
+                    # Checked at the frozen thickness too: whether this spot is near a path
+                    # feature mustn't flip just because WALL_T moved it a little, or the random
+                    # draws below would skip (or not) in a different pattern than before.
+                    cx = x + along[0] * t * ln + along[1] * side * (_DRESS_WALL_T / 2 + 0.9)
+                    cz = z + along[1] * t * ln + along[0] * side * (_DRESS_WALL_T / 2 + 0.9)
+                    if self._near_path_feature(cx, cz):
                         continue
                     r = rng.random()
                     if r < 0.4:

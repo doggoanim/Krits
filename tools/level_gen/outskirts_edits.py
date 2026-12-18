@@ -1,7 +1,8 @@
 """Edits made to world/outskirts.tscn by hand in the Godot editor, kept here so re-running
 outskirts.py doesn't undo them. Each is found by what it is (its parent) and where the
-generator put it (x, y, z), so it still applies when node numbering shifts; apply() reports
-any it couldn't find (the generator no longer makes that node there).
+generator put it on the ground (x, z — not height, which often rides on something tunable
+like a wall's height), so it still applies when node numbering shifts or heights are retuned;
+apply() reports any it couldn't find (the generator no longer makes that node there).
 
 To keep a new hand edit: add it below (REMOVE: delete it; MOVE: its new transform, copied from
 the saved scene; REMOVE_GROUPS: every node of that name under that parent)."""
@@ -60,8 +61,11 @@ def _pos(props):
     return v[9], v[10], v[11]
 
 
-def _near(p, q, tol=0.05):
-    return p is not None and all(abs(a - b) <= tol for a, b in zip(p, q))
+def _near(p, q, tol=0.5):
+    # x, z only: a tree's height often rides on something tunable (a wall or post's height), so
+    # matching on height too would silently stop finding it the next time that's retuned. Ground
+    # position is what actually identifies which tree this was.
+    return p is not None and abs(p[0] - q[0]) <= tol and abs(p[2] - q[2]) <= tol
 
 
 def apply(scene, raw):
