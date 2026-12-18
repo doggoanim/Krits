@@ -892,7 +892,7 @@ for (ex0, ex1, ez) in PLAINS_S:
     if ex1 + 1.5 > RIM_GAP[0] and ex0 - 1.5 < RIM_GAP[1]:   # cut round the gap
         parts = [(a, b) for (a, b) in ((ex0 - 1.5, RIM_GAP[0]), (RIM_GAP[1], ex1 + 1.5)) if b - a > 0.5]
     for (a, b) in parts:
-        top = rr_rim.uniform(30.0, 34.0) if b > RIM_HIGH[0] and a < RIM_HIGH[1] else rr_rim.uniform(18.0, 26.0)
+        top = rr_rim.uniform(90.0, 102.0) if b > RIM_HIGH[0] and a < RIM_HIGH[1] else rr_rim.uniform(54.0, 78.0)
         blk = R.Block((a + b) / 2, ez - 2.5, b - a, 13.0, BASIN_Y - 1.0, top, 0.0)
         if not clear_of_routes(R.Group([blk]), 2.0):
             rim_holes.append(((a + b) / 2, ez))

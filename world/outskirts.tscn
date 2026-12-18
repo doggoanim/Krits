@@ -15291,286 +15291,286 @@ transform = Transform3D(-1.48833, 0, -1.35302, 0, 0.125, 0, 1.92343, 0, -1.04695
 [node name="Rim" type="Node3D" parent="Terrain/Landforms"]
 
 [node name="Rim" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.27703, 0, 0, 0, 11.5337, 0, 0, 0, 6.5, -263.22297, 7.5337, -111.75897)
+transform = Transform3D(8.27703, 0, 0, 0, 30.8511, 0, 0, 0, 6.5, -263.22297, 26.8511, -111.75897)
 
 [node name="RimTop" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.39703, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -263.22297, 19.1924, -111.75897)
+transform = Transform3D(8.39703, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -263.22297, 57.82719, -111.75897)
 
 [node name="Rim2" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.55225, 0, 0, 0, 14.54586, 0, 0, 0, 6.5, -248.3937, 10.54586, -111.10266)
+transform = Transform3D(9.55225, 0, 0, 0, 39.88757, 0, 0, 0, 6.5, -248.3937, 35.88757, -111.10266)
 
 [node name="RimTop2" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.67225, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -248.3937, 25.21672, -111.10266)
+transform = Transform3D(9.67225, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -248.3937, 75.90015, -111.10266)
 
 [node name="RimCrag" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(5.29267, 0, -0.99749, 0, 3.73474, 0, 1.73796, 0, 3.03769, -250.11747, 28.57645, -109.92563)
+transform = Transform3D(5.29267, 0, -0.99749, 0, 3.73474, 0, 1.73796, 0, 3.03769, -250.11747, 79.25989, -109.92563)
 
 [node name="RimCragTop" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(5.40668, 0, -1.03493, 0, 0.125, 0, 1.7754, 0, 3.1517, -250.11747, 32.43619, -109.92563)
+transform = Transform3D(5.40668, 0, -1.03493, 0, 0.125, 0, 1.7754, 0, 3.1517, -250.11747, 83.11962, -109.92563)
 
 [node name="Rim3" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.05717, 0, 0, 0, 11.54439, 0, 0, 0, 6.5, -233.78429, 7.54439, -113.57777)
+transform = Transform3D(8.05717, 0, 0, 0, 30.88318, 0, 0, 0, 6.5, -233.78429, 26.88318, -113.57777)
 
 [node name="RimTop3" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.17717, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -233.78429, 19.21378, -113.57777)
+transform = Transform3D(8.17717, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -233.78429, 57.89135, -113.57777)
 
 [node name="RimCrag2" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(3.48105, 0, -0.18474, 0, 4.0896, 0, 0.2007, 0, 3.20426, -232.63526, 22.92839, -113.03572)
+transform = Transform3D(3.48105, 0, -0.18474, 0, 4.0896, 0, 0.2007, 0, 3.20426, -232.63526, 61.60595, -113.03572)
 
 [node name="RimCragTop2" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(3.60085, 0, -0.19165, 0, 0.125, 0, 0.20761, 0, 3.32406, -232.63526, 27.14299, -113.03572)
+transform = Transform3D(3.60085, 0, -0.19165, 0, 0.125, 0, 0.20761, 0, 3.32406, -232.63526, 65.82056, -113.03572)
 
 [node name="Rim4" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(7.94148, 0, 0, 0, 11.79451, 0, 0, 0, 6.5, -220.78563, 7.79451, -113.59935)
+transform = Transform3D(7.94148, 0, 0, 0, 31.63354, 0, 0, 0, 6.5, -220.78563, 27.63354, -113.59935)
 
 [node name="RimTop4" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.06148, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -220.78563, 19.71403, -113.59935)
+transform = Transform3D(8.06148, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -220.78563, 59.39208, -113.59935)
 
 [node name="Rim5" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.70207, 0, 0, 0, 14.80696, 0, 0, 0, 6.5, -206.14208, 10.80696, -113.97915)
+transform = Transform3D(9.70207, 0, 0, 0, 40.67087, 0, 0, 0, 6.5, -206.14208, 36.67087, -113.97915)
 
 [node name="RimTop5" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.82207, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -206.14208, 25.73891, -113.97915)
+transform = Transform3D(9.82207, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -206.14208, 77.46673, -113.97915)
 
 [node name="Rim6" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.09394, 0, 0, 0, 13.55792, 0, 0, 0, 6.5, -190.34607, 9.55792, -113.64437)
+transform = Transform3D(9.09394, 0, 0, 0, 36.92377, 0, 0, 0, 6.5, -190.34607, 32.92377, -113.64437)
 
 [node name="RimTop6" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.21394, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -190.34607, 23.24085, -113.64437)
+transform = Transform3D(9.21394, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -190.34607, 69.97254, -113.64437)
 
 [node name="Rim7" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.38397, 0, 0, 0, 11.981, 0, 0, 0, 6.5, -175.86815, 7.981, -112.77368)
+transform = Transform3D(8.38397, 0, 0, 0, 32.19301, 0, 0, 0, 6.5, -175.86815, 28.19301, -112.77368)
 
 [node name="RimTop7" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.50397, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -175.86815, 20.08701, -112.77368)
+transform = Transform3D(8.50397, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -175.86815, 60.51102, -112.77368)
 
 [node name="Rim8" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(10.01297, 0, 0, 0, 13.43102, 0, 0, 0, 6.5, -160.47121, 9.43102, -112.06639)
+transform = Transform3D(10.01297, 0, 0, 0, 36.54307, 0, 0, 0, 6.5, -160.47121, 32.54307, -112.06639)
 
 [node name="RimTop8" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(10.13297, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -160.47121, 22.98705, -112.06639)
+transform = Transform3D(10.13297, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -160.47121, 69.21114, -112.06639)
 
 [node name="RimCrag3" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(4.74479, 0, -0.82475, 0, 3.38509, 0, 1.07501, 0, 3.64021, -164.37927, 25.99713, -114.01908)
+transform = Transform3D(4.74479, 0, -0.82475, 0, 3.38509, 0, 1.07501, 0, 3.64021, -164.37927, 72.22122, -114.01908)
 
 [node name="RimCragTop3" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(4.86182, 0, -0.85127, 0, 0.125, 0, 1.10153, 0, 3.75725, -164.37927, 29.50722, -114.01908)
+transform = Transform3D(4.86182, 0, -0.85127, 0, 0.125, 0, 1.10153, 0, 3.75725, -164.37927, 75.73131, -114.01908)
 
 [node name="Rim9" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(7.5433, 0, 0, 0, 11.33552, 0, 0, 0, 6.5, -145.91495, 7.33552, -113.39665)
+transform = Transform3D(7.5433, 0, 0, 0, 30.25655, 0, 0, 0, 6.5, -145.91495, 26.25655, -113.39665)
 
 [node name="RimTop9" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(7.6633, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -145.91495, 18.79603, -113.39665)
+transform = Transform3D(7.6633, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -145.91495, 56.63809, -113.39665)
 
 [node name="RimCrag4" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(4.29784, 0, 0.17881, 0, 3.57385, 0, -0.20092, 0, 3.82496, -143.99954, 21.99488, -112.53887)
+transform = Transform3D(4.29784, 0, 0.17881, 0, 3.57385, 0, -0.20092, 0, 3.82496, -143.99954, 59.83694, -112.53887)
 
 [node name="RimCragTop4" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(4.41771, 0, 0.18442, 0, 0.125, 0, -0.20652, 0, 3.94483, -143.99954, 25.69372, -112.53887)
+transform = Transform3D(4.41771, 0, 0.18442, 0, 0.125, 0, -0.20652, 0, 3.94483, -143.99954, 63.53578, -112.53887)
 
 [node name="Rim10" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(7.94013, 0, 0, 0, 13.83845, 0, 0, 0, 6.5, -133.43152, 9.83845, -111.01486)
+transform = Transform3D(7.94013, 0, 0, 0, 37.76535, 0, 0, 0, 6.5, -133.43152, 33.76535, -111.01486)
 
 [node name="RimTop10" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.06013, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -133.43152, 23.8019, -111.01486)
+transform = Transform3D(8.06013, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -133.43152, 71.6557, -111.01486)
 
 [node name="Rim11" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.92922, 0, 0, 0, 13.7518, 0, 0, 0, 6.5, -118.56217, 9.7518, -111.27581)
+transform = Transform3D(9.92922, 0, 0, 0, 37.50539, 0, 0, 0, 6.5, -118.56217, 33.50539, -111.27581)
 
 [node name="RimTop11" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(10.04922, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -118.56217, 23.62859, -111.27581)
+transform = Transform3D(10.04922, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -118.56217, 71.13578, -111.27581)
 
 [node name="Rim12" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.9791, 0, 0, 0, 13.1886, 0, 0, 0, 6.5, -101.65385, 9.1886, -111.521)
+transform = Transform3D(9.9791, 0, 0, 0, 35.81581, 0, 0, 0, 6.5, -101.65385, 31.81581, -111.521)
 
 [node name="RimTop12" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(10.0991, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -101.65385, 22.5022, -111.521)
+transform = Transform3D(10.0991, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -101.65385, 67.75661, -111.521)
 
 [node name="Rim13" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(10.34797, 0, 0, 0, 13.83355, 0, 0, 0, 6.5, -84.32679, 9.83355, -111.32492)
+transform = Transform3D(10.34797, 0, 0, 0, 37.75066, 0, 0, 0, 6.5, -84.32679, 33.75066, -111.32492)
 
 [node name="RimTop13" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(10.46797, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -84.32679, 23.79211, -111.32492)
+transform = Transform3D(10.46797, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -84.32679, 71.62633, -111.32492)
 
 [node name="Rim14" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.27012, 0, 0, 0, 13.06806, 0, 0, 0, 6.5, -68.70869, 9.06806, -111.10024)
+transform = Transform3D(8.27012, 0, 0, 0, 35.45419, 0, 0, 0, 6.5, -68.70869, 31.45419, -111.10024)
 
 [node name="RimTop14" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.39012, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -68.70869, 22.26112, -111.10024)
+transform = Transform3D(8.39012, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -68.70869, 67.03337, -111.10024)
 
 [node name="Rim15" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.96036, 0, 0, 0, 14.76706, 0, 0, 0, 6.5, -54.47821, 10.76706, -111.47998)
+transform = Transform3D(8.96036, 0, 0, 0, 40.55118, 0, 0, 0, 6.5, -54.47821, 36.55118, -111.47998)
 
 [node name="RimTop15" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.08036, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -54.47821, 25.65912, -111.47998)
+transform = Transform3D(9.08036, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -54.47821, 77.22737, -111.47998)
 
 [node name="RimCrag5" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(3.15418, 0, 0.31388, 0, 4.09872, 0, -0.3574, 0, 2.77002, -52.97574, 29.38284, -111.68683)
+transform = Transform3D(3.15418, 0, 0.31388, 0, 4.09872, 0, -0.3574, 0, 2.77002, -52.97574, 80.95109, -111.68683)
 
 [node name="RimCragTop5" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(3.27342, 0, 0.32739, 0, 0.125, 0, -0.37092, 0, 2.88926, -52.97574, 33.60656, -111.68683)
+transform = Transform3D(3.27342, 0, 0.32739, 0, 0.125, 0, -0.37092, 0, 2.88926, -52.97574, 85.17481, -111.68683)
 
 [node name="Rim16" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.19242, 0, 0, 0, 14.6229, 0, 0, 0, 6.5, -39.32544, 10.6229, -112.78169)
+transform = Transform3D(9.19242, 0, 0, 0, 40.11871, 0, 0, 0, 6.5, -39.32544, 36.11871, -112.78169)
 
 [node name="RimTop16" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.31242, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -39.32544, 25.37081, -112.78169)
+transform = Transform3D(9.31242, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -39.32544, 76.36242, -112.78169)
 
 [node name="RimCrag6" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(5.13119, 0, 0.4281, 0, 1.9101, 0, -0.6157, 0, 3.56777, -38.49989, 26.9059, -113.76824)
+transform = Transform3D(5.13119, 0, 0.4281, 0, 1.9101, 0, -0.6157, 0, 3.56777, -38.49989, 77.89751, -113.76824)
 
 [node name="RimCragTop6" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(5.25034, 0, 0.4424, 0, 0.125, 0, -0.63, 0, 3.68691, -38.49989, 28.941, -113.76824)
+transform = Transform3D(5.25034, 0, 0.4424, 0, 0.125, 0, -0.63, 0, 3.68691, -38.49989, 79.93261, -113.76824)
 
 [node name="Rim17" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.59261, 0, 0, 0, 14.44236, 0, 0, 0, 6.5, -24.54042, 10.44236, -112.78071)
+transform = Transform3D(8.59261, 0, 0, 0, 39.57709, 0, 0, 0, 6.5, -24.54042, 35.57709, -112.78071)
 
 [node name="RimTop17" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.71261, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -24.54042, 25.00973, -112.78071)
+transform = Transform3D(8.71261, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -24.54042, 75.27919, -112.78071)
 
 [node name="Rim18" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(3.3739, 0, 0, 0, 10.95588, 0, 0, 0, 6.5, -15.5739, 6.95588, -112.5)
+transform = Transform3D(3.3739, 0, 0, 0, 29.11763, 0, 0, 0, 6.5, -15.5739, 25.11763, -112.5)
 
 [node name="RimTop18" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(3.4939, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -15.5739, 18.03675, -112.5)
+transform = Transform3D(3.4939, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -15.5739, 54.36026, -112.5)
 
 [node name="Rim19" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(0.86738, 0, 0, 0, 12.26473, 0, 0, 0, 6.5, -2.93262, 8.26473, -112.5)
+transform = Transform3D(0.86738, 0, 0, 0, 33.04419, 0, 0, 0, 6.5, -2.93262, 29.04419, -112.5)
 
 [node name="RimTop19" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(0.98738, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -2.93262, 20.65446, -112.5)
+transform = Transform3D(0.98738, 0, 0, 0, 0.125, 0, 0, 0, 6.62, -2.93262, 62.21339, -112.5)
 
 [node name="Rim20" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.32631, 0, 0, 0, 10.9955, 0, 0, 0, 6.5, 5.52631, 6.9955, -111.30697)
+transform = Transform3D(9.32631, 0, 0, 0, 29.2365, 0, 0, 0, 6.5, 5.52631, 25.2365, -111.30697)
 
 [node name="RimTop20" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.44631, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 5.52631, 18.116, -111.30697)
+transform = Transform3D(9.44631, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 5.52631, 54.59799, -111.30697)
 
 [node name="Rim21" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(10.45704, 0, 0, 0, 13.23768, 0, 0, 0, 6.5, 22.30966, 9.23768, -111.73631)
+transform = Transform3D(10.45704, 0, 0, 0, 35.96305, 0, 0, 0, 6.5, 22.30966, 31.96305, -111.73631)
 
 [node name="RimTop21" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(10.57704, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 22.30966, 22.60037, -111.73631)
+transform = Transform3D(10.57704, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 22.30966, 68.0511, -111.73631)
 
 [node name="Rim22" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.16268, 0, 0, 0, 10.96443, 0, 0, 0, 6.5, 38.92939, 6.96443, -111.50635)
+transform = Transform3D(9.16268, 0, 0, 0, 29.14329, 0, 0, 0, 6.5, 38.92939, 25.14329, -111.50635)
 
 [node name="RimTop22" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.28268, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 38.92939, 18.05386, -111.50635)
+transform = Transform3D(9.28268, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 38.92939, 54.41158, -111.50635)
 
 [node name="RimCrag7" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(4.92884, 0, -0.82563, 0, 2.59323, 0, 1.30053, 0, 3.12901, 39.42414, 20.27209, -111.89776)
+transform = Transform3D(4.92884, 0, -0.82563, 0, 2.59323, 0, 1.30053, 0, 3.12901, 39.42414, 56.62981, -111.89776)
 
 [node name="RimCragTop7" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(5.04487, 0, -0.85624, 0, 0.125, 0, 1.33115, 0, 3.24504, 39.42414, 22.99032, -111.89776)
+transform = Transform3D(5.04487, 0, -0.85624, 0, 0.125, 0, 1.33115, 0, 3.24504, 39.42414, 59.34804, -111.89776)
 
 [node name="Rim23" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(7.90456, 0, 0, 0, 12.3123, 0, 0, 0, 6.5, 52.99663, 8.3123, -111.79271)
+transform = Transform3D(7.90456, 0, 0, 0, 33.18689, 0, 0, 0, 6.5, 52.99663, 29.18689, -111.79271)
 
 [node name="RimTop23" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.02456, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 52.99663, 20.74959, -111.79271)
+transform = Transform3D(8.02456, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 52.99663, 62.49878, -111.79271)
 
 [node name="RimCrag8" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(3.06606, 0, 1.00813, 0, 1.75397, 0, -1.05222, 0, 2.9376, 52.21815, 22.12857, -113.75298)
+transform = Transform3D(3.06606, 0, 1.00813, 0, 1.75397, 0, -1.05222, 0, 2.9376, 52.21815, 63.87775, -113.75298)
 
 [node name="RimCragTop8" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(3.17956, 0, 1.04708, 0, 0.125, 0, -1.09117, 0, 3.05111, 52.21815, 24.00754, -113.75298)
+transform = Transform3D(3.17956, 0, 1.04708, 0, 0.125, 0, -1.09117, 0, 3.05111, 52.21815, 65.75673, -113.75298)
 
 [node name="Rim24" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.8302, 0, 0, 0, 13.43228, 0, 0, 0, 6.5, 66.73139, 9.43228, -113.79347)
+transform = Transform3D(8.8302, 0, 0, 0, 36.54684, 0, 0, 0, 6.5, 66.73139, 32.54684, -113.79347)
 
 [node name="RimTop24" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.9502, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 66.73139, 22.98956, -113.79347)
+transform = Transform3D(8.9502, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 66.73139, 69.21868, -113.79347)
 
 [node name="Rim25" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.10788, 0, 0, 0, 18.46635, 0, 0, 0, 6.5, 80.66947, 14.46635, -112.40923)
+transform = Transform3D(8.10788, 0, 0, 0, 51.64904, 0, 0, 0, 6.5, 80.66947, 47.64904, -112.40923)
 
 [node name="RimTop25" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.22788, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 80.66947, 33.05769, -112.40923)
+transform = Transform3D(8.22788, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 80.66947, 99.42308, -112.40923)
 
 [node name="Rim26" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.25994, 0, 0, 0, 17.65428, 0, 0, 0, 6.5, 94.03728, 13.65428, -112.66216)
+transform = Transform3D(8.25994, 0, 0, 0, 49.21283, 0, 0, 0, 6.5, 94.03728, 45.21283, -112.66216)
 
 [node name="RimTop26" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.37994, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 94.03728, 31.43355, -112.66216)
+transform = Transform3D(8.37994, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 94.03728, 94.55066, -112.66216)
 
 [node name="Rim27" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.3165, 0, 0, 0, 18.5856, 0, 0, 0, 6.5, 108.61372, 14.5856, -112.91697)
+transform = Transform3D(9.3165, 0, 0, 0, 52.00679, 0, 0, 0, 6.5, 108.61372, 48.00679, -112.91697)
 
 [node name="RimTop27" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.4365, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 108.61372, 33.29619, -112.91697)
+transform = Transform3D(9.4365, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 108.61372, 100.13857, -112.91697)
 
 [node name="RimCrag9" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(5.20794, 0, 0.32376, 0, 3.56157, 0, -0.67203, 0, 2.509, 111.36765, 36.48277, -112.63023)
+transform = Transform3D(5.20794, 0, 0.32376, 0, 3.56157, 0, -0.67203, 0, 2.509, 111.36765, 103.32515, -112.63023)
 
 [node name="RimCragTop9" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(5.32696, 0, 0.33912, 0, 0.125, 0, -0.68739, 0, 2.62801, 111.36765, 40.16934, -112.63023)
+transform = Transform3D(5.32696, 0, 0.33912, 0, 0.125, 0, -0.68739, 0, 2.62801, 111.36765, 107.01172, -112.63023)
 
 [node name="Rim28" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(7.89234, 0, 0, 0, 18.4643, 0, 0, 0, 6.5, 122.82255, 14.4643, -112.53657)
+transform = Transform3D(7.89234, 0, 0, 0, 51.64289, 0, 0, 0, 6.5, 122.82255, 47.64289, -112.53657)
 
 [node name="RimTop28" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.01234, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 122.82255, 33.05359, -112.53657)
+transform = Transform3D(8.01234, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 122.82255, 99.41078, -112.53657)
 
 [node name="Rim29" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.20634, 0, 0, 0, 18.08429, 0, 0, 0, 6.5, 135.92124, 14.08429, -113.55729)
+transform = Transform3D(8.20634, 0, 0, 0, 50.50288, 0, 0, 0, 6.5, 135.92124, 46.50288, -113.55729)
 
 [node name="RimTop29" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.32634, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 135.92124, 32.29359, -113.55729)
+transform = Transform3D(8.32634, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 135.92124, 97.13076, -113.55729)
 
 [node name="Rim30" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(8.08341, 0, 0, 0, 17.85519, 0, 0, 0, 6.5, 149.21099, 13.85519, -113.03424)
+transform = Transform3D(8.08341, 0, 0, 0, 49.81558, 0, 0, 0, 6.5, 149.21099, 45.81558, -113.03424)
 
 [node name="RimTop30" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(8.20341, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 149.21099, 31.83539, -113.03424)
+transform = Transform3D(8.20341, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 149.21099, 95.75616, -113.03424)
 
 [node name="RimCrag10" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(4.73497, 0, -0.30894, 0, 3.73981, 0, 0.43129, 0, 3.3917, 146.94462, 35.2002, -115.02886)
+transform = Transform3D(4.73497, 0, -0.30894, 0, 3.73981, 0, 0.43129, 0, 3.3917, 146.94462, 99.12098, -115.02886)
 
 [node name="RimCragTop10" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(4.85448, 0, -0.31982, 0, 0.125, 0, 0.44217, 0, 3.5112, 146.94462, 39.06501, -115.02886)
+transform = Transform3D(4.85448, 0, -0.31982, 0, 0.125, 0, 0.44217, 0, 3.5112, 146.94462, 102.98579, -115.02886)
 
 [node name="Rim31" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(7.71983, 0, 0, 0, 18.70126, 0, 0, 0, 6.5, 162.01422, 14.70126, -111.89507)
+transform = Transform3D(7.71983, 0, 0, 0, 52.35379, 0, 0, 0, 6.5, 162.01422, 48.35379, -111.89507)
 
 [node name="RimTop31" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(7.83983, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 162.01422, 33.52753, -111.89507)
+transform = Transform3D(7.83983, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 162.01422, 100.83258, -111.89507)
 
 [node name="Rim32" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(10.361, 0, 0, 0, 18.61601, 0, 0, 0, 6.5, 177.09505, 14.61601, -112.94124)
+transform = Transform3D(10.361, 0, 0, 0, 52.09804, 0, 0, 0, 6.5, 177.09505, 48.09804, -112.94124)
 
 [node name="RimTop32" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(10.481, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 177.09505, 33.35703, -112.94124)
+transform = Transform3D(10.481, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 177.09505, 100.32108, -112.94124)
 
 [node name="Rim33" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.65665, 0, 0, 0, 14.8484, 0, 0, 0, 6.5, 194.11269, 10.8484, -110.76809)
+transform = Transform3D(9.65665, 0, 0, 0, 40.79519, 0, 0, 0, 6.5, 194.11269, 36.79519, -110.76809)
 
 [node name="RimTop33" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.77665, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 194.11269, 25.82179, -110.76809)
+transform = Transform3D(9.77665, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 194.11269, 77.71538, -110.76809)
 
 [node name="Rim34" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(7.62963, 0, 0, 0, 13.40999, 0, 0, 0, 6.5, 208.39896, 9.40999, -113.93302)
+transform = Transform3D(7.62963, 0, 0, 0, 36.47997, 0, 0, 0, 6.5, 208.39896, 32.47997, -113.93302)
 
 [node name="RimTop34" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(7.74963, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 208.39896, 22.94498, -113.93302)
+transform = Transform3D(7.74963, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 208.39896, 69.08493, -113.93302)
 
 [node name="Rim35" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.91829, 0, 0, 0, 11.09764, 0, 0, 0, 6.5, 222.94687, 7.09764, -111.14742)
+transform = Transform3D(9.91829, 0, 0, 0, 29.54292, 0, 0, 0, 6.5, 222.94687, 25.54292, -111.14742)
 
 [node name="RimTop35" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(10.03829, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 222.94687, 18.32028, -111.14742)
+transform = Transform3D(10.03829, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 222.94687, 55.21084, -111.14742)
 
 [node name="Rim36" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(9.41717, 0, 0, 0, 13.5586, 0, 0, 0, 6.5, 239.28233, 9.5586, -113.86097)
+transform = Transform3D(9.41717, 0, 0, 0, 36.92579, 0, 0, 0, 6.5, 239.28233, 32.92579, -113.86097)
 
 [node name="RimTop36" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(9.53717, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 239.28233, 23.24219, -113.86097)
+transform = Transform3D(9.53717, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 239.28233, 69.97658, -113.86097)
 
 [node name="Rim37" parent="Terrain/Landforms/Rim" instance=ExtResource("6_sandstone_terrain")]
-transform = Transform3D(2.90025, 0, 0, 0, 11.68704, 0, 0, 0, 6.5, 248.59975, 7.68704, -111.02703)
+transform = Transform3D(2.90025, 0, 0, 0, 31.31113, 0, 0, 0, 6.5, 248.59975, 27.31113, -111.02703)
 
 [node name="RimTop37" parent="Terrain/Landforms/Rim" instance=ExtResource("3_sand_terrain")]
-transform = Transform3D(3.02025, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 248.59975, 19.49909, -111.02703)
+transform = Transform3D(3.02025, 0, 0, 0, 0.125, 0, 0, 0, 6.62, 248.59975, 58.74727, -111.02703)
 
 [node name="Patch" parent="Terrain/Ground" instance=ExtResource("8_nocol_darkened_grass_ter")]
 transform = Transform3D(1.37672, 0, 2.20486, 0, 0.075, 0, -2.48731, 0, 1.22038, 20.01422, 4.025, 44.59906)
