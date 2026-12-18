@@ -86,14 +86,21 @@ float gust_field(float world_x) {
 uniform float step_bend = 0.0;
 uniform float rustle = 0.0;
 uniform float prop_height = 1.0;   // this prop's own height in the world (m), so a flower flattens as much as a tall grass blade does
+// Drawn as one of many copies in a MultiMesh (world/foliage_batch.gd): each copy's own height and
+// tint come in its per-instance custom data (r, gba) instead of prop_height and green_tint, so one
+// material serves them all.
+uniform bool batched = false;
 
 // Per-instance tint applied ONLY to strongly-green texels (leaves), so a tree's
 // trunk keeps its own colour. White = no change. See world/tree_variation.gd.
 uniform vec3 green_tint : source_color = vec3(1.0);
 
+varying vec3 v_tint;   // green_tint, or this copy's own when batched
+
 const float MAX_BEND = 0.9;   // radians (about 50 degrees) a fully-trampled blade tips over
 
 void vertex() {
+	v_tint = batched ? INSTANCE_CUSTOM.gba : green_tint;
 	vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float height = max(VERTEX.y - base_y, 0.0);
 	// Phase depends on world position (not just TIME) so instances of the
@@ -124,7 +131,8 @@ void vertex() {
 		float near = 1.0 - smoothstep(0.0, foliage_pusher_radius, dist);
 		near *= 1.0 - smoothstep(0.9, 1.8, abs(root_y - foliage_pusher_pos.y));   // only stepping on what is at your feet
 		float world_h = height * length(MODEL_MATRIX[1].xyz);                  // height above the mesh's own base, so any pivot works
-		float up = clamp(world_h / max(prop_height, 0.05), 0.0, 1.0);
+		float height_m = batched ? INSTANCE_CUSTOM.r : prop_height;
+		float up = clamp(world_h / max(height_m, 0.05), 0.0, 1.0);
 		float angle = near * step_bend * MAX_BEND * up;                        // the tip leans furthest, the root not at all
 		float fade = smoothstep(0.0, foliage_pusher_radius * 0.35, dist);      // no sudden flip of direction at the foot
 		vec2 dir = away / max(dist, 0.0001) * fade;
@@ -142,7 +150,7 @@ void fragment() {
 	}
 	vec3 albedo = tex.rgb * color;
 	float leafness = smoothstep(0.03, 0.25, albedo.g - max(albedo.r, albedo.b));
-	albedo = mix(albedo, albedo * green_tint, leafness);
+	albedo = mix(albedo, albedo * v_tint, leafness);
 	ALBEDO = albedo;
 	ALPHA = tex.a * albedo_color.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;

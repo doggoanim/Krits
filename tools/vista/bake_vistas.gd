@@ -15,13 +15,15 @@ extends Node
 ##     in the `no_vista` group, or too small to see from that far (DETAIL),
 ##   - left out if it would stand on the target's own ground (its VistaBounds) — the target
 ##     builds that part itself; big thin slabs (far ground, water) are cut round it instead,
-##   - otherwise merged with the rest by material, chunk by chunk (CHUNK), into a few meshes.
+##   - otherwise merged with the rest by look (materials that draw the same, even as separate
+##     copies, count as one), chunk by chunk (CHUNK, or the bake's own "chunk"), into a few meshes.
 ## Wind-swayed foliage and cloth get plain materials: their sway works from each mesh's own
 ## origin, which merging takes away, and nobody sees leaves move half a mile off.
 
 const BAKED_DIR := "res://world/vista/baked/"
 const BAKES := [
-	{"source": "res://world/chesburg.tscn", "target": "res://world/outskirts.tscn", "link": &"chesburg_gate", "out": "chesburg_from_outskirts.scn"},
+	# Chesburg is only ever seen from far off across the Outskirts, so one chunk: a draw call per look
+	{"source": "res://world/chesburg.tscn", "target": "res://world/outskirts.tscn", "link": &"chesburg_gate", "out": "chesburg_from_outskirts.scn", "chunk": 1000.0},
 	{"source": "res://world/outskirts.tscn", "target": "res://world/chesburg.tscn", "link": &"chesburg_gate", "out": "outskirts_from_chesburg.scn"},
 ]
 const NO_VISTA_GROUP := &"no_vista"   ## put a node (or a parent) in this group to keep it out of every vista
@@ -36,6 +38,8 @@ const SLAB_AREA := 3000.0    ## target's ground instead of left out
 const SLAB_CELL := 48.0
 const WIND_SHADERS := ["foliage_wind.gdshader", "cloth_wind.gdshader"]
 
+var _chunk := CHUNK      # this bake's chunk size
+var _looks := {}         # look key -> the first material seen with that look, which all of them use
 var _plain_cache := {}   # key string -> StandardMaterial3D standing in for a wind material
 var _verts := {}         # Mesh -> its vertex count
 var _by_cat := {}        # VERBOSE=1: vertices kept per part of the source, to see what a vista costs
@@ -53,6 +57,8 @@ func _ready() -> void:
 
 func _bake(b: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
+	_chunk = float(b.get("chunk", CHUNK))
+	_looks.clear()
 	# the target: just its link and its ground, read without adding it to the tree
 	var target: Node = (load(b["target"]) as PackedScene).instantiate()
 	var t_link := VistaLink.find(target, b["link"])
@@ -148,7 +154,7 @@ func _add_piece(gi: GeometryInstance3D, mesh: Mesh, xf: Transform3D, chunks: Dic
 		if area <= 0.0 or on / area > OVERLAP_DROP or _inside_any(centre, bounds):
 			stats["inside"] += 1
 			return
-	var key := Vector2i(floori(centre.x / CHUNK), floori(centre.y / CHUNK))
+	var key := Vector2i(floori(centre.x / _chunk), floori(centre.y / _chunk))
 	for s in mesh.get_surface_count():
 		if mesh is ArrayMesh and (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 			continue
@@ -194,7 +200,7 @@ func _add_slab(gi: GeometryInstance3D, mesh: Mesh, xf: Transform3D, foot: Packed
 				for part in parts:
 					if Geometry2D.is_polygon_clockwise(part) != Geometry2D.is_polygon_clockwise(piece):
 						continue   # a hole: only when a bound sits wholly inside one cell, which they don't
-					_surface(chunks, Vector2i(floori((cx + SLAB_CELL * 0.5) / CHUNK), floori((cz + SLAB_CELL * 0.5) / CHUNK)), mat) \
+					_surface(chunks, Vector2i(floori((cx + SLAB_CELL * 0.5) / _chunk), floori((cz + SLAB_CELL * 0.5) / _chunk)), mat) \
 							.append_flat(part, y, top, inv)
 			cz += SLAB_CELL
 		cx += SLAB_CELL
@@ -284,10 +290,28 @@ func _surface(chunks: Dictionary, key: Vector2i, mat: Material) -> Surface:
 	if not chunks.has(key):
 		chunks[key] = {}
 	var by_mat: Dictionary = chunks[key]
-	var k: Variant = mat if mat != null else &"none"
+	var k: Variant = &"none"
+	if mat != null:
+		var look := _look(mat)
+		if not _looks.has(look):
+			_looks[look] = mat
+		mat = _looks[look]
+		k = mat
 	if not by_mat.has(k):
 		by_mat[k] = Surface.new(mat)
 	return by_mat[k]
+
+
+## What a material draws like: its class, and every stored property but its name and path
+## (resources by identity). Two copies of one look (each house instance has its own) match.
+func _look(mat: Material) -> String:
+	var parts := PackedStringArray([mat.get_class()])
+	for p in mat.get_property_list():
+		if not (p["usage"] & PROPERTY_USAGE_STORAGE) or p["name"] in ["resource_name", "resource_path", "resource_local_to_scene", "script"]:
+			continue
+		var v: Variant = mat.get(p["name"])
+		parts.append("%s=%s" % [p["name"], (v as Resource).get_instance_id() if v is Resource else v])
+	return "|".join(parts)
 
 
 ## Writes the chunks as one MeshInstance3D each (a surface per material) under a Node3D and

@@ -1,6 +1,7 @@
 extends Node3D
 const Builds := preload("res://world/build_queue.gd")   ## loaded by path, not by class name: works before the editor has scanned it
 const OccluderPass := preload("res://world/occluders.gd")
+const FoliageBatch := preload("res://world/foliage_batch.gd")   ## by path, like the two above
 ## Composition root: builds the world, player, camera, UI and wires systems together.
 
 ## Set this in the Inspector (select "Main" in main.tscn) to point at a level
@@ -117,6 +118,7 @@ func _ready() -> void:
 	DrawDistance.apply(level)   # small things stop drawing far away (see DrawDistance)
 	_apply_level_lighting(level)
 	TerrainBatch.apply(level)   # copies of the same terrain cube drawn in one go (see TerrainBatch)
+	FoliageBatch.apply(level)   # and copies of the same grass/flower tuft (see world/foliage_batch.gd)
 	OccluderPass.apply(level)   # what's hidden behind the rock isn't drawn (see Occluders)
 	_apply_level_music(level)
 
@@ -293,6 +295,8 @@ func _swap_level(next_level: PackedScene, spawn_id: StringName) -> void:
 	_apply_level_lighting(level)
 	await get_tree().process_frame
 	TerrainBatch.apply(level)
+	await get_tree().process_frame
+	FoliageBatch.apply(level)
 	await get_tree().process_frame
 	OccluderPass.apply(level)   # what's hidden behind the rock isn't drawn
 	_apply_level_music(level)
