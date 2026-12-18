@@ -82,9 +82,15 @@ class Gatewood:
     def block(self, mat, x0, x1, y0, y1, z0, z1, sub, name, yaw=0.0):
         return self.K.block(mat, x0, x1, y0, y1, z0, z1, parent='%s/%s' % (self.T, sub), yaw=yaw, name=name)
 
-    def hedge(self, x0, x1, z0, z1, y0, top, name):
-        """A wall of the maze: a block of overgrown green, tall as a house."""
-        self.K.block(self.K.GRASS, x0, x1, y0, top, z0, z1, parent='%s/Maze' % self.T, name=name)
+    def hedge(self, x0, x1, z0, z1, y0, top, name, stone=None):
+        """A wall of the maze, tall as a house: mossy grey stone (moss on top) or a hedge, mixed so
+        the maze isn't one green."""
+        if stone is None:
+            stone = self.rng.random() < 0.55
+        if stone:
+            self.K.layer(self.K.ROCK, self.K.NC_GRASS, (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, y0, top, parent='%s/Maze' % self.T, name=name)
+        else:
+            self.K.block(self.K.GRASS, x0, x1, y0, top, z0, z1, parent='%s/Maze' % self.T, name=name)
 
     def rock(self, x0, x1, z0, z1, y0, top, sub, name, yaw=0.0, cap=None):
         """An overgrown rock body: grass on top (a decal: walls aren't for standing on)."""
@@ -99,7 +105,8 @@ class Gatewood:
                  (LANE[0], LANE[1], LANE[2], LANE[3]), (MAZE[0], MAZE[1], MAZE[2], YARD_N[2])]   # the maze's floor runs on under its way in
         for (x0, x1, z0, z1) in tiles:
             K.tiles(G, x0, x1, z0, z1, -3.0, 0.0, 'Floor', parent='%s/Floor' % self.T)
-        K.tiles(K.DIRT, HOLLOW[0], HOLLOW[1], HOLLOW[2], HOLLOW[3], PIT_Y - 3.0, PIT_Y, 'PitFloor', parent='%s/Floor' % self.T)
+        # in small pieces: the dirt texture is drawn for blocks a few metres across, and smears on bigger ones
+        K.tiles(K.DIRT, HOLLOW[0], HOLLOW[1], HOLLOW[2], HOLLOW[3], PIT_Y - 3.0, PIT_Y, 'PitFloor', parent='%s/Floor' % self.T, piece=6.0)
         # the old road, and a worn trail across each yard
         for (x, z0, z1) in ((36.0, LANE[2] - 0.5, LANE[3] + 4.0), (0.0, GATE_Z - 3.0, YARD_S[3] - 4.0)):
             K.slab(K.NC_ROCK, x, (z0 + z1) / 2, 3.8, z1 - z0, 0.13, parent='%s/Floor' % self.T, name='OldRoad')
@@ -277,7 +284,7 @@ class Gatewood:
                     continue
                 x, z = x0 + i * PX, z1 - j * PZ
                 top = rng.uniform(*(STEP_WALL if i in (rc, rc + 1) and j in (rr, rr + 1) else POST_H))
-                self.hedge(x - WALL_T / 2, x + WALL_T / 2, z - WALL_T / 2, z + WALL_T / 2, -3.0, top, 'Post')
+                self.hedge(x - WALL_T / 2, x + WALL_T / 2, z - WALL_T / 2, z + WALL_T / 2, -3.0, top, 'Post', stone=True)
                 self.posts.append((x, z, top))
         self.wall_tops = []
         for w in self._all_walls():
@@ -491,6 +498,15 @@ class Gatewood:
                     fi = rng.randrange(len(A['flowers']))
                     self.clump([A['flowers'][fi]], cx + rng.uniform(-2, 2), cz + rng.uniform(-2, 2), 0.0, rng.randint(3, 5), 0.8, (0.9, 1.2),
                                name=A['flower_names'][fi])
+        # bare earth and mud worn into the corridors (the floor's not all grass)
+        for c in range(COLS):
+            for r in range(ROWS):
+                if (c, r) == getattr(self, 'raised', None) or rng.random() < 0.3:
+                    continue
+                cx, cz = self.cell_xz(c, r)
+                mat = rng.choice((self.K.NC_DIRT, self.K.NC_MUD, self.K.NC_MUD, self.K.NC_DRY))
+                self.K.slab(mat, cx + rng.uniform(-1.2, 1.2), cz + rng.uniform(-1.2, 1.2), rng.uniform(3.0, 5.5), rng.uniform(3.0, 5.5), 0.12,
+                            yaw=rng.uniform(0, 90), parent='%s/Floor' % self.T, name='Worn')
         # dead ends: a tree in most; the far one holds a chest
         dead = [cell for cell in self._cells() if len(list(self._nbrs(self.open, cell))) == 1 and cell not in ((ENTRANCE_COL, 0), (EXIT_COL, ROWS - 1))]
         far = self._farthest(dead)
