@@ -5,7 +5,7 @@ extends RigidBody3D
 ## physics layer so it never blocks the player (the kick is an impulse from a nearby sensor),
 ## but still collides with the world, so it bounces, rolls and settles properly.
 
-enum Kind { BALL, BUCKET }
+enum Kind { BUCKET = 1 }   # explicit number: kept from when there was more than one kind, so saved scenes still match
 
 const KICK_LAYER := 1 << 7                  ## layer 8: loose props (the player doesn't collide with it)
 const WORLD_LAYER := 1
@@ -13,7 +13,7 @@ const PLAYER_LAYER := 1 << 1
 const REACH := 0.5                          ## how far past the prop's own radius the kick sensor reaches
 const FALL_RESET_Y := -80.0
 
-@export var kind := Kind.BALL:
+@export var kind := Kind.BUCKET:
 	set(v):
 		kind = v
 		_rebuild()
@@ -37,28 +37,19 @@ func _rebuild() -> void:
 		return
 	for child in get_children():
 		child.queue_free()
-	_visual = PlayProps.ball() if kind == Kind.BALL else PlayProps.bucket()
+	_visual = PlayProps.bucket()
 	_visual.name = "Visual"
 	add_child(_visual)
 	MeshMerge.merge(_visual)   # its little parts -> one mesh (see MeshMerge)
 	var shape := CollisionShape3D.new()
-	if kind == Kind.BALL:
-		var s := SphereShape3D.new()
-		s.radius = 0.28
-		shape.shape = s
-		shape.position.y = 0.28
-		_radius = 0.28
-		mass = 0.5
-		physics_material_override = _bouncy(0.55, 0.3)
-	else:
-		var c := CylinderShape3D.new()
-		c.radius = 0.22
-		c.height = 0.34
-		shape.shape = c
-		shape.position.y = 0.17
-		_radius = 0.22
-		mass = 1.2
-		physics_material_override = _bouncy(0.15, 0.8)
+	var c := CylinderShape3D.new()
+	c.radius = 0.22
+	c.height = 0.34
+	shape.shape = c
+	shape.position.y = 0.17
+	_radius = 0.22
+	mass = 1.2
+	physics_material_override = _bouncy(0.15, 0.8)
 	add_child(shape)
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM   # origin stays at the base; it spins about its middle
 	center_of_mass = shape.position
@@ -111,5 +102,4 @@ func _physics_process(delta: float) -> void:
 	_cool = cooldown
 	linear_velocity = away * speed * kick_strength + Vector3.UP * kick_pop
 	angular_velocity = Vector3(away.z, 0.0, -away.x) * speed * 1.5
-	var snd: AudioStream = PropSfx.SQUEAK if kind == Kind.BALL else PropSfx.TINK
-	PropSfx.play_at(self, snd, global_position, Vector2(1.2, 1.6) if kind == Kind.BALL else Vector2(0.6, 0.8))
+	PropSfx.play_at(self, PropSfx.TINK, global_position, Vector2(0.6, 0.8))

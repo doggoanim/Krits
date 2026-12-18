@@ -51,12 +51,6 @@ static func mushroom() -> Node3D:
 		_ball(root, 0.11, CREAM, spot, Vector3(1.0, 0.45, 1.0))
 	return root
 
-static func ball() -> Node3D:
-	var root := Node3D.new()
-	_ball(root, 0.28, Color(0.88, 0.3, 0.3), Vector3(0, 0.28, 0))
-	HouseParts.box(root, Vector3(0.58, 0.08, 0.08), CREAM, Vector3(0, 0.28, 0))   # stripe
-	return root
-
 static func bucket() -> Node3D:
 	var root := Node3D.new()
 	HouseParts.cylinder(root, 0.22, 0.34, HouseParts.WOOD_LIGHT, Vector3(0, 0.17, 0))

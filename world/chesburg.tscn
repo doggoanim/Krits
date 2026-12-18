@@ -175,10 +175,6 @@ top_radius = 10.0
 bottom_radius = 10.0
 height = 0.693
 
-[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_051eq"]
-friction = 0.3
-bounce = 0.55
-
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ev8s4"]
 friction = 0.8
 bounce = 0.15
@@ -2252,18 +2248,6 @@ kind = 3
 transform = Transform3D(-0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, -0.76604, 4, 0, 12)
 script = ExtResource("ip_play_prop")
 kind = 3
-
-[node name="KickBall" type="RigidBody3D" parent="Props/Interactives" unique_id=943705877]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.1, -2)
-collision_layer = 128
-collision_mask = 129
-mass = 0.5
-physics_material_override = SubResource("PhysicsMaterial_051eq")
-center_of_mass_mode = 1
-center_of_mass = Vector3(0, 0.28, 0)
-freeze = true
-continuous_cd = true
-script = ExtResource("ip_kickable")
 
 [node name="KickBucket1" type="RigidBody3D" parent="Props/Interactives" unique_id=1612486932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.1, -10)
