@@ -137,6 +137,7 @@ func _ready() -> void:
 	add_child(cam)
 	cam.target = player
 	player.camera_rig = cam
+	_apply_level_camera(level)
 
 	# One shared outline pass for every character (see OutlineSystem) — has
 	# to follow whichever camera is actually live, so it has to exist after
@@ -293,6 +294,7 @@ func _swap_level(next_level: PackedScene, spawn_id: StringName) -> void:
 	DrawDistance.apply(level)
 	await get_tree().process_frame
 	_apply_level_lighting(level)
+	_apply_level_camera(level)
 	await get_tree().process_frame
 	TerrainBatch.apply(level)
 	await get_tree().process_frame
@@ -589,6 +591,14 @@ func _apply_level_lighting(lvl: Node) -> void:
 		_env.background_mode = Environment.BG_COLOR
 		_env.background_color = Color.BLACK
 	_sun.visible = not indoor
+
+## In the open world the camera clips through ordinary walls/props rather than
+## getting shoved in tight on the player (see CameraRig.clip_through_walls).
+## A sealed dungeon like the well is corridor-shaped and built to be seen from
+## outside its own walls, so there the camera should push in instead of
+## cutting away to reveal rooms the player hasn't reached yet.
+func _apply_level_camera(lvl: Node) -> void:
+	cam.clip_through_walls = not lvl.is_in_group(DUNGEON_GROUP)
 
 ## Starts/stops outdoor_music to match indoor/outdoor, same INTERIOR_GROUP
 ## check _apply_level_lighting() uses — called right alongside it, wherever
