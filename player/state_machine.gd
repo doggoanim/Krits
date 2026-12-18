@@ -1,8 +1,8 @@
 class_name StateMachine
 extends Node
 
-## Fired after every state change — lets world scripts (TutorialHint) react to
-## the player performing a move without polling.
+## Fired after every state change — lets world scripts react to the player
+## performing a move without polling.
 signal state_changed(prev: StringName, next: StringName)
 
 var current: PlayerState

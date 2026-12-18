@@ -51,8 +51,7 @@ func _exit_tree() -> void:
 ## Called every frame by an Interactable the player can currently use.
 ## `verb` is the action word shown beside the key ("" = key only).
 ## `actions` overrides which input action's key is shown (default: interact);
-## give several and they cycle in order — a wordless "press A, then B" hint
-## (see TutorialHint).
+## give several and they cycle in order — a wordless "press A, then B" hint.
 ## `choices` > 1 means several prompts overlap: up/down chevrons show that
 ## the player can scroll between them.
 static func request(for_owner: Object, world_pos: Vector3, verb: String,

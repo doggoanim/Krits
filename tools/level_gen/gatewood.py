@@ -368,14 +368,9 @@ class Gatewood:
             ('Stump', 6.0, 145.0, 3.0, 3.0, 4.2, 'hop'),
         ]
         last = start
-        self.hints = []
         for (nm, x, z, w, d, top, move) in course:
             p = self._plat(nm, x, z, w, d, top, loose=(move == 'crumble'))
             self._check(last, p, move)
-            if move == 'long':
-                self._hint('gatewood_long_jump', last, ['roll_dive', 'jump'], ['LongJump'])
-            if move == 'high':
-                self._hint('gatewood_pound_jump', last, ['jump', 'crouch_pound', 'jump'], ['PoundLand'])
             if move == 'bridge':
                 K.plank_bridge((last['x1'] - 0.3, last['top'] + 0.03, last['z'] - 0.3), (p['x0'] + 0.3, p['top'] + 0.03, p['z'] + 0.2),
                                width=2.2, parent=H, name='HollowBridge')
@@ -424,14 +419,6 @@ class Gatewood:
             assert 5.0 <= gap <= max_gap('long', rise) - 0.5 and abs(rise) <= 0.4, '%s -> %s: a %.1f m long jump' % (a['name'], b['name'], gap)
         elif move == 'high':
             assert 2.6 <= rise <= 4.4 and gap <= 1.2, '%s -> %s: a %.1f m pound jump, %.1f across' % (a['name'], b['name'], rise, gap)
-
-    def _hint(self, hint_id, at, actions, done):
-        acts = ', '.join('&"%s"' % a for a in actions)
-        dn = ', '.join('&"%s"' % a for a in done)
-        self.S.node('Hint', '%s/Hollow' % self.T, type_='Node3D', props={
-            'transform': xf((at['x'], at['top'], at['z'])), 'script': self.K.scr('tutorial_hint'), 'hint_id': SN(hint_id),
-            'actions': Raw('Array[StringName]([%s])' % acts), 'done_states': Raw('Array[StringName]([%s])' % dn),
-            'size': vec3(at['x1'] - at['x0'] + 0.6, 3.0, at['z1'] - at['z0'] + 0.6), 'prompt_height': 2.6})
 
     # ---------------------------------------------------------------- the shortcut
     def shortcut(self):
