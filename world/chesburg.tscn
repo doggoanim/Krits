@@ -93,6 +93,8 @@
 [ext_resource type="Script" path="res://world/vista/vista_slot.gd" id="vista_slot"]
 [ext_resource type="Script" path="res://world/well_call.gd" id="well_call_script"]
 [ext_resource type="Script" path="res://world/tutorial_popup_trigger.gd" id="tutorial_trigger_script"]
+[ext_resource type="Script" path="res://world/spirit_trail.gd" id="spirit_trail_script"]
+[ext_resource type="Script" path="res://world/dust_plume.gd" id="dust_plume_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7dut"]
 albedo_color = Color(0.30980393, 0.72156864, 0.05882353, 1)
@@ -2544,6 +2546,14 @@ popup_id = &"town_jump"
 rows_text = "jump | | Jump"
 delay = 0.2
 size = Vector3(6, 4, 8)
+
+[node name="SpiritTrail" type="Node3D" parent="."]
+script = ExtResource("spirit_trail_script")
+points = PackedVector3Array(3.4, 0, -2.4, 0, 0, 0.6, -36, 0, 0.6, -46, 1.9, 0.6, -60, 2.9, 0.6, -71, 2.9, 0.6)
+
+[node name="DesertDust" type="Node3D" parent="." groups=["no_vista"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -657.5, 11.95, -4.45)
+script = ExtResource("dust_plume_script")
 
 [editable path="Terrain/rock_terrain62"]
 [editable path="Terrain/rock_terrain83"]

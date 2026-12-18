@@ -115,3 +115,23 @@ to keep the range, foothills and far-ground from generating on Chesburg's floor 
 seam or let a vista chunk show through a real building. `world/chesburg.tscn` has no generator
 (it's hand-authored), so its `Vistas` node is hand-edited directly in the scene instead, reusing
 its real gate's own transform for the `VistaLink` so the two stay in sync.
+
+## The way to the Desert Town
+
+Two things lead the player along the main quest's road without a marker, and both are placed
+by these generators (and by hand in `world/chesburg.tscn`, which has no generator):
+
+- **`SpiritTrail`** (`world/spirit_trail.gd`): a line of points through a level, from where you
+  come in to where you leave toward the Desert Town. While the player carries the water
+  spirits, `SpiritGuide` (`player/spirit_guide.gd`) floats them out ahead along it. `outskirts.py`
+  writes two under `Trails`: the long way (Gatewood maze, straight from entrance to exit, then
+  the Hollow course from `Gatewood.hollow_way`, then the `ROAD` points) and the old road's lane
+  (`requires_flag` = the shortcut's flag, which wins once set). `desert_town.py` writes one from
+  the lookout to Mayor Cox. Chesburg's runs from the well to the west gate. The trail's line is
+  drawn in the editor.
+- **`DustPlume`** (`world/dust_plume.gd`): the column of dust over the Desert Town, one per level
+  where the town really stands. The Desert Town's sits at its spring, `(0, 20, 0)`; the
+  Outskirts' at `(5, 9, -335.5)` (the town's space is the Outskirts' shifted by `(5, -11,
+  -335.5)`, its gate meeting the canyon gate); Chesburg's is the Outskirts' one carried through
+  the `chesburg_gate` VistaLink pair, at `(-657.5, 11.95, -4.45)` and turned to match. All are in
+  `no_vista`, so a baked vista never draws a second one.

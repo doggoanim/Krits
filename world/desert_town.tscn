@@ -32,9 +32,11 @@
 [ext_resource type="Script" path="res://world/door_spawn.gd" id="30_door_spawn"]
 [ext_resource type="Script" path="res://world/region_gate.gd" id="31_region_gate"]
 [ext_resource type="Script" path="res://world/quest_trigger.gd" id="32_quest_trigger"]
-[ext_resource type="Script" path="res://world/cloud_shadows.gd" id="33_cloud_shadows"]
-[ext_resource type="Script" path="res://world/ambient_motes.gd" id="34_ambient_motes"]
-[ext_resource type="Script" path="res://world/wind_lines.gd" id="35_wind_lines"]
+[ext_resource type="Script" path="res://world/spirit_trail.gd" id="33_spirit_trail"]
+[ext_resource type="Script" path="res://world/dust_plume.gd" id="34_dust_plume"]
+[ext_resource type="Script" path="res://world/cloud_shadows.gd" id="35_cloud_shadows"]
+[ext_resource type="Script" path="res://world/ambient_motes.gd" id="36_ambient_motes"]
+[ext_resource type="Script" path="res://world/wind_lines.gd" id="37_wind_lines"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.16, 0.12, 0.12, 1)
@@ -2129,9 +2131,17 @@ notice = "The Desert Town"
 [node name="Shape" type="CollisionShape3D" parent="Gates/TownArrival"]
 shape = SubResource("BoxShape3D_20")
 
+[node name="SpiritTrail" type="Node3D" parent="."]
+script = ExtResource("33_spirit_trail")
+points = PackedVector3Array(0, 8, 62, 0, 8, 44, 0, 0, 18, 0, 0, -24, 0, 8, -40, 0, 8, -43)
+
+[node name="DustPlume" type="Node3D" parent="." groups=["no_vista"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+script = ExtResource("34_dust_plume")
+
 [node name="CloudShadows" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
-script = ExtResource("33_cloud_shadows")
+script = ExtResource("35_cloud_shadows")
 height = 48
 drift_area = Vector2(140, 160)
 blob_count = 10
@@ -2141,7 +2151,7 @@ blob_count = 10
 [node name="SandMotes" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -5)
 fixed_fps = 12
-script = ExtResource("34_ambient_motes")
+script = ExtResource("36_ambient_motes")
 area_size = Vector3(110, 8, 130)
 mote_count = 70
 color = Color(1, 0.9, 0.7, 0.5)
@@ -2149,7 +2159,7 @@ color = Color(1, 0.9, 0.7, 0.5)
 [node name="WindLines" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -5)
 fixed_fps = 12
-script = ExtResource("35_wind_lines")
+script = ExtResource("37_wind_lines")
 area_size = Vector3(120, 50, 140)
 line_thickness = 0.08
 trail_fraction = 1

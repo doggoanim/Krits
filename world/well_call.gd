@@ -38,6 +38,7 @@ func _ready() -> void:
 	_light.light_color = color
 	_light.omni_range = light_range
 	_light.shadow_enabled = false
+	_light.light_volumetric_fog_energy = 0.0   # light in the well's mouth, not a glowing block of fog over it
 	_light.position = Vector3.UP * 0.3
 	add_child(_light)
 	_timer = Timer.new()

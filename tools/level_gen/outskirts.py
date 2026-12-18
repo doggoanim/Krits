@@ -1221,6 +1221,26 @@ for (nm, pos, size, pid, notice) in [('GatewoodArrival', (0.0, 0.0, 236.0), (26.
 S.node('DesertGate', 'Gates', type_='Area3D', props={'transform': xf((0, BASIN_Y, -265.5)), 'collision_layer': 0, 'collision_mask': 2, 'script': GATE,
        'target_level': 'res://world/desert_town.tscn', 'target_spawn_id': SN('from_outskirts'), 'width': 11.0, 'height': 8.0})
 
+# ================================================================== the way to the Desert Town
+# The water spirits lead the player along these while they carry them (SpiritTrail /
+# SpiritGuide): from Chesburg's gate down through the Gatewood, then the road all the way to
+# the canyon gate. Through the maze it's one straight line, entrance to exit: the spirits
+# point the way, they don't solve the maze. Once the old road's gate is open, its lane wins.
+def trail_points(pts):
+    return Raw('PackedVector3Array(%s)' % ', '.join('%g, %g, %g' % p for p in pts))
+
+
+ROAD_WAY = [(x, y, z) for pts, y in ROAD for (x, z) in pts] + [(0.0, BASIN_Y, -265.0)]
+MAZE_IN = sum(GWOOD._gap_x(GW.ENTRANCE_COL)) / 2
+S.node('Trails', type_='Node3D')
+S.node('SpiritTrail', 'Trails', type_='Node3D', props={'script': K.scr('spirit_trail'), 'points': trail_points(
+    [(0.0, 0.0, 243.0), (MAZE_IN, 0.0, 234.0), (MAZE_IN, 0.0, GW.MAZE[3])] + GWOOD.hollow_way + [(0.0, 0.0, 130.0)] + ROAD_WAY)})
+S.node('SpiritTrailShortcut', 'Trails', type_='Node3D', props={'script': K.scr('spirit_trail'), 'requires_flag': SN(GW.SHORTCUT_FLAG),
+       'points': trail_points([(0.0, 0.0, 243.0), (36.0, 0.0, 236.0), (36.0, 0.0, 140.0), (18.0, 0.0, 133.0), (0.0, 0.0, 128.0)] + ROAD_WAY)})
+# The Desert Town's dust (DustPlume) where the town stands, past the canyon: its own column at
+# its spring, (0, 20, 0) there, is (5, 9, -335.5) here. It towers over the southern range.
+S.node('DesertDust', type_='Node3D', groups=['no_vista'], props={'transform': xf((5.0, 9.0, -335.5)), 'script': K.scr('dust_plume')})
+
 # ================================================================== Chesburg beyond, seen from here (see CHESBURG_LINK)
 def vec2s(pts):
     return Raw('PackedVector2Array(%s)' % ', '.join('%.2f, %.2f' % p for p in pts))

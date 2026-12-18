@@ -386,6 +386,10 @@ class Gatewood:
         self.tests.append({'kind': 'mushroom', 'a': self.plats_by_xz(6.0, 154.4), 'b': perch, 'via': [12.6, 154.0]})   # hop onto it, bounce up
         K.chest('ChestGatewoodPerch', 12.0, 11.6, 160.4, 180, 'outskirts_gatewood_perch_chest', 'glow_shard', 2, parent=self.P)
         self.start = start
+        # the way across, for the water spirits' trail (outskirts.py): out of the maze, over the
+        # course, onto the ledge
+        self.hollow_way = [(sx, 0.0, MAZE[2]), (start['x'], start['top'], start['z'])] + \
+            [(x, top, z) for (nm, x, z, w, d, top, move) in course] + [(6.0, LEDGE_Y, ledge['z'])]
 
     def _plat(self, name, x, z, w, d, top, loose=False):
         p = {'name': name, 'x': x, 'z': z, 'x0': x - w / 2, 'x1': x + w / 2, 'z0': z - d / 2, 'z1': z + d / 2, 'top': top}

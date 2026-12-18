@@ -73,15 +73,17 @@
 [ext_resource type="Script" path="res://world/region_gate.gd" id="71_region_gate"]
 [ext_resource type="Script" path="res://world/town_gate.gd" id="72_town_gate"]
 [ext_resource type="Script" path="res://world/quest_trigger.gd" id="73_quest_trigger"]
-[ext_resource type="Script" path="res://world/vista/vista_link.gd" id="74_vista_link"]
-[ext_resource type="Script" path="res://world/vista/vista_bounds.gd" id="75_vista_bounds"]
-[ext_resource type="Script" path="res://world/vista/vista_slot.gd" id="76_vista_slot"]
-[ext_resource type="Script" path="res://world/cloud_shadows.gd" id="77_cloud_shadows"]
-[ext_resource type="Script" path="res://world/falling_leaves.gd" id="78_falling_leaves"]
-[ext_resource type="Script" path="res://world/butterflies.gd" id="79_butterflies"]
-[ext_resource type="Script" path="res://world/ambient_motes.gd" id="80_ambient_motes"]
-[ext_resource type="Script" path="res://world/night_only.gd" id="81_night_only"]
-[ext_resource type="Script" path="res://world/wind_lines.gd" id="82_wind_lines"]
+[ext_resource type="Script" path="res://world/spirit_trail.gd" id="74_spirit_trail"]
+[ext_resource type="Script" path="res://world/dust_plume.gd" id="75_dust_plume"]
+[ext_resource type="Script" path="res://world/vista/vista_link.gd" id="76_vista_link"]
+[ext_resource type="Script" path="res://world/vista/vista_bounds.gd" id="77_vista_bounds"]
+[ext_resource type="Script" path="res://world/vista/vista_slot.gd" id="78_vista_slot"]
+[ext_resource type="Script" path="res://world/cloud_shadows.gd" id="79_cloud_shadows"]
+[ext_resource type="Script" path="res://world/falling_leaves.gd" id="80_falling_leaves"]
+[ext_resource type="Script" path="res://world/butterflies.gd" id="81_butterflies"]
+[ext_resource type="Script" path="res://world/ambient_motes.gd" id="82_ambient_motes"]
+[ext_resource type="Script" path="res://world/night_only.gd" id="83_night_only"]
+[ext_resource type="Script" path="res://world/wind_lines.gd" id="84_wind_lines"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.31, 0.72, 0.06, 1)
@@ -29866,29 +29868,44 @@ target_spawn_id = &"from_outskirts"
 width = 11
 height = 8
 
+[node name="Trails" type="Node3D" parent="."]
+
+[node name="SpiritTrail" type="Node3D" parent="Trails"]
+script = ExtResource("74_spirit_trail")
+points = PackedVector3Array(0, 0, 243, -27.4375, 0, 234, -27.4375, 0, 228, 14.4375, 0, 176, 14.4375, 0, 171.65, 8.9, 0.6, 169.6, 4.4, 1.3, 168.3, -0.4, 0.8, 169.8, -5, 1.6, 168.4, -15.5, 1.6, 168.4, -21.4, 1.9, 168.8, -25.6, 2.1, 167.6, -29.6, 2.2, 168.8, -34.5, 2.4, 165, -34.5, 6, 159.3, -14, 6, 157, -9, 5, 156, -4, 4.2, 154.6, 1, 3.4, 155.8, 6, 3.4, 154.4, 6, 3.8, 149.6, 6, 4.2, 145, 6, 4.5, 140, 0, 0, 130, 0, 0, 124, 0, 0, 104, 3, 0, 92, 3, 0, 86.4, 3, 4, 69.6, 3, 4, 66, -3, 4, 52, 0, 4, 41.5, 0, 4, 18.5, 5, 4, 13, 9, 4, 10.4, 9, 0, -6.4, 12, 0, -10, 14, 0, -24, 12, 0, -46, 2, 0, -70, -8, 0, -86, -8, 0, -95.6, -8, -3, -110.4, -6, -3, -140, 0, -3, -170, 4, -3, -200, 0, -3, -230, 0, -3, -258, 0, -3, -265)
+
+[node name="SpiritTrailShortcut" type="Node3D" parent="Trails"]
+script = ExtResource("74_spirit_trail")
+requires_flag = &"gatewood_shortcut_open"
+points = PackedVector3Array(0, 0, 243, 36, 0, 236, 36, 0, 140, 18, 0, 133, 0, 0, 128, 0, 0, 124, 0, 0, 104, 3, 0, 92, 3, 0, 86.4, 3, 4, 69.6, 3, 4, 66, -3, 4, 52, 0, 4, 41.5, 0, 4, 18.5, 5, 4, 13, 9, 4, 10.4, 9, 0, -6.4, 12, 0, -10, 14, 0, -24, 12, 0, -46, 2, 0, -70, -8, 0, -86, -8, 0, -95.6, -8, -3, -110.4, -6, -3, -140, 0, -3, -170, 4, -3, -200, 0, -3, -230, 0, -3, -258, 0, -3, -265)
+
+[node name="DesertDust" type="Node3D" parent="." groups=["no_vista"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9, -335.5)
+script = ExtResource("75_dust_plume")
+
 [node name="Vistas" type="Node3D" parent="."]
 
 [node name="ChesburgLink" type="Node3D" parent="Vistas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 250)
-script = ExtResource("74_vista_link")
+script = ExtResource("76_vista_link")
 link = &"chesburg_gate"
 other_level = "res://world/chesburg.tscn"
 
 [node name="ValleyBounds" type="Node3D" parent="Vistas"]
-script = ExtResource("75_vista_bounds")
+script = ExtResource("77_vista_bounds")
 polygon = PackedVector2Array(48.00, 121.00, -48.00, 121.00, -48.00, 214.00, -49.38, 215.50, -52.12, 218.50, -56.25, 223.00, -61.75, 229.00, -67.75, 234.62, -74.25, 239.88, -81.25, 244.75, -88.75, 249.25, -97.00, 252.62, -106.00, 254.88, -115.75, 256.00, -126.25, 256.00, -136.38, 254.62, -146.12, 251.88, -155.50, 247.75, -164.50, 242.25, -173.25, 236.25, -181.75, 229.75, -190.00, 222.75, -198.00, 215.25, -204.88, 207.00, -210.62, 198.00, -215.25, 188.25, -218.75, 177.75, -220.88, 168.00, -221.62, 159.00, -221.00, 150.75, -219.00, 143.25, -219.12, 136.25, -221.38, 129.75, -225.75, 123.75, -232.25, 118.25, -238.62, 111.75, -244.88, 104.25, -251.00, 95.75, -257.00, 86.25, -261.00, 76.38, -263.00, 66.12, -263.00, 55.50, -261.00, 44.50, -257.88, 34.75, -253.62, 26.25, -248.25, 19.00, -241.75, 13.00, -237.62, 6.25, -235.88, -1.25, -236.50, -9.50, -239.50, -18.50, -241.75, -28.50, -243.25, -39.50, -244.00, -51.50, -244.00, -64.50, -243.00, -76.75, -241.00, -88.25, -238.00, -99.00, -234.00, -109.00, -229.12, -118.25, -223.38, -126.75, -216.75, -134.50, -209.25, -141.50, -202.38, -149.25, -196.12, -157.75, -190.50, -167.00, -185.50, -177.00, -180.00, -187.12, -174.00, -197.38, -167.50, -207.75, -160.50, -218.25, -152.12, -227.75, -142.38, -236.25, -131.25, -243.75, -118.75, -250.25, -105.88, -255.50, -92.62, -259.50, -79.00, -262.25, -65.00, -263.75, -53.31, -264.75, -43.94, -265.25, -36.88, -265.25, -32.12, -264.75, -28.75, -267.75, -26.75, -274.25, -26.12, -284.25, -26.88, -297.75, -23.94, -307.88, -17.31, -314.62, -7.00, -318.00, 7.00, -318.00, 17.31, -314.62, 23.94, -307.88, 26.88, -297.75, 26.12, -284.25, 27.88, -274.00, 32.12, -267.00, 38.88, -263.25, 48.12, -262.75, 58.19, -261.62, 69.06, -259.88, 80.75, -257.50, 93.25, -254.50, 105.75, -250.62, 118.25, -245.88, 130.75, -240.25, 143.25, -233.75, 155.12, -226.50, 166.38, -218.50, 177.00, -209.75, 187.00, -200.25, 195.62, -190.25, 202.88, -179.75, 208.75, -168.75, 213.25, -157.25, 215.88, -145.88, 216.62, -134.62, 215.50, -123.50, 212.50, -112.50, 209.62, -102.00, 206.88, -92.00, 204.25, -82.50, 201.75, -73.50, 201.00, -64.50, 202.00, -55.50, 204.75, -46.50, 209.25, -37.50, 213.25, -27.38, 216.75, -16.12, 219.75, -3.75, 222.25, 9.75, 223.62, 22.88, 223.88, 35.62, 223.00, 48.00, 221.00, 60.00, 218.25, 70.62, 214.75, 79.88, 210.50, 87.75, 205.50, 94.25, 203.00, 100.88, 203.00, 107.62, 205.50, 114.50, 210.50, 121.50, 215.38, 129.12, 220.12, 137.38, 224.75, 146.25, 229.25, 155.75, 231.88, 165.38, 232.62, 175.12, 231.50, 185.00, 228.50, 195.00, 224.12, 204.25, 218.38, 212.75, 211.25, 220.50, 202.75, 227.50, 193.38, 233.50, 183.12, 238.50, 172.00, 242.50, 160.00, 245.50, 148.12, 247.25, 136.38, 247.75, 124.75, 247.00, 113.25, 245.00, 102.75, 242.62, 93.25, 239.88, 84.75, 236.75, 77.25, 233.25, 70.50, 229.75, 64.50, 226.25, 59.25, 222.75, 54.75, 219.25, 51.38, 216.62, 49.12, 214.88, 48.00, 214.00)
 
 [node name="HillBounds" type="Node3D" parent="Vistas"]
-script = ExtResource("75_vista_bounds")
+script = ExtResource("77_vista_bounds")
 polygon = PackedVector2Array(-48.00, 118.00, 48.00, 118.00, 48.00, 256.00, -48.00, 256.00)
 
 [node name="Chesburg" type="Node3D" parent="Vistas"]
-script = ExtResource("76_vista_slot")
+script = ExtResource("78_vista_slot")
 vista = "res://world/vista/baked/chesburg_from_outskirts.scn"
 
 [node name="CloudShadows" type="Node3D" parent="." groups=["no_vista"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
-script = ExtResource("77_cloud_shadows")
+script = ExtResource("79_cloud_shadows")
 height = 62
 drift_area = Vector2(500, 540)
 blob_count = 64
@@ -29897,7 +29914,7 @@ blob_count = 64
 
 [node name="FallingLeaves" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.58918, 4, 214.61881)
-script = ExtResource("78_falling_leaves")
+script = ExtResource("80_falling_leaves")
 area_size = Vector3(18, 9, 18)
 leaf_count = 16
 leaf_color = Color(0.62, 0.68, 0.24, 0.9)
@@ -29905,7 +29922,7 @@ cull_distance = 45
 
 [node name="FallingLeaves2" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14856, 4, 212.68176)
-script = ExtResource("78_falling_leaves")
+script = ExtResource("80_falling_leaves")
 area_size = Vector3(18, 9, 18)
 leaf_count = 16
 leaf_color = Color(0.62, 0.68, 0.24, 0.9)
@@ -29913,7 +29930,7 @@ cull_distance = 45
 
 [node name="FallingLeaves3" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25366, 4, 210.14227)
-script = ExtResource("78_falling_leaves")
+script = ExtResource("80_falling_leaves")
 area_size = Vector3(18, 9, 18)
 leaf_count = 16
 leaf_color = Color(0.62, 0.68, 0.24, 0.9)
@@ -29921,7 +29938,7 @@ cull_distance = 45
 
 [node name="FallingLeaves4" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.41688, 4, 200.49595)
-script = ExtResource("78_falling_leaves")
+script = ExtResource("80_falling_leaves")
 area_size = Vector3(18, 9, 18)
 leaf_count = 16
 leaf_color = Color(0.62, 0.68, 0.24, 0.9)
@@ -29929,7 +29946,7 @@ cull_distance = 45
 
 [node name="FallingLeaves5" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.82326, 4, 205.47754)
-script = ExtResource("78_falling_leaves")
+script = ExtResource("80_falling_leaves")
 area_size = Vector3(18, 9, 18)
 leaf_count = 16
 leaf_color = Color(0.62, 0.68, 0.24, 0.9)
@@ -29937,7 +29954,7 @@ cull_distance = 45
 
 [node name="FallingLeaves6" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.83648, 4, 187.01761)
-script = ExtResource("78_falling_leaves")
+script = ExtResource("80_falling_leaves")
 area_size = Vector3(18, 9, 18)
 leaf_count = 16
 leaf_color = Color(0.62, 0.68, 0.24, 0.9)
@@ -29945,83 +29962,83 @@ cull_distance = 45
 
 [node name="Butterflies" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 100)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies2" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 96)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies3" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 4, 64)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies4" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, 56)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies5" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 11, 12)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies6" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 4, 2)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies7" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 6.73507, 120)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies8" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 180)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies9" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, 100)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies10" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 190)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies11" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 17.70456, 50)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies12" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, -1.8, 54)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies13" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 13.88689, 130)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies14" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 0, 230)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies15" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 120)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="Butterflies16" type="Node3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 4, 20)
-script = ExtResource("79_butterflies")
+script = ExtResource("81_butterflies")
 
 [node name="DustMotes" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -20)
 fixed_fps = 12
-script = ExtResource("80_ambient_motes")
+script = ExtResource("82_ambient_motes")
 area_size = Vector3(480, 8, 520)
 mote_count = 220
 
 [node name="DayOnly" type="Node" parent="Scatter/DustMotes"]
-script = ExtResource("81_night_only")
+script = ExtResource("83_night_only")
 day_only = true
 
 [node name="Fireflies" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91, -1.2, 30)
 fixed_fps = 12
-script = ExtResource("80_ambient_motes")
+script = ExtResource("82_ambient_motes")
 area_size = Vector3(358, 4, 14)
 mote_count = 50
 color = Color(0.75, 1, 0.45, 0.8)
@@ -30030,12 +30047,12 @@ mote_size = 0.035
 drift_speed = 0.3
 
 [node name="NightOnly" type="Node" parent="Scatter/Fireflies"]
-script = ExtResource("81_night_only")
+script = ExtResource("83_night_only")
 
 [node name="LakeFireflies" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, -1.2, 23)
 fixed_fps = 12
-script = ExtResource("80_ambient_motes")
+script = ExtResource("82_ambient_motes")
 area_size = Vector3(64, 4, 104)
 mote_count = 50
 color = Color(0.75, 1, 0.45, 0.8)
@@ -30044,12 +30061,12 @@ mote_size = 0.035
 drift_speed = 0.3
 
 [node name="NightOnly" type="Node" parent="Scatter/LakeFireflies"]
-script = ExtResource("81_night_only")
+script = ExtResource("83_night_only")
 
 [node name="WindLines" type="GPUParticles3D" parent="Scatter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -20)
 fixed_fps = 12
-script = ExtResource("82_wind_lines")
+script = ExtResource("84_wind_lines")
 area_size = Vector3(480, 90, 520)
 line_thickness = 0.08
 trail_fraction = 1

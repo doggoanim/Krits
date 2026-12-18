@@ -421,6 +421,16 @@ S.node('OutskirtsGate', 'Gates', type_='Area3D', props={'transform': xf((-5, UP,
 qt = S.node('TownArrival', 'Gates', type_='Area3D', props={'transform': xf((0, UP + 2, 51)), 'script': scr('quest_trigger'), 'place_id': SN('desert_town'), 'notice': 'The Desert Town'})
 S.node('Shape', qt, type_='CollisionShape3D', props={'shape': S.sub('BoxShape3D', {'size': vec3(14, 4, 3)})})
 
+# ------------------------------------------------------------------ the way, and the landmark
+# The water spirits' last stretch (SpiritTrail): off the lookout, down the ramp, across the
+# plaza past the dry spring and up the grand stair to Mayor Cox.
+S.node('SpiritTrail', type_='Node3D', props={'script': scr('spirit_trail'), 'points': Raw('PackedVector3Array(%s)' % ', '.join(
+    '%g, %g, %g' % p for p in [(0, UP, 62), (0, UP, RAMP[1]), (0, 0, RAMP[2]), (0, 0, GRAND[1]), (0, UP, GRAND[2]), (0, UP, -43)]))})
+# The dust over the dry spring (DustPlume), seen from the Outskirts and Chesburg too: its
+# column there stands where this one would, the town's gate meeting the Outskirts' (both at
+# the canyon), i.e. this level's (x, y, z) is the Outskirts' (x + 5, y - 11, z - 335.5).
+S.node('DustPlume', type_='Node3D', groups=['no_vista'], props={'transform': xf((0, 20, 0)), 'script': scr('dust_plume')})
+
 # ------------------------------------------------------------------ ambience
 S.node('CloudShadows', type_='Node3D', props={'transform': xf((0, 0, -5)), 'script': scr('cloud_shadows'), 'height': 48.0, 'drift_area': vec2(140, 160), 'blob_count': 10})
 MOTES = scr('ambient_motes')
