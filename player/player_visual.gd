@@ -32,6 +32,7 @@ const ANIM_POUND := &"ground_pound"
 const ANIM_POUND_LAND := &"ground_pound_land"   ## held recovery pose after the slam impacts
 const ANIM_CROUCH_IDLE := &"crouch_idle"
 const ANIM_CROUCH_WALK := &"crouch_walk"
+const ANIM_SIT := &"Sit"   ## resting on a Seat (bench/log) — see world/seat.gd
 const ANIM_ROLL_COLLISION := &"roll_collision"   ## bonking into a wall, grounded or airborne
 const ANIM_SLIDE := &"slide"                     ## brief reaction to a sharp direction change
 const ANIM_SIDE_JUMP := &"side_jump"             ## Mario 64-style skid-turn trick jump
@@ -185,7 +186,7 @@ var _squash_tween: Tween
 ## ground_pound, ...) is meant to play exactly once and hold its last frame.
 const LOOPING_ANIMS := [ANIM_IDLE, ANIM_RUN, ANIM_ROLL, ANIM_CROUCH_IDLE, ANIM_CROUCH_WALK, ANIM_FALLING,
 	ANIM_CLIMB_IDLE, ANIM_CLIMB_UP, ANIM_CLIMB_DOWN, ANIM_CLIMB_LEFT, ANIM_CLIMB_RIGHT,
-	ANIM_SWIM, ANIM_SWIM_IDLE, ANIM_SWIM_VERTICAL, ANIM_FISH_WAIT, ANIM_FISH_REEL]
+	ANIM_SWIM, ANIM_SWIM_IDLE, ANIM_SWIM_VERTICAL, ANIM_FISH_WAIT, ANIM_FISH_REEL, ANIM_SIT]
 
 func _ready() -> void:
 	_model = MODEL_SCENE.instantiate()

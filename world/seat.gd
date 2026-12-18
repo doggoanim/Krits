@@ -75,7 +75,7 @@ func _sit() -> void:
 	player.global_position = global_position + global_basis.y * sit_height
 	player.face(global_basis.z)
 	player.velocity = Vector3.ZERO
-	player.visual.play(PlayerVisual.ANIM_CROUCH_IDLE)
+	player.visual.play(PlayerVisual.ANIM_SIT)
 	WorldClock.rest_scale = rest_time_scale
 	Events.player_hurt.connect(_on_hurt)
 	Events.notice.emit("Resting... press Jump to get up")
