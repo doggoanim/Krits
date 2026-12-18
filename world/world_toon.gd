@@ -10,12 +10,15 @@ extends RefCounted
 ##  - anything already using a ShaderMaterial (water, wind-swayed foliage, sky)
 ##  - shadow-only meshes (cloud shadows)
 ##  - transparent/blended, unshaded, emissive (glowing windows, crystals) and
-##    triplanar materials
+##    triplanar materials — unless a world-triplanar material opts in with the
+##    meta TOON_TRIPLANAR_META (the well's stone blocks): it then keeps sampling
+##    by world position, in the toon shader's world_triplanar mode
 ##  - meshes in the NO_TOON_GROUP, or with a surface override already set
 
 const TOON_SHADER: Shader = preload("res://shading/toon.gdshader")
 const TOON_SHADER_2SIDED: Shader = preload("res://shading/toon_double_sided.gdshader")
 const NO_TOON_GROUP := &"no_toon"   ## add a mesh (or a parent of meshes) to this group to opt out
+const TOON_TRIPLANAR_META := &"toon_triplanar"   ## on a world-triplanar BaseMaterial3D: convert it too
 
 ## Shared per source material: a house with 40 identical planks gets one toon
 ## material, not 40 — which also keeps the draw-call batching intact.
@@ -48,7 +51,9 @@ static func _is_opted_out(n: Node) -> bool:
 	return false
 
 static func _convertible(m: BaseMaterial3D) -> bool:
-	if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or m.emission_enabled or m.uv1_triplanar:
+	if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or m.emission_enabled:
+		return false
+	if m.uv1_triplanar and not (m.uv1_world_triplanar and m.get_meta(TOON_TRIPLANAR_META, false)):
 		return false
 	if m.cull_mode == BaseMaterial3D.CULL_FRONT:
 		return false
@@ -64,6 +69,7 @@ static func _make_toon(src: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter(&"use_vertex_color", src.vertex_color_use_as_albedo)
 	mat.set_shader_parameter(&"uv_scale", Vector2(src.uv1_scale.x, src.uv1_scale.y))
 	mat.set_shader_parameter(&"uv_offset", Vector2(src.uv1_offset.x, src.uv1_offset.y))
+	mat.set_shader_parameter(&"world_triplanar", src.uv1_triplanar)
 	if src.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 		mat.set_shader_parameter(&"alpha_scissor_threshold", src.alpha_scissor_threshold)
 	return mat

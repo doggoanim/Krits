@@ -48,6 +48,10 @@ uniform float texture_flatten : hint_range(0.0, 1.0) = 0.0;   // evens out brigh
 
 uniform vec2 uv_scale = vec2(1.0);   // StandardMaterial3D uv1_scale/offset, carried over for world props (see world/world_toon.gd)
 uniform vec2 uv_offset = vec2(0.0);
+// Sample by world position instead of the mesh's UVs (blocky level geometry stretched to any size,
+// see world/world_toon.gd): each face takes the texture flat along its main axis, and uv_scale is
+// then repeats per metre.
+uniform bool world_triplanar = false;
 uniform float alpha_scissor_threshold : hint_range(0.0, 1.0) = 0.0;   // 0 = opaque, never discards; raise it only for an actual cutout texture
 
 
@@ -67,7 +71,13 @@ global uniform vec4 level_tint : source_color;
 global uniform float level_tint_amount;
 
 void fragment() {
-	vec4 tex = texture(albedo_texture, UV * uv_scale + uv_offset);
+	vec2 uv = UV;
+	if (world_triplanar) {
+		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 wn = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		uv = (wn.x >= wn.y && wn.x >= wn.z) ? vec2(wp.z, -wp.y) : (wn.y >= wn.z ? wp.xz : vec2(wp.x, -wp.y));
+	}
+	vec4 tex = texture(albedo_texture, uv * uv_scale + uv_offset);
 	// Flatten: pull each texel's brightness toward mid-grey while keeping its hue,
 	// so baked-in highlights stop reading as glossy plastic under the banded light.
 	float tex_lum = max(dot(tex.rgb, vec3(0.299, 0.587, 0.114)), 0.04);

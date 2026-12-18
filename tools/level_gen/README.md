@@ -74,6 +74,19 @@ reach as they're placed (an assert fails the run). With `GATEWOOD_TESTS=<file>` 
 also writes every jump (the Hollow's, and the stumps up the maze's raised cell) as JSON, for a
 harness to play with the real player, as `ROUTE_TESTS` does for the valley's climbs.
 
+## The well
+
+`well.py` → `world/well.tscn`, the first dungeon (it replaced the hand-built Cyclops version).
+Its docstring walks the route room by room: three acts that teach one move at a time (a safe
+place to try it, then a room that needs it), the sword, cracked stone to break, a gauntlet that
+chains every move, the Water Spirits and a barred gate back to the landing. Rooms are sealed
+stone shells (`Well.room`) with doorways cut through both walls of neighbouring rooms
+(`Well.door`); the script asserts that no two rooms overlap and checks every jump against
+`route.py`'s reach. With `WELL_TESTS=<file>` it writes the jumps out as JSON for a harness to
+play with the real player, like the others. The blocks use world-triplanar materials that the
+toon pass converts too (`world/world_toon.gd`'s `toon_triplanar` meta), so any size of block
+keeps the stone's scale. It has no hand-edit list yet: rerunning it overwrites editor changes.
+
 ## Passages
 
 `passages.py` encloses the way between the Outskirts' landmarks: `outskirts.py` makes one
