@@ -438,8 +438,10 @@ iris wipe as a door):
   range's cliffs (beaches, stairs and ladders down, Heron Isle, a ferry to Tower Isle and its
   19 m ruin, a path of stone pillars, fishing `lake`). South of it the hills (y 4: camp, crag),
   then the dry plains (y 0): a ruined watchtower, a rock arch over the road, an old fort (walk
-  the walls, ladders up the corner towers) and three mesas joined by plank bridges, the last
-  with a lift. Down into the sand basin (y -3): dunes, cacti, an oasis pool with palms, the
+  the walls, ladders up the corner towers) and two mesas joined by a plank bridge. Down into
+  the sand basin (y -3), walled off from the plains by a sandstone rim too tall to get over
+  from either side, so the road down the Sandgate's ramp is the only way in or out (the canyon
+  to the desert is beyond it): dunes, cacti, an oasis pool with palms, a third mesa with a lift, the
   hoodoo forest (hop up twelve pillars to the Needle) and the great arch over the road (ledges
   up its west leg), ending at a canyon pass into the desert.
   Between the landmarks the way is enclosed (`tools/level_gen/passages.py`): banks of rock and

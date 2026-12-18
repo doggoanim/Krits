@@ -106,8 +106,7 @@ R_HILLS = (9.0, 10.0, -6.0, 4.0, 0.0, 6.0)
 R_HILLS_W = (-84.0, 10.0, -6.0, 4.0, 0.0, 6.0)
 R_HILLS_E = (66.0, 10.0, -6.0, 4.0, 0.0, 6.0)
 R_BASIN = (-8.0, -96.0, -110.0, 0.0, BASIN_Y, 6.0)
-R_BASIN_E = (66.0, -96.0, -110.0, 0.0, BASIN_Y, 6.0)
-RAMPS = [R_MEADOW, R_MEADOW_W, R_HILLS, R_HILLS_W, R_HILLS_E, R_BASIN, R_BASIN_E]
+RAMPS = [R_MEADOW, R_MEADOW_W, R_HILLS, R_HILLS_W, R_HILLS_E, R_BASIN]   # R_BASIN: the only way down into the basin (see the rim)
 
 
 def notch(r):
@@ -162,12 +161,12 @@ def tier_rects(edges, z_other, north_edge, holes=()):
 
 PLATEAU_N = pin(pin(edge_line(87.0, 11, XW, LAKE[0]), R_MEADOW[0], R_MEADOW[2]), R_MEADOW_W[0], R_MEADOW_W[2])
 HILLS_S = pin(pin(pin(edge_line(-3.0, 12, XW, LAKE[0]), R_HILLS[0], R_HILLS[2]), R_HILLS_W[0], R_HILLS_W[2]), R_HILLS_E[0], R_HILLS_E[2])
-PLAINS_S = pin(pin(edge_line(-110.0, 13, XW, XE, wobble=2.0), R_BASIN[0], R_BASIN[2]), R_BASIN_E[0], R_BASIN_E[2])
+PLAINS_S = pin(edge_line(-110.0, 13, XW, XE, wobble=2.0), R_BASIN[0], R_BASIN[2])
 
 T_MEADOW = subtract(subtract(subtract([(XW, XE, 60.0, 272.0)], HILL_OF_CHESBURG), LAKE_CUT), CHESBURG_FLOOR)
 T_PLATEAU = tier_rects(PLATEAU_N, GORGE[1], True, [notch(R_MEADOW), notch(R_MEADOW_W)])
 T_HILLS = tier_rects(HILLS_S, GORGE[0], False, [notch(R_HILLS), notch(R_HILLS_W), notch(R_HILLS_E)])
-T_PLAINS = subtract(tier_rects(PLAINS_S, 12.0, False, [notch(R_BASIN), notch(R_BASIN_E)]), LAKE_CUT)
+T_PLAINS = subtract(tier_rects(PLAINS_S, 12.0, False, [notch(R_BASIN)]), LAKE_CUT)
 T_BASIN = subtract([(XW, XE, S_END, -100.0)], POOL)
 
 # ================================================================== level-wide nodes
@@ -624,7 +623,7 @@ K.block(K.NC_ROCK, fx0 + 1, fx1 - 1, 0.0, 0.11, fz0 + 1, fz1 - 1, parent=FT, nam
 K.chest('ChestFort', fx1 - 1.4, TOWER_H + 0.2, fz0 + 1.4, -45, 'outskirts_fort_chest', 'shield_restore')
 F.reserve(fx0 - 2, fx1 + 2, fz0 - 2, fz1 + 2)
 
-# the mesas east of the fort, joined by plank bridges; the last one has a lift
+# the mesas east of the fort, the first two joined by a plank bridge; the third, down in the basin, has a lift
 MA = (76.0, 98.0, -70.0, -46.0, 10.0)
 MB = (110.0, 134.0, -96.0, -74.0, 15.0)
 MC = (112.0, 142.0, -150.0, -124.0, 22.0)
@@ -642,7 +641,6 @@ for i, (zz, top) in enumerate([(-50.0, 1.8), (-54.5, 3.6), (-59.0, 5.4), (-63.5,
     K.box(STONE, MA[0] - 1.2, zz, 2.8, 2.8, top - 0.6, top, parent=LF, name='MesaLedge')
 F.reserve(MA[0] - 4, MA[0], MA[2], MA[3])
 K.plank_bridge((MA[1] - 0.5, MA[4], -66.0), (MB[0] + 0.5, MB[4], -78.0), width=2.0, parent=LF)
-K.plank_bridge((122.0, MB[4], MB[2] + 0.5), (127.0, MC[4], MC[3] - 0.5), width=2.0, parent=LF)
 K.mover(MC[0] - 1.5 - 0.15, BASIN_Y + 0.3, -137.0, (0.0, MC[4] - BASIN_Y - 0.3, 0.0), period=14.0, pause=2.0, parent=LF, name='MesaLift')
 K.chest('ChestMesa', 90.0, MA[4] + 0.2, -58.0, -90, 'outskirts_mesa_chest', 'shield_salve', 2)
 K.chest('ChestHighMesa', 130.0, MC[4] + 0.2, -140.0, -90, 'outskirts_high_mesa_chest', 'spirit_elixir')
@@ -847,7 +845,13 @@ for (x, z, nx, nz, tx, tz) in R.stations(far, R.loop_sign(far[:-1]), (55, 75), r
         put_group(pk, BG, 'FarPeak', body, cap, snow + 40, collide=False)
 for (x0, x1, z0, z1) in subtract([(-600.0, 600.0, -640.0, 600.0)], CHESBURG_FLOOR):   # Chesburg has its own ground
     S.node('FarGround', BG, instance=K.NC_GRASS, props={'transform': box_xf(((x0 + x1) / 2, -8.0, (z0 + z1) / 2), (x1 - x0, 2.0, z1 - z0))})
-R.invisible_wall(K, R.offset_loop([(48.0, GW.Z_NORTH), (-48.0, GW.Z_NORTH)] + RANGE_LINE, 28.0), 700.0, 'Bounds')   # round the valley and the Gatewood
+# The last word on where the level ends: 28 m out behind the range, and round the north end of
+# Chesburg's hill. Points pushed out from the range's first and last stretches land inside the
+# hill (the corner where range and hill meet bends the other way), so those are left out and the
+# loop goes straight on round the hill's north end instead.
+BOUNDS = [(52.0, GW.Z_NORTH + 28.0), (-52.0, GW.Z_NORTH + 28.0)] + \
+    [(x, z) for (x, z) in R.offset_loop(VALLEY, 28.0)[2:] if not (abs(x) < 50.0 and z > HILL_OF_CHESBURG[2])]
+R.invisible_wall(K, BOUNDS, 700.0, 'Bounds')
 F.reserve_outside(VALLEY)
 print('range: %d peaks, %d foothills' % (count, foot))
 
@@ -869,6 +873,37 @@ PASS.build('Sandgate', [(4, -66), (2, -70), (-8, -86), (-8, -95.6), (-8, -110.4)
 PASS.build('DryWash', [(-6, -136), (-6, -140), (0, -170), (4, -196)], 7.0, 'wash')
 PASS.build('BoulderGully', [(-84, -10), (-84, -20), (-90, -36), (-122, -50), (-136, -55)], 6.0, 'cut')
 PASS.report()
+
+# ================================================================== the basin's rim: one way in and out of it
+# The basin (and the canyon to the desert beyond it) is closed off from the plains by a rim of
+# sandstone along the plains' south edge, too tall to get onto from either side (well over a
+# pound jump from the plains, the basin, or the high mesa's top), with one gap: the Sandgate's
+# ramp. Each piece of the edge gets a block of rim standing across it, overlapping its
+# neighbours; a few carry a crag on top. Blocks that would crowd a climbing route are left out
+# (reported: each would be a way through).
+RIM = 'Terrain/Landforms/Rim'
+K.group(RIM)
+rr_rim = random.Random(515)
+RIM_GAP = (notch(R_BASIN)[0] - 0.6, notch(R_BASIN)[1] + 0.6)   # the Sandgate's ramp
+RIM_HIGH = (MC[0] - 25.0, MC[1] + 25.0)    # near the high mesa (top 22 m): taller than it by a long way
+rim_holes = []
+for (ex0, ex1, ez) in PLAINS_S:
+    parts = [(ex0 - 1.5, ex1 + 1.5)]
+    if ex1 + 1.5 > RIM_GAP[0] and ex0 - 1.5 < RIM_GAP[1]:   # cut round the gap
+        parts = [(a, b) for (a, b) in ((ex0 - 1.5, RIM_GAP[0]), (RIM_GAP[1], ex1 + 1.5)) if b - a > 0.5]
+    for (a, b) in parts:
+        top = rr_rim.uniform(30.0, 34.0) if b > RIM_HIGH[0] and a < RIM_HIGH[1] else rr_rim.uniform(18.0, 26.0)
+        blk = R.Block((a + b) / 2, ez - 2.5, b - a, 13.0, BASIN_Y - 1.0, top, 0.0)
+        if not clear_of_routes(R.Group([blk]), 2.0):
+            rim_holes.append(((a + b) / 2, ez))
+            continue
+        K.layer(STONE, SAND, blk.cx, blk.cz, blk.sx, blk.sz, blk.y0, top, parent=RIM, name='Rim')
+        F.reserve_box(blk.cx, blk.cz, blk.sx + 2.0, blk.sz + 2.0)
+        if b - a > 8.0 and rr_rim.random() < 0.35:
+            w, d = (b - a) * rr_rim.uniform(0.35, 0.6), rr_rim.uniform(5.0, 8.0)
+            K.layer(STONE, SAND, blk.cx + rr_rim.uniform(-0.2, 0.2) * (b - a), blk.cz + rr_rim.uniform(-2.0, 2.0), w, d, top - 0.5,
+                    top + rr_rim.uniform(3.0, 8.0), yaw=rr_rim.uniform(-20, 20), parent=RIM, name='RimCrag')
+print('rim: %d holes left for climbing routes%s' % (len(rim_holes), (' at ' + str(rim_holes)) if rim_holes else ''))
 
 # ================================================================== patches of colour on the ground
 for i in range(240):
@@ -1217,6 +1252,8 @@ for (nm, pos, size) in [('Fireflies', ((XW + LX0) / 2, RIVER_Y + 2.0, GZ), (LX0 
 S.node('WindLines', 'Scatter', type_='GPUParticles3D', props={'transform': xf((0, 3, -20)), 'fixed_fps': 12, 'script': K.scr('wind_lines'),
        'area_size': vec3(480, 90, 520), 'line_thickness': 0.08, 'trail_fraction': 1.0})
 
+import outskirts_edits   # what was changed by hand in the editor (see there)
+outskirts_edits.apply(S, Raw)
 S.write(OUT)
 print('wrote', OUT, len(S.nodes), 'nodes')
 if os.environ.get('GATEWOOD_TESTS'):   # the Hollow's jumps, for the harness to play
