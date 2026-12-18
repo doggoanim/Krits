@@ -179,7 +179,10 @@ toward the new direction.
 			 outside a circular hole and fully transparent inside it, and the script just animates that
 			 hole's radius down to a point and back out, rather than a decorative shape floating on an
 			 already-opaque screen — built by UiRoot and driven entirely by Main's Door-swap handler, see
-			 world/door.gd). Static layout for all
+			 world/door.gd). It also loads: doors and gates send Main the next level's path, which
+			 LoadingScreen loads on a thread while the iris closes, and while it's shut and loading a
+			 spinner turns in the bottom-right corner (its picture is LoadingScreen's `spinner_texture`;
+			 without one it draws a plain ring). Static layout for all
 			 of these lives in their matching .tscn (hud.tscn,
 			 main_menu.tscn, menu_base.tscn + travel_menu.tscn/pause_menu.tscn inheriting it,
 			 screen_transition.tscn, loading_screen.tscn) — open any of them in the editor to move/resize things;
@@ -553,6 +556,27 @@ Procedural props are built from many little `HouseParts` / `PlayProps` meshes, a
 
 ### Draw distance and shadow budget
 `DrawDistance.apply(level)` (`world/draw_distance.gd`) runs on every level Main loads. Small things stop drawing past a distance that grows with their size (under 0.5 m: 35 m, under 1.5 m: 60 m, under 4 m: 110 m, bigger: always), and parts under 0.25 m cast no sun shadow. An instanced scene (a house model, an NPC) is sized as one object, so its pieces never vanish separately. Placed props (instanced scenes: trees, carts) also stop at 180 m under 12 m (`PROP_TIERS`), except terrain under a `TerrainBatch` root. Opt a node out with the meta `always_draw`, or give it its own visibility range. The KillerFish's body hides and stops posing beyond 45 m (`EldritchBody.AWAKE_DISTANCE`). Smashables and stomp zones only run their per-frame check while the player is inside their area. Graphics settings have a Shadow Quality option (Low: 2 cascades, Medium: 4 unblended, High: 4 blended, the default). Procedural spheres, capsules and tori set low segment counts (`HouseParts.sphere_mesh()`); Godot's defaults are thousands of triangles each.
+
+### Loading a level without freezing
+Main swaps a level in over several frames, behind the loading screen, so its spinner keeps
+turning: the old level is freed a frame on its own; the new one is added with `BuildQueue.active`
+on, so the code-built props (`DesertPlant`s, `TownGate`s, `PlayProp`s, `FoliageWind` setup) queue
+their builds instead of making them on the spot, and `BuildQueue.drain()` runs them a slice of
+milliseconds a frame; then the passes over the whole level (DrawDistance, the toon swap,
+TerrainBatch, Occluders) get a frame each. Desert plants also share their shapes: 8 per kind,
+built once and copied at each plant's own size (in the game, not the editor). A new code-built
+prop that's slow to build should hand its `_ready` build to `BuildQueue.defer_or_run()`.
+
+### Occlusion culling
+`Occluders.apply(level)` (`world/occluders.gd`, run by Main after TerrainBatch) turns every solid
+terrain cube big enough to hide something (2 m thick and 4 m across or more: cliffs, ridges, the
+Gatewood's walls, floor slabs) into a box in an `ArrayOccluder3D`, one per 128 m patch, so
+anything wholly behind rock isn't drawn (project setting
+`rendering/occlusion_culling/use_occlusion_culling` is on). Cubes under a script or a physics body
+(they may move) are left out, as is anything with the meta `no_occlude`. In the Gatewood's arrival
+yard it takes the frame from about 1,100 objects / 1.35 M triangles to about 90 / 70 k. Grass and
+flower tufts (FoliageWind) don't cast sun shadows: the shadow pass would draw every one of them
+again for a smudge nobody sees.
 
 ### Batched terrain
 Generated levels are built from hundreds of copies of the same few terrain cubes. `TerrainBatch.apply(level)` (`world/terrain_batch.gd`, run by Main on every level after the toon materials) turns the copies of one cube under a node in the `batch_terrain` group into one `MultiMeshInstance3D` per 128 m patch: same look, same collision (the originals stay, hidden), far fewer draw calls (the Outskirts' Terrain node is in the group). Pieces with their own draw distance and lone copies are left alone. A mesh that moves on its own opts out with the meta `no_batch` (a `CrumblingLedge`'s cube does). Don't put anything else that moves or toggles its visibility under such a node (`Updraft`s and `MovingPlatform`s are fine: they're not cubes).

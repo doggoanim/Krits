@@ -108,7 +108,7 @@ var _last_step := -1
 var _notice_left := 0.0
 
 func _ready() -> void:
-	_rebuild()
+	BuildQueue.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
 
 func _queue_rebuild() -> void:
 	if _rebuild_queued or not is_inside_tree():

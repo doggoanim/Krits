@@ -36,10 +36,10 @@ signal fast_travel_requested(id: StringName)
 signal story_flag_changed(flag: StringName, value: Variant)
 signal quests_changed   ## the quest log re-checked — a quest started, progressed or finished (the Quests tab redraws)
 signal quest_completed(id: StringName)
-## A Door was used — Main swaps the active level for `level_scene` and places
-## the player at whichever Spawnpoint/DoorSpawn inside it has `spawn_id`,
-## behind LoadingScreen's cartoon iris-pulse. See world/door.gd.
-signal level_travel_requested(level_scene: PackedScene, spawn_id: StringName)
+## A Door was used — Main loads the level at `level_path` (on a thread, behind
+## LoadingScreen's iris and spinner), swaps it in for the active one and places the
+## player at whichever Spawnpoint/DoorSpawn inside it has `spawn_id`. See world/door.gd.
+signal level_travel_requested(level_path: String, spawn_id: StringName)
 
 # Dialogue
 signal dialogue_started

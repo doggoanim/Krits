@@ -21,4 +21,4 @@ func _can_interact() -> bool:
 		and not Game.in_combat
 
 func _interact() -> void:
-	Events.level_travel_requested.emit(load(target_level) as PackedScene, target_spawn_id)
+	Events.level_travel_requested.emit(target_level, target_spawn_id)   # Main loads it behind the loading screen

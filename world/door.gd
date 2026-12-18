@@ -75,4 +75,4 @@ func _interact() -> void:
 		return
 	if sets_flag != &"":
 		Game.set_flag(sets_flag)
-	Events.level_travel_requested.emit(load(target_level) as PackedScene, target_spawn_id)
+	Events.level_travel_requested.emit(target_level, target_spawn_id)   # Main loads it behind the loading screen

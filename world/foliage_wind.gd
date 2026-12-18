@@ -88,12 +88,18 @@ var _sleep_check := randf() * SLEEP_CHECK   ## staggered, so they don't all chec
 var _asleep := false
 
 func _ready() -> void:
+	set_process(false)
+	BuildQueue.defer_or_run(_setup)   # spread over frames while a level loads (see BuildQueue)
+
+func _setup() -> void:
 	var parent := get_parent()
 	if parent:
 		_apply_recursive(parent)
 	_anchor = parent as Node3D
 	if react_to_steps and _anchor != null:
 		_detect_kind()
+	if kind == Kind.GRASS or kind == Kind.FLOWER:
+		_no_sun_shadow(_anchor)   # a tuft's shadow is a smudge nobody sees, for a second draw of every tuft
 	# The sway and the gusts run in the shader on their own. Only bushes need a script tick:
 	# a passing gust (sampled here too) makes them shiver and rustle, and a shake decays.
 	set_process(kind == Kind.BUSH and _anchor != null)
@@ -207,6 +213,12 @@ func _local_box(n: Node3D) -> AABB:
 		box = b if first else box.merge(b)
 		first = false
 	return box
+
+func _no_sun_shadow(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_no_sun_shadow(c)
 
 func _apply_recursive(n: Node) -> void:
 	if n is MeshInstance3D:

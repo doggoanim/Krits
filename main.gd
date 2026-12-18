@@ -115,6 +115,7 @@ func _ready() -> void:
 	DrawDistance.apply(level)   # small things stop drawing far away (see DrawDistance)
 	_apply_level_lighting(level)
 	TerrainBatch.apply(level)   # copies of the same terrain cube drawn in one go (see TerrainBatch)
+	Occluders.apply(level)   # what's hidden behind the rock isn't drawn (see Occluders)
 	_apply_level_music(level)
 
 	_bell = BellCall.new()
@@ -228,9 +229,11 @@ func _go_to_spawn(id: StringName) -> void:
 			return
 	var path := Game.level_of_spawn(id)
 	if not path.is_empty() and (level == null or path != level.scene_file_path):
-		_swap_level(load(path) as PackedScene, id)
-	else:
-		_travel_to(id)
+		var scene := await LoadingScreen.instance.load_scene(path)   # on a thread, the spinner turning
+		if scene != null:
+			await _swap_level(scene, id)
+			return
+	_travel_to(id)
 
 func _travel_to(id: StringName) -> void:
 	for n in get_tree().get_nodes_in_group(&"spawnpoints"):
@@ -245,19 +248,24 @@ func _travel_to(id: StringName) -> void:
 func _on_fast_travel_requested(id: StringName) -> void:
 	Game.input_locked = true
 	player.enter_cinematic()
-	await LoadingScreen.instance.run(func(): _go_to_spawn(id))
+	await LoadingScreen.instance.run(func(): await _go_to_spawn(id))
 	Game.input_locked = false
 
 ## A Door was used (see world/door.gd/Events.level_travel_requested). Freezes
-## the player and locks input for the whole swap, then hands the actual work
-## to LoadingScreen so it happens hidden behind the cover rather than visibly
-## mid-frame — see _swap_level().
-func _on_level_travel_requested(next_level: PackedScene, spawn_id: StringName) -> void:
-	if next_level == null:
+## the player and locks input for the whole swap, starts loading the next level
+## on a thread at once (so it loads while the iris closes), then hands the swap
+## to LoadingScreen so it happens hidden behind the cover — see _swap_level().
+func _on_level_travel_requested(level_path: String, spawn_id: StringName) -> void:
+	if level_path.is_empty() or not ResourceLoader.exists(level_path):
+		push_error("Main: no level at '%s'" % level_path)
 		return
 	Game.input_locked = true
 	player.enter_cinematic()
-	await LoadingScreen.instance.run(func(): _swap_level(next_level, spawn_id))
+	LoadingScreen.instance.start_loading(level_path)
+	await LoadingScreen.instance.run(func():
+		var next_level := await LoadingScreen.instance.load_scene(level_path)
+		if next_level != null:
+			await _swap_level(next_level, spawn_id))
 	Game.input_locked = false
 
 ## Frees the current level, instantiates `next_level` in its place, and
@@ -269,11 +277,22 @@ func _on_level_travel_requested(next_level: PackedScene, spawn_id: StringName) -
 func _swap_level(next_level: PackedScene, spawn_id: StringName) -> void:
 	if level:
 		level.queue_free()   # deferred — see _find_spawn_in()'s doc comment for why that matters here
+		await get_tree().process_frame   # the old level goes in a frame of its own, not on top of building the new one
 	level = next_level.instantiate()
+	BuildQueue.active = true   # its procedural builders wait, then build a slice a frame (the spinner keeps turning)
 	add_child(level)
+	BuildQueue.active = false
+	var arrival: Variant = _find_spawn_in(level, spawn_id)   # stand there already while the rest is set up
+	player.teleport(arrival if arrival != null else level.global_position)
+	await BuildQueue.drain(get_tree())
+	# the passes over the whole level, a frame each, so no one frame holds the loading screen still for long
 	DrawDistance.apply(level)
+	await get_tree().process_frame
 	_apply_level_lighting(level)
+	await get_tree().process_frame
 	TerrainBatch.apply(level)
+	await get_tree().process_frame
+	Occluders.apply(level)   # what's hidden behind the rock isn't drawn
 	_apply_level_music(level)
 	_bell.set_indoors(level.is_in_group(INTERIOR_GROUP))
 	encounters.setup(player, level)
@@ -372,7 +391,7 @@ func _respawn_after_death() -> void:
 		_gold_lost = Game.stats.lose_gold(PlayerStats.DEATH_GOLD_LOSS)
 		Game.stats.full_heal()
 		if not _respawn_in_dungeon():
-			_go_to_spawn(Game.last_spawn if Game.last_spawn != &"" else &"start")
+			await _go_to_spawn(Game.last_spawn if Game.last_spawn != &"" else &"start")
 		Music.force_muffle = false
 		Music.warped = false)
 	Game.input_locked = false

@@ -25,7 +25,7 @@ const BODY := {Kind.POT: Vector2(0.3, 0.7), Kind.CRATE: Vector2(0.37, 0.72), Kin
 var _visual: Node3D
 
 func _ready() -> void:
-	_rebuild()
+	BuildQueue.defer_or_run(_rebuild)   # spread over frames while a level loads (see BuildQueue)
 
 func _rebuild() -> void:
 	if not is_inside_tree():

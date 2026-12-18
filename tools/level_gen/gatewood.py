@@ -491,9 +491,8 @@ class Gatewood:
                 if (c, r) == getattr(self, 'raised', None):
                     continue
                 cx, cz = self.cell_xz(c, r)
-                for _ in range(2):
-                    a = rng.uniform(0, math.tau)
-                    self.clump(A['grass'], cx + math.cos(a) * 2.4, cz + math.sin(a) * 2.4, 0.0, rng.randint(3, 6), 1.1, (0.9, 1.3), sy=(1.6, 2.6))
+                a = rng.uniform(0, math.tau)   # one clump a cell: the tufts are heavy (thousands of vertices each)
+                self.clump(A['grass'], cx + math.cos(a) * 2.4, cz + math.sin(a) * 2.4, 0.0, rng.randint(2, 4), 1.1, (0.9, 1.3), sy=(1.6, 2.6))
                 if rng.random() < 0.35:
                     fi = rng.randrange(len(A['flowers']))
                     self.clump([A['flowers'][fi]], cx + rng.uniform(-2, 2), cz + rng.uniform(-2, 2), 0.0, rng.randint(3, 5), 0.8, (0.9, 1.2),
@@ -529,10 +528,10 @@ class Gatewood:
             self.tree(x, z, 0.0, rng.uniform(1.0, 1.3))
         for z in range(146, 228, 9):
             self.bush(rng.choice((33.2, 38.8)), z + rng.uniform(-2, 2), 0.0, rng.uniform(0.9, 1.3))
-        for (x0, x1, z0, z1, n) in ((YARD_N[0] + 2, YARD_N[1] - 2, YARD_N[2] + 1, YARD_N[3] - 1, 14), (YARD_S[0] + 1, YARD_S[1] - 1, YARD_S[2] + 1, YARD_S[3] - 1, 10),
-                                    (LANE[0] + 0.6, LANE[1] - 0.6, LANE[2] + 3, LANE[3], 12)):
+        for (x0, x1, z0, z1, n) in ((YARD_N[0] + 2, YARD_N[1] - 2, YARD_N[2] + 1, YARD_N[3] - 1, 7), (YARD_S[0] + 1, YARD_S[1] - 1, YARD_S[2] + 1, YARD_S[3] - 1, 5),
+                                    (LANE[0] + 0.6, LANE[1] - 0.6, LANE[2] + 3, LANE[3], 6)):
             for _ in range(n):
-                self.clump(A['grass'], rng.uniform(x0, x1), rng.uniform(z0, z1), 0.0, rng.randint(3, 6), 1.2, (0.9, 1.3), sy=(1.6, 2.6))
+                self.clump(A['grass'], rng.uniform(x0, x1), rng.uniform(z0, z1), 0.0, rng.randint(2, 4), 1.2, (0.9, 1.3), sy=(1.6, 2.6))
 
     def ambience(self):
         """Leaves drifting down in the maze (under the level's Scatter node, made after build())."""

@@ -57,5 +57,5 @@ func _on_body_entered(body: Node3D) -> void:
 			Events.notice.emit(blocked_text)
 		return
 	_used = true
-	Events.level_travel_requested.emit(load(target_level) as PackedScene, target_spawn_id)
+	Events.level_travel_requested.emit(target_level, target_spawn_id)   # Main loads it behind the loading screen
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: _used = false)

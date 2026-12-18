@@ -42,4 +42,4 @@ func _on_body_entered(body: Node3D) -> void:
 		_busy = false              # the death sequence takes over
 		return
 	Game.arrival_velocity = launch_velocity
-	Events.level_travel_requested.emit(load(target_level) as PackedScene, target_spawn_id)
+	Events.level_travel_requested.emit(target_level, target_spawn_id)   # Main loads it behind the loading screen
