@@ -43,7 +43,7 @@
 [ext_resource type="PackedScene" uid="uid://cdviygxdsjeil" path="res://assets/world/fence.glb" id="41_fence"]
 [ext_resource type="PackedScene" uid="uid://3qh41uwbj8kg" path="res://world/water/water.tscn" id="42_water"]
 [ext_resource type="Script" uid="uid://dnqb1fevwjobc" path="res://world/level_environment.gd" id="43_level_environment"]
-[ext_resource type="Resource" path="res://world/outskirts_lighting.tres" id="44_outskirts_lighting"]
+[ext_resource type="Resource" uid="uid://dsjbpf0t62t6s" path="res://world/outskirts_lighting.tres" id="44_outskirts_lighting"]
 [ext_resource type="Script" uid="uid://jd44f5eu0hho" path="res://world/level_ambience.gd" id="45_level_ambience"]
 [ext_resource type="AudioStream" uid="uid://ci84xm6i6olb1" path="res://sounds/Ambience/grassland.ogg" id="46_grassland"]
 [ext_resource type="Script" uid="uid://w4i06xqwevvb" path="res://world/ambience_layers.gd" id="47_ambience_layers"]
