@@ -71,7 +71,7 @@ BANK_TOP = RIVER_Y + 0.55
 BASIN_Y = -3.0
 LAKE = (88.0, 236.0, -30.0, 76.0)        # x0, x1, z0, z1 of the lake (east of the gorge; its far end under the range)
 LAKE_CUT = (87.0, 236.0, -30.0, 76.0)    # cut from the tiers 1 m wider, so their faces stay apart
-HILL_OF_CHESBURG = (-52.0, 52.0, 118.0, 250.0)   # matches the Gatewood's cliffs (GW.RIM_OUT)
+HILL_OF_CHESBURG = (-48.0, 48.0, 118.0, 250.0)
 POOL = (41.0, 59.0, -178.0, -162.0)      # the oasis pool
 OX, OZ = 50.0, -170.0
 SNOW = 104.0                 # snow on flat and gentle rock above this height
@@ -849,8 +849,8 @@ for (x0, x1, z0, z1) in subtract([(-600.0, 600.0, -640.0, 600.0)], CHESBURG_FLOO
 # Chesburg's hill. Points pushed out from the range's first and last stretches land inside the
 # hill (the corner where range and hill meet bends the other way), so those are left out and the
 # loop goes straight on round the hill's north end instead.
-BOUNDS = [(56.0, GW.Z_NORTH + 28.0), (-56.0, GW.Z_NORTH + 28.0)] + \
-    [(x, z) for (x, z) in R.offset_loop(VALLEY, 28.0)[2:] if not (abs(x) < 54.0 and z > HILL_OF_CHESBURG[2])]
+BOUNDS = [(52.0, GW.Z_NORTH + 28.0), (-52.0, GW.Z_NORTH + 28.0)] + \
+    [(x, z) for (x, z) in R.offset_loop(VALLEY, 28.0)[2:] if not (abs(x) < 50.0 and z > HILL_OF_CHESBURG[2])]
 R.invisible_wall(K, BOUNDS, 700.0, 'Bounds')
 F.reserve_outside(VALLEY)
 print('range: %d peaks, %d foothills' % (count, foot))
