@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnvironmentConfig" format=3]
+[gd_resource type="Resource" script_class="EnvironmentConfig" format=3 uid="uid://dsjbpf0t62t6s"]
 
 [ext_resource type="CompressedTexture3D" uid="uid://dhupkpgmtg20t" path="res://assets/luts/pastry_wonderland_lut.png" id="1_q3pbs"]
 [ext_resource type="Script" uid="uid://d2qvr17ggn6bb" path="res://world/environment_config.gd" id="1_v032n"]

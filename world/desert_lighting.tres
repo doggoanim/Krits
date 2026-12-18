@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnvironmentConfig" format=3]
+[gd_resource type="Resource" script_class="EnvironmentConfig" format=3 uid="uid://c33svnpuv100q"]
 
-[ext_resource type="CompressedTexture3D" path="res://assets/luts/pastry_wonderland_lut.png" id="1_lut"]
-[ext_resource type="Script" path="res://world/environment_config.gd" id="1_cfg"]
-[ext_resource type="Shader" path="res://shading/sky_painted.gdshader" id="2_sky"]
+[ext_resource type="Script" uid="uid://d2qvr17ggn6bb" path="res://world/environment_config.gd" id="1_cfg"]
+[ext_resource type="CompressedTexture3D" uid="uid://dhupkpgmtg20t" path="res://assets/luts/pastry_wonderland_lut.png" id="1_lut"]
+[ext_resource type="Shader" uid="uid://vxehx522mref" path="res://shading/sky_painted.gdshader" id="2_sky"]
 
 [sub_resource type="FastNoiseLite" id="Noise_clouds"]
 noise_type = 3
@@ -28,7 +28,6 @@ haze_enabled = true
 haze_color = Color(0.98, 0.88, 0.72, 1)
 haze_density = 0.003
 lantern_boost = 0.3
-brightness = 0.85
 contrast = 1.12
 saturation = 1.0
 color_correction_lut = ExtResource("1_lut")
