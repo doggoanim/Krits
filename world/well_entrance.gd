@@ -11,6 +11,9 @@ extends Interactable
 @export var target_spawn_id: StringName = &"well_drop"
 ## Story flag that unlocks the well. Empty = always usable.
 @export var required_flag: StringName = &"water_quest_accepted"
+## Story flag set the first time the player goes down (WellCall stops calling, the
+## town's lines move on). Empty = none.
+@export var sets_flag: StringName = &"entered_well"
 
 func _can_interact() -> bool:
 	if target_level.is_empty() or player == null or player.dead:
@@ -21,4 +24,6 @@ func _can_interact() -> bool:
 		and not Game.in_combat
 
 func _interact() -> void:
+	if not sets_flag.is_empty():
+		Game.set_flag(sets_flag)
 	Events.level_travel_requested.emit(target_level, target_spawn_id)   # Main loads it behind the loading screen

@@ -12,6 +12,16 @@ extends RefCounted
 ##   - REACH objective: place a QuestTrigger with that `place_id`.
 ##   - COLLECT objective: just an item id + amount.
 
+## The main quest's prologue: the town bell starts calling for you the moment a new
+## game begins (BellCall sets `bell_calling`) and keeps on until you take the mayor's
+## errand, which finishes this and opens Water for the Desert in its place.
+static func answer_the_bell() -> QuestData:
+	var q := _make(&"answer_the_bell", true)
+	q.start_flag = &"bell_calling"
+	q.objectives = [QuestObjective.make(QuestObjective.Kind.FLAG, &"water_quest_accepted")]
+	_texts(q)
+	return q
+
 ## The main quest, part one: Mayor Arse sends you down Chesburg's well for water
 ## spirits, which you carry across the world to the desert town's mayor. The
 ## long road there is side content; this stays on the tracker until you arrive.
@@ -108,7 +118,7 @@ static func fenns_stew() -> QuestData:
 	return q
 
 static func all_quests() -> Array[QuestData]:
-	return [water_for_the_desert(), yules_ball(), goo_for_marta(), overgrown_ledges(), missing_cat(), fenns_stew()]
+	return [answer_the_bell(), water_for_the_desert(), yules_ball(), goo_for_marta(), overgrown_ledges(), missing_cat(), fenns_stew()]
 
 static func by_id(id: StringName) -> QuestData:
 	for q in all_quests():

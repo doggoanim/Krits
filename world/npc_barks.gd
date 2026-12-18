@@ -9,12 +9,28 @@ extends Node
 ##   morning=Line one | Line two          ("|" separates alternatives; one is picked at random)
 ##   day=...   evening=...   night=...    (WorldClock.period())
 ##   flag_cat_found=...                   (used instead while that story flag is set)
+##   story_water_quest_accepted=...       (the main story's current stage — see below)
 ##
 ## Flag lines win over time-of-day lines most of the time, so the town reacts to what you've
 ## done without repeating itself.
+##
+## Story lines follow the main story, one stage at a time: the FIRST story_<flag> key (in
+## file order) whose flag is set is the stage everyone is at, so list the latest stage first,
+## the same way a .dlg's @when lines go. While a stage has a line it takes the place of the
+## time-of-day line (flag lines still get their turn) and is said on every pass, not just by
+## `chance` — the townsfolk have news; an empty value means "nothing to say about it" and
+## the normal lines are used. Every NPC should list the same stages, so a later stage
+## with nothing to say still stops an earlier one's line going stale.
+##
+## When the story bell rings (BellCall), the nearest character with a story line who is in
+## earshot says it — the town points the way. See react_to_bell().
 
 const PATH := "res://data/barks.cfg"
 const FLAG_PREFIX := "flag_"
+const STORY_PREFIX := "story_"
+const GROUP := &"npc_barks"
+const BELL_EARSHOT := 16.0                  ## how far from the player a character can be to answer the bell
+const BELL_COOLDOWN := 18.0                 ## seconds before the same character answers the bell again
 
 @export var radius := 5.5                   ## how close the player must come to trigger a line
 @export var cooldown := 28.0                ## seconds before this character barks again
@@ -31,6 +47,7 @@ var _label: Label3D
 var _tween: Tween
 var _cool := 0.0
 var _inside := false
+var _bell_cool := 0.0   ## counts down after answering the bell (see react_to_bell)
 
 func _ready() -> void:
 	_owner_node = get_parent() as Node3D
@@ -38,6 +55,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_cool = randf_range(2.0, 8.0)   # not everyone speaks on the very first frame
+	add_to_group(GROUP)
 	_label = Label3D.new()
 	_label.name = "BarkLabel"
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -63,7 +81,7 @@ func _process(delta: float) -> void:
 		return
 	var close := player.global_position.distance_to(_owner_node.global_position) < radius
 	if close and not _inside and _cool <= 0.0 and _can_speak():
-		if randf() < chance:
+		if randf() < chance or not story_line(String(_owner_node.name)).is_empty():
 			_speak()
 		_cool = cooldown
 	_inside = close
@@ -98,7 +116,43 @@ func say(line: String) -> float:
 	_tween.tween_callback(func() -> void: _label.visible = false)
 	return stay + 0.75
 
-## A line for `who` right now (flags and time of day), or "" when the file has nothing.
+## The story bell just rang: the nearest character in earshot of the player who has a
+## story line says it. Called by BellCall.
+static func react_to_bell(tree: SceneTree) -> void:
+	var player := tree.get_first_node_in_group(&"player") as Node3D
+	if player == null:
+		return
+	var best: NpcBarks = null
+	var best_d := BELL_EARSHOT
+	for n in tree.get_nodes_in_group(GROUP):
+		var b := n as NpcBarks
+		if b == null or b._owner_node == null or b._bell_cool > 0.0 or not b._can_speak():
+			continue
+		if story_line(String(b._owner_node.name)).is_empty():
+			continue
+		var d := player.global_position.distance_to(b._owner_node.global_position)
+		if d < best_d:
+			best = b
+			best_d = d
+	if best != null:
+		best._bell_cool = BELL_COOLDOWN
+		best._cool = maxf(best._cool, best.cooldown * 0.5)   # don't repeat it the moment you walk up
+		best.say(_pick(story_line(String(best._owner_node.name))))
+
+func _physics_process(delta: float) -> void:
+	_bell_cool = maxf(_bell_cool - delta, 0.0)
+
+## The current story stage's line(s) for `who` ("a | b"), or "" when that stage has none.
+static func story_line(who: String) -> String:
+	var cfg := _load()
+	if not cfg.has_section(who):
+		return ""
+	for key in cfg.get_section_keys(who):
+		if key.begins_with(STORY_PREFIX) and Game.flag(StringName(key.substr(STORY_PREFIX.length()))):
+			return String(cfg.get_value(who, key)).strip_edges()
+	return ""
+
+## A line for `who` right now (story stage, flags and time of day), or "" when the file has nothing.
 static func pick_line(who: String) -> String:
 	var cfg := _load()
 	if not cfg.has_section(who):
@@ -107,15 +161,21 @@ static func pick_line(who: String) -> String:
 	for key in cfg.get_section_keys(who):
 		if key.begins_with(FLAG_PREFIX) and Game.flag(StringName(key.substr(FLAG_PREFIX.length()))):
 			flagged.append(String(cfg.get_value(who, key)))
-	var timed := String(cfg.get_value(who, String(WorldClock.period()), ""))
+	var timed := story_line(who)   # the story's news stands in for the time-of-day chatter
+	if timed.is_empty():
+		timed = String(cfg.get_value(who, String(WorldClock.period()), ""))
 	var source := ""
 	if not flagged.is_empty() and (timed.is_empty() or randf() < FLAG_PRIORITY):
 		source = flagged[randi() % flagged.size()]
 	else:
 		source = timed
-	if source.is_empty():
-		return ""
+	return _pick(source)
+
+## One of the "|"-separated alternatives in `source`, at random ("" for none).
+static func _pick(source: String) -> String:
 	var options := source.split("|", false)
+	if options.is_empty():
+		return ""
 	return options[randi() % options.size()].strip_edges()
 
 ## A line for being stomped on: the character's own `stomp` key, else the shared [Stomp] section.

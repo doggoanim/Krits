@@ -91,6 +91,8 @@
 [ext_resource type="Script" path="res://world/vista/vista_link.gd" id="vista_link"]
 [ext_resource type="Script" path="res://world/vista/vista_bounds.gd" id="vista_bounds"]
 [ext_resource type="Script" path="res://world/vista/vista_slot.gd" id="vista_slot"]
+[ext_resource type="Script" path="res://world/well_call.gd" id="well_call_script"]
+[ext_resource type="Script" path="res://world/tutorial_popup_trigger.gd" id="tutorial_trigger_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7dut"]
 albedo_color = Color(0.30980393, 0.72156864, 0.05882353, 1)
@@ -2530,6 +2532,18 @@ polygon = PackedVector2Array(-76, -140, 145, -140, 145, 140, -76, 140)
 [node name="Outskirts" type="Node3D" parent="Vistas"]
 script = ExtResource("vista_slot")
 vista = "res://world/vista/baked/outskirts_from_chesburg.scn"
+
+[node name="WellCall" type="Node3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4198782, 0.6, -5.3904057)
+script = ExtResource("well_call_script")
+
+[node name="TownJumpHint" type="Node3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.5, -2)
+script = ExtResource("tutorial_trigger_script")
+popup_id = &"town_jump"
+rows_text = "jump | | Jump"
+delay = 0.2
+size = Vector3(6, 4, 8)
 
 [editable path="Terrain/rock_terrain62"]
 [editable path="Terrain/rock_terrain83"]

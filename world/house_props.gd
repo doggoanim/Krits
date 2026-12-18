@@ -288,9 +288,11 @@ static func wood_pile() -> Node3D:
 	root.add_child(body)
 	return root
 
-## A notice board on two posts. `notes` is [{text, show_when: [flags], hide_when: flag}]:
+## A notice board on two posts. `notes` is [{text, slot, show_when: [flags], hide_when: flag}]:
 ## each paper is only pinned while its flags say so (FlagVisibility), so the board
-## reflects the story — "LOST CAT" until the cat is found, then "THANK YOU". Faces +Z.
+## reflects the story — "LOST CAT" until the cat is found, then "THANK YOU". Six slots,
+## three across and two down; `slot` (default: the note's place in the list) picks one, so
+## a note and the one that replaces it can share it. Faces +Z.
 static func notice_board(notes: Array) -> Node3D:
 	var root := StaticBody3D.new()
 	root.name = "NoticeBoard"
@@ -305,18 +307,22 @@ static func notice_board(notes: Array) -> Node3D:
 	HouseParts.box(root, Vector3(1.95, 1.25, 0.08), HouseParts.WOOD_DARK, Vector3(0, 1.55, 0.0))
 	HouseParts.box(root, Vector3(1.8, 1.1, 0.1), Color(0.55, 0.4, 0.28), Vector3(0, 1.55, 0.02))
 	HouseParts.box(root, Vector3(2.15, 0.1, 0.3), HouseParts.WOOD_DARK, Vector3(0, 2.25, 0.05), Vector3(0, 0, 0))   # little roof
-	var slots := [Vector3(-0.5, 1.7, 0.1), Vector3(0.45, 1.75, 0.1), Vector3(-0.45, 1.3, 0.1), Vector3(0.5, 1.3, 0.1)]
-	for i in mini(notes.size(), slots.size()):
+	var slots := [Vector3(-0.6, 1.78, 0.1), Vector3(0.0, 1.8, 0.1), Vector3(0.6, 1.76, 0.1),
+			Vector3(-0.6, 1.3, 0.1), Vector3(0.0, 1.32, 0.1), Vector3(0.6, 1.3, 0.1)]
+	for i in notes.size():
 		var note: Dictionary = notes[i]
+		var slot := int(note.get("slot", i))
+		if slot < 0 or slot >= slots.size():
+			continue
 		var paper := Node3D.new()
 		paper.name = "Note%d" % i
-		paper.position = slots[i]
-		paper.rotation_degrees.z = (i % 2 * 2 - 1) * 3.0
-		HouseParts.box(paper, Vector3(0.7, 0.5, 0.02), Color(0.95, 0.92, 0.8), Vector3.ZERO)
-		HouseParts.box(paper, Vector3(0.05, 0.05, 0.03), Color(0.7, 0.15, 0.15), Vector3(0, 0.22, 0.01))   # pin
+		paper.position = slots[slot]
+		paper.rotation_degrees.z = (slot % 2 * 2 - 1) * 3.0
+		HouseParts.box(paper, Vector3(0.56, 0.42, 0.02), Color(0.95, 0.92, 0.8), Vector3.ZERO)
+		HouseParts.box(paper, Vector3(0.05, 0.05, 0.03), Color(0.7, 0.15, 0.15), Vector3(0, 0.18, 0.01))   # pin
 		var label := Label3D.new()
 		label.text = String(note["text"])
-		label.font_size = 28
+		label.font_size = 22
 		label.pixel_size = 0.0028
 		label.modulate = Color(0.2, 0.12, 0.08)
 		label.outline_size = 0

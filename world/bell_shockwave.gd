@@ -12,6 +12,11 @@ const MAX_RADIUS := 90.0
 const COLOR := Color(1.0, 0.86, 0.45)
 const RING_DELAY := 0.35
 
+## Set before adding it to the tree. The bell's gold by default; other callers (WellCall)
+## use the same ripple in their own colour and size.
+var color := COLOR
+var max_radius := MAX_RADIUS
+
 func _ready() -> void:
 	for i in 2:
 		_spawn_ring(i * RING_DELAY)
@@ -24,7 +29,7 @@ func _spawn_ring(delay: float) -> void:
 	mi.mesh = mesh
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	mat.set_shader_parameter(&"tint", COLOR)
+	mat.set_shader_parameter(&"tint", color)
 	mat.set_shader_parameter(&"fade", 1.0)
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -32,7 +37,7 @@ func _spawn_ring(delay: float) -> void:
 	mi.extra_cull_margin = 4096.0
 	add_child(mi)
 	var tween := create_tween().set_parallel(true)
-	tween.tween_property(mi, "scale", Vector3(MAX_RADIUS, 1.0, MAX_RADIUS), DURATION).set_delay(delay) \
+	tween.tween_property(mi, "scale", Vector3(max_radius, 1.0, max_radius), DURATION).set_delay(delay) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter(&"fade", v), 1.0, 0.0, DURATION) \
 		.set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

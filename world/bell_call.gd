@@ -2,13 +2,15 @@ class_name BellCall
 extends Node
 ## The town bell that calls the player to the mayor's house (house 3) at the
 ## start of the game. While the story flag `bell_calling` is set and the player
-## has not yet gone into the mayor's house (`entered_mayor_house`), the bell
-## rings every RING_INTERVAL seconds:
+## has not yet taken the mayor's errand (`water_quest_accepted`), the bell rings
+## every RING_INTERVAL seconds — still muffled in his house if you walk in and
+## out again without talking, and never over a conversation:
 ##   * the sound plays through a "Bell" audio bus whose lowpass muffles it while
 ##     the player is indoors (set_indoors(), driven by Main per level) and opens
 ##     up the moment they step outside, and
 ##   * a shockwave bursts out from the level's "bell_point" node (a Marker3D on
-##     top of house 3 in chesburg.tscn) so there is something to follow to it.
+##     top of house 3 in chesburg.tscn) so there is something to follow to it, and
+##   * the nearest townsfolk in earshot shout the way (NpcBarks.react_to_bell).
 ## Main creates one of these; start() begins the calling (the intro does that),
 ## and it carries on after a reload as long as the flags say so.
 
@@ -20,7 +22,7 @@ const MUFFLED_CUTOFF_HZ := 650.0
 const MUFFLED_VOLUME_DB := -7.0
 const BLEND_SPEED := 6.0
 const CALLING_FLAG := &"bell_calling"
-const DONE_FLAG := &"entered_mayor_house"
+const DONE_FLAG := &"water_quest_accepted"
 const POINT_GROUP := &"bell_point"
 const GROUP := &"bell_call"   ## so a TownBell the player rings can find this and ring through the same muffled bus
 const SHOCKWAVE := preload("res://world/bell_shockwave.gd")
@@ -83,7 +85,10 @@ func _on_timeout() -> void:
 	if Game.flag(DONE_FLAG):
 		stop()
 		return
+	if DialogueBox.instance != null and DialogueBox.instance.is_active():
+		return   # not over someone talking; the next ring is one interval away
 	ring()
+	NpcBarks.react_to_bell(get_tree())
 
 func _on_flag_changed(flag: StringName, _value: Variant) -> void:
 	if flag == DONE_FLAG:

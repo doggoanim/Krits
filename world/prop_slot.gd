@@ -143,12 +143,17 @@ func _make() -> Node3D:
 				return CritterParts.bird(Color(0.55, 0.4, 0.28), Color(0.85, 0.7, 0.55))["root"]
 	return null
 
-## Notes pinned on a notice board, by story flag (see HouseProps.notice_board).
+## Notes pinned on a notice board, by story flag (see HouseProps.notice_board). Notes that
+## are never up at the same time can share a `slot`.
 const NOTICES := [
-	{"text": "LOST CAT\nBiscuit, ginger\nAsk at Vael's", "hide_when": "cat_found"},
-	{"text": "BISCUIT IS\nHOME!\nThank you!", "show_when": ["cat_found"]},
-	{"text": "BALL LOST\nDOWN THE WELL\n- Yule", "hide_when": "yule_got_ball"},
-	{"text": "PACK STUCK\nON A LEDGE\n- Henry", "hide_when": "henry_got_pack"},
+	{"slot": 0, "text": "LOST CAT\nBiscuit, ginger\nAsk at Vael's", "hide_when": "cat_found"},
+	{"slot": 0, "text": "BISCUIT IS\nHOME!\nThank you!", "show_when": ["cat_found"]},
+	{"slot": 1, "text": "BALL LOST\nDOWN THE WELL\n- Yule", "hide_when": "yule_got_ball"},
+	{"slot": 2, "text": "PACK STUCK\nON A LEDGE\n- Henry", "hide_when": "henry_got_pack"},
+	{"slot": 3, "text": "DESERT TOWN:\nNO RAIN FOR\nA MONTH", "hide_when": "quest_done_water_for_the_desert"},
+	{"slot": 3, "text": "THE DESERT\nHAS WATER\nAGAIN!", "show_when": ["quest_done_water_for_the_desert"]},
+	{"slot": 4, "text": "THE WELL IS\nOFF LIMITS\n- Mayor Arse", "hide_when": "water_quest_accepted"},
+	{"slot": 5, "text": "THE BELL RINGS?\nSEE THE MAYOR\n(on the hill)", "hide_when": "water_quest_accepted"},
 ]
 
 ## Occasional sounds from a prop (never in the editor, where nothing plays).
