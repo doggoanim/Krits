@@ -157,7 +157,7 @@ class Well:
             return S.sub('BoxMesh', {'material': m, 'size': vec3(1, 1, 1)}, sid='Cube_' + name)
         # one unit cube per look, scaled per block: TerrainBatch draws all copies of one in a batch
         self.cube = {
-            'wall': tri('Wall', tex['stone'], (0.88, 0.9, 0.95), 0.3),
+            'wall': tri('Wall', tex['stone'], (1.2, 1.24, 1.3), 0.3),
             'floor': tri('Floor', tex['tiles'], (0.78, 0.84, 0.8), 0.32),
             'ceil': tri('Ceiling', tex['stone'], (0.42, 0.46, 0.52), 0.3),
             'ledge': tri('Ledge', tex['stone'], (0.7, 0.72, 0.74), 0.4),
