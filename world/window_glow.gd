@@ -118,11 +118,13 @@ func _process(delta: float) -> void:
 		_pick_nearest(player)
 	for h in _houses:
 		var target := dusk if _awake(h) else 0.0
-		var before := h.level
 		h.level = move_toward(h.level, target, delta / maxf(fade_seconds, 0.01))
 		if h.level <= 0.0 and h.applied == 0.0:
 			continue   # dark and already shown dark (all day): nothing to update
-		if new_step or h.level != before:   # the flicker is held in poses; fades are smooth
+		# At most one recompute per pose (see Choppy), fade included: dusk/dawn move the target
+		# continuously for real minutes, so applying every frame of that — over every window and
+		# spill light of every house — was the lag. 12 poses a second still reads as a smooth fade.
+		if new_step:
 			h.applied = h.level
 			_apply(h, t, player)
 

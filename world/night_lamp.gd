@@ -67,17 +67,20 @@ func add_material(material: StandardMaterial3D, on: float, off := 0.0) -> void:
 	material.emission_enabled = true
 
 func _process(_delta: float) -> void:
+	# At most one recompute per pose (see Choppy) — dusk/dawn move WorldClock.lamp_amount()
+	# continuously for real minutes, so without this every lamp in the level was reapplying
+	# every single frame for as long as that took.
+	var step := Choppy.index()
+	if step == _last_step:
+		return
+	_last_step = step
 	var amount := WorldClock.lamp_amount()
 	var wobble := 0.0
-	var step := Choppy.index()
 	if amount > 0.0 and flicker > 0.0:
-		if step == _last_step and amount == _last_amount:
-			return   # the flicker is held in poses (see Choppy)
-		_last_step = step
 		var t := Choppy.time() * flicker_speed + _seed
 		wobble = (sin(t) * 0.5 + sin(t * 2.31 + 1.7) * 0.3 + sin(t * 5.1) * 0.2) * flicker
 	elif amount == _last_amount:
-		return   # fully on/off and not flickering: nothing to update
+		return   # fully on/off, not flickering, and nothing changed since the last pose
 	_last_amount = amount
 	_apply(amount, wobble)
 
