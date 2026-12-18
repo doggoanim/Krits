@@ -28228,7 +28228,7 @@ open_both_ways = true
 show_mist = false
 
 [node name="ChesburgTownGate" type="Node3D" parent="Gates" groups=["no_vista"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 249.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 249.5)
 script = ExtResource("72_town_gate")
 passage_width = 5.6
 gatehouse_height = 32.055
@@ -28247,7 +28247,7 @@ banner_size = Vector2(4.015, 20.22)
 banner_offset = -1.48
 can_open = true
 open_both_ways = true
-show_mist = false
+show_mist = true
 
 [node name="ChesburgGate" type="Area3D" parent="Gates"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 249.5)

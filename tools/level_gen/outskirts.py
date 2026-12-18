@@ -1149,8 +1149,12 @@ S.node('GatewoodGate', 'Gates', type_='Node3D', props=dict({'transform': xf((0, 
 # Chesburg's own gate at the top of the Gatewood: the real one (opening as you walk up) stands
 # where its vista would draw it (Chesburg's FieldGateArch is kept out of the vista), and the
 # RegionGate in its passage is the same spot as Chesburg's FieldGate.
+# It has the white mist every gate out of a level has, hanging off its outside face; turned to
+# face the Gatewood, that's the passage on Chesburg's side, so the open gate shows fog, not the
+# town's vista beyond.
 S.node('ChesburgTownGate', 'Gates', type_='Node3D', groups=['no_vista'],
-       props=dict({'transform': xf((0, 0, GW.CHESBURG_GATE_Z)), 'script': K.scr('town_gate')}, **GATE_LOOK))
+       props={'transform': xf((0, 0, GW.CHESBURG_GATE_Z), yaw=180), 'script': K.scr('town_gate'),   # the script first: what follows are its properties
+              **GATE_LOOK, 'show_mist': True})
 S.node('ChesburgGate', 'Gates', type_='Area3D', props={'transform': xf((0, 0, GW.CHESBURG_GATE_Z)), 'collision_layer': 0, 'collision_mask': 2, 'script': GATE,
        'target_level': 'res://world/chesburg.tscn', 'target_spawn_id': SN('from_field'), 'width': 5.4})
 QT = K.scr('quest_trigger')
