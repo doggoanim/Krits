@@ -24,12 +24,12 @@ static func activate(ability: AbilityData, player: Player, tree: SceneTree) -> S
 		AbilityData.Effect.SHOCKWAVE:
 			var arena := tree.get_first_node_in_group(&"arena") as Arena
 			if arena == null:
-				return "Only usable in a fight."
+				return "Can't do that right now."
 			_shockwave(ability, player, arena)
 		AbilityData.Effect.ORB_STACK:
 			var arena := tree.get_first_node_in_group(&"arena") as Arena
 			if arena == null:
-				return "Only usable in a fight."
+				return "Can't do that right now."
 			var staff := Game.stats.equipped_weapon != null \
 				and Game.stats.equipped_weapon.kind == WeaponData.Kind.STAFF
 			var count := int(ability.staff_amount if staff and ability.staff_amount > 0.0 else ability.amount)
@@ -59,7 +59,7 @@ static func activate(ability: AbilityData, player: Player, tree: SceneTree) -> S
 		AbilityData.Effect.LANTERN_PULSE:
 			var arena := tree.get_first_node_in_group(&"arena") as Arena
 			if arena == null:
-				return "Only usable in a fight."
+				return "Can't do that right now."
 			_lantern_pulse(ability, player, arena)
 	return ""
 

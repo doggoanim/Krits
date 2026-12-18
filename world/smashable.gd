@@ -143,18 +143,12 @@ func _remove() -> void:
 		_sensor = null
 
 ## Rolls this thing's section of data/drops.cfg: gold spills out as coins that fly to the
-## player (see GoldBurst), everything else goes straight into the bag.
+## player (see GoldBurst). A prop only ever drops gold — any other entry in its section is
+## ignored.
 func _give_drops(center: Vector3) -> void:
-	var found: PackedStringArray = []
 	for drop in Drops.for_enemy(drop_section):
+		if drop.item_id != &"gold":
+			continue
 		var n := drop.roll()
-		if n <= 0:
-			continue
-		if drop.item_id == &"gold":
+		if n > 0:
 			GoldBurst.spawn(self, center, n)
-			continue
-		ItemGet.give(drop.item_id, n)
-		var item := ItemLibrary.by_id(drop.item_id)
-		found.append("%dx %s" % [n, item.display_name if item != null else String(drop.item_id)])
-	if not found.is_empty():
-		Events.notice.emit("Found " + ", ".join(found))

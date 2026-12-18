@@ -78,7 +78,6 @@ func _sit() -> void:
 	player.visual.play(PlayerVisual.ANIM_SIT)
 	WorldClock.rest_scale = rest_time_scale
 	Events.player_hurt.connect(_on_hurt)
-	Events.notice.emit("Resting... press Jump to get up")
 
 func _stand(announce: bool) -> void:
 	_sitting = false

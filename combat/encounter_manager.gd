@@ -32,7 +32,6 @@ func register_world_enemy(e: WorldEnemy) -> void:
 
 func _process(delta: float) -> void:
 	_grace = maxf(0.0, _grace - delta)
-	_unarmed_notice_left = maxf(0.0, _unarmed_notice_left - delta)
 
 func _on_touched(enemy: WorldEnemy) -> void:
 	if busy or _grace > 0.0 or player.dead:
@@ -41,9 +40,7 @@ func _on_touched(enemy: WorldEnemy) -> void:
 			and not world_root.is_in_group(&"combat_allowed"):
 		return   # no fights indoors, unless the level opts in (a dungeon)
 	if Game.stats.equipped_weapon == null:
-		# Can't start a fight bare-handed: the enemy just hurts you instead.
-		_warn_unarmed()
-		enemy.strike_player(player)
+		enemy.strike_player(player)   # can't start a fight bare-handed: it just hurts you instead
 		return
 	var group: Array[WorldEnemy] = [enemy]
 	for n in get_tree().get_nodes_in_group(&"world_enemies"):
@@ -55,17 +52,6 @@ func _on_touched(enemy: WorldEnemy) -> void:
 	for w in group:
 		roster.append(w.data)
 	begin_encounter(roster, group)
-
-const UNARMED_NOTICE_COOLDOWN := 8.0
-var _unarmed_notice_left := 0.0
-
-## Touching an enemy with no weapon equipped doesn't start a fight (it hurts
-## instead, see WorldEnemy.strike_player()); say why now and then.
-func _warn_unarmed() -> void:
-	if _unarmed_notice_left > 0.0:
-		return
-	_unarmed_notice_left = UNARMED_NOTICE_COOLDOWN
-	Events.notice.emit("You can't fight without a weapon.")
 
 ## Full encounter. `world_enemies` are the overworld enemies taking part (may be empty, e.g. debug).
 func begin_encounter(roster: Array[EnemyData], world_enemies: Array[WorldEnemy] = []) -> void:

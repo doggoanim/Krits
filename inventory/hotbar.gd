@@ -10,6 +10,15 @@ signal changed
 const SLOT_COUNT := 6
 const ABILITY_SLOTS := 3   ## slots 0..2 are abilities, 3..5 consumables
 
+## AbilityRunner refusal reasons that block the ability as usual but don't get
+## a toast (the game state already makes them obvious: full health, no orbs on
+## the floor, feet on the ground).
+const SILENT_ABILITY_PROBLEMS := {
+	"Already at full health.": true,
+	"No orbs to stack on.": true,
+	"Only usable in the air.": true,
+}
+
 var slots: Array[StringName] = [&"", &"", &"", &"", &"", &""]
 var known: Array[StringName] = []
 var cooldowns := {}   ## ability id -> seconds left
@@ -93,7 +102,8 @@ func use_slot(index: int, player: Player) -> bool:
 			return false
 		var problem := AbilityRunner.activate(ability, player, Engine.get_main_loop() as SceneTree)
 		if problem != "":
-			Events.notice.emit(problem)
+			if not SILENT_ABILITY_PROBLEMS.has(problem):
+				Events.notice.emit(problem)
 			return false
 		Game.stats.spend_stamina(ability.stamina_cost)
 		cooldowns[id] = ability.cooldown

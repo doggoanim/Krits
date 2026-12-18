@@ -47,8 +47,7 @@ enum State { CLOSED, OPENING, OPEN, CLOSING }
 ## roughly in the editor is enough.
 @export var snap_to_ground := true
 @export var empty_text := "It's empty."
-@export var full_text := "Your bag is full. You leave the %s in the chest."
-@export var partly_full_text := "Your bag is full. The rest stays in the chest (%d more)."
+@export var bag_full_text := "Your bag is full."
 
 var _state := State.CLOSED
 var _anim: AnimationPlayer
@@ -143,15 +142,14 @@ func _give_loot() -> void:
 		Game.set_flag(_flag())
 		ItemGet.give_gear(gear, Game.save)
 		return
-	var item := ItemLibrary.by_id(loot_id)
 	var left := _left()
 	var take := mini(left, Game.inventory.room_for(loot_id))
 	if take <= 0:
-		Events.notice.emit(full_text % item.display_name)   # nothing taken: it all stays inside
+		Events.notice.emit(bag_full_text)   # nothing taken: it all stays inside
 		return
 	if take < left:
 		Game.set_flag(_left_flag(), left - take)
-		Events.notice.emit(partly_full_text % (left - take))
+		Events.notice.emit(bag_full_text)
 	else:
 		Game.set_flag(_flag())
 		Game.set_flag(_left_flag(), 0)
