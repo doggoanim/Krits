@@ -69,6 +69,21 @@ reach as they're placed (an assert fails the run). With `GATEWOOD_TESTS=<file>` 
 also writes every jump (the Hollow's, and the stumps up the maze's raised cell) as JSON, for a
 harness to play with the real player, as `ROUTE_TESTS` does for the valley's climbs.
 
+## Passages
+
+`passages.py` encloses the way between the Outskirts' landmarks: `outskirts.py` makes one
+`Passages`, tells it which roads and paths to keep clear (`avoid_lines`), and calls `build(name,
+points, half_width, style)` for each stretch of road or path to line, after the range and before
+the scatter (so trees, grass and rocks fill in round the banks, and some grow on them). Each
+station along the line gets a main block for the corridor's wall, a lower shoulder behind it and
+sometimes a knob on top, lower and wider at the ends. A block is left out unless the ground under
+it (as it was before any passage) is open valley floor with nothing reserved within a metre, it
+stays out of the corridor, the other roads and paths and the passage's `keep` discs, and it keeps
+clear of every climbing route; a block that doesn't fit is tried again nudged out, squarer and
+shorter. Styles (`STYLES`): `lane` (6-10 m, rock and grass hedges, trees on top, bushes at the
+foot), `cut` (9-15 m rock), `slot` (14-22 m sandstone) and `wash` (8-14 m sandstone). The run
+prints how many stations of each passage got a bank.
+
 ## Vistas
 
 Where a generated level's gate faces another zone (only the Outskirts' Chesburg gate; the desert

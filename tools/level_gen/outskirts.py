@@ -37,6 +37,7 @@ import rock as R
 from route import Route
 from gatewood import Gatewood
 import gatewood as GW
+from passages import Passages
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))   # the project folder
 OUT = os.path.join(ROOT, 'world', 'outskirts.tscn')
@@ -849,6 +850,25 @@ for (x0, x1, z0, z1) in subtract([(-600.0, 600.0, -640.0, 600.0)], CHESBURG_FLOO
 R.invisible_wall(K, R.offset_loop([(48.0, GW.Z_NORTH), (-48.0, GW.Z_NORTH)] + RANGE_LINE, 28.0), 700.0, 'Bounds')   # round the valley and the Gatewood
 F.reserve_outside(VALLEY)
 print('range: %d peaks, %d foothills' % (count, foot))
+
+# ================================================================== passages between the landmarks
+# The way from one landmark to the next runs between banks, through a lane, a cutting or a
+# canyon (see passages.py), and each landmark opens up again at its end: the Twins and Toadstool
+# Peak through wooded lanes from the gate's meadow, Grey Peak through a cutting across the
+# plateau, the road down off the hills through the Narrows to the arch, down off the plains
+# through a sandstone slot (the Sandgate) and on through a dry wash to the great arch, and the
+# West Ridge up a boulder gully. Paths joining one get a way in; set pieces keep their ground.
+PASS = Passages(K, {'trees': TREES, 'dry_trees': DRY_TREES, 'bush': BUSH, 'wind': K.scr('foliage_wind')}, clear_of_routes)
+PASS.avoid_lines([pts for pts, y in ROAD] + [pts for pts, y, sandy in PATHS])
+PASS.build('TwinwoodLane', [(-36, 103.5), (-40, 104), (-70, 118), (-92, 140), (-114, 150), (-126, 154)], 6.5, 'lane')
+PASS.build('ToadstoolGlen', [(44, 104.5), (62, 116), (92, 110), (118, 106), (146, 138), (149, 150)], 6.5, 'lane',
+           keep=[(72.0, 124.0, 7.0), (66.5, 121.5, 5.0), (132.0, 118.0, 5.0)])   # the treetop walk's first stump, two giant mushrooms
+PASS.build('GreyCut', [(-36, 57.5), (-40, 58), (-72, 66), (-104, 70), (-120, 68.5)], 6.5, 'cut')
+PASS.build('Narrows', [(4, 14), (9, 10.4), (9, -6.4), (12, -10), (14, -24), (13.5, -27.5)], 6.5, 'cut', flare=1)
+PASS.build('Sandgate', [(4, -66), (2, -70), (-8, -86), (-8, -95.6), (-8, -110.4), (-6.5, -128)], 6.0, 'slot')
+PASS.build('DryWash', [(-6, -136), (-6, -140), (0, -170), (4, -196)], 7.0, 'wash')
+PASS.build('BoulderGully', [(-84, -10), (-84, -20), (-90, -36), (-122, -50), (-136, -55)], 6.0, 'cut')
+PASS.report()
 
 # ================================================================== patches of colour on the ground
 for i in range(240):

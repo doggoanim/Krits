@@ -442,6 +442,13 @@ iris wipe as a door):
   with a lift. Down into the sand basin (y -3): dunes, cacti, an oasis pool with palms, the
   hoodoo forest (hop up twelve pillars to the Needle) and the great arch over the road (ledges
   up its west leg), ending at a canyon pass into the desert.
+  Between the landmarks the way is enclosed (`tools/level_gen/passages.py`): banks of rock and
+  overgrown hedge, trees on top, line the paths and the road, so each landmark opens up at the
+  end of a lane, a cutting or a canyon: **Twinwood Lane** and **Toadstool Glen** from the gate's
+  meadow to the Twins and Toadstool Peak, the **Grey Cut** across the plateau, the **Narrows**
+  down off the hills to the arch, the **Sandgate** (a sandstone slot) down off the plains, the
+  **Dry Wash** on to the great arch, and the **Boulder Gully** up to the West Ridge. Paths that
+  join one get a gap in its banks; set pieces and climbing routes keep their ground.
   Four mountains have a platforming route up them, each move checked against the player's
   reach and played through with the real player (see tools/level_gen/route.py). Each is a
   cluster of rock columns, each turned and set off its own way: sheer cliffs from foot to top on
