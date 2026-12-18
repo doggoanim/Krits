@@ -765,14 +765,14 @@ rr = random.Random(88)
 def range_style(x, z):
     """(body, cap, height range, snow line) of the range at (x, z)."""
     if z < -112:
-        return 'sandstone', 'sand', (80, 120), SNOW + 30
+        return 'sandstone', 'sand', (160, 240), SNOW + 30
     if x < -150 and -20 < z < 135:
-        return 'rock', 'grass', (115, 145), SNOW     # behind Grey Peak
+        return 'rock', 'grass', (230, 290), SNOW     # behind Grey Peak
     if x < -150 or (x > 150 and z > 110):
-        return 'rock', 'grass', (100, 135), SNOW     # behind the West Ridge, the Twins, Toadstool Peak
+        return 'rock', 'grass', (200, 270), SNOW     # behind the West Ridge, the Twins, Toadstool Peak
     if z > 200 and abs(x) < 110:
-        return 'rock', 'grass', (70, 105), SNOW      # either side of Chesburg's hill
-    return 'rock', 'grass', (90, 125), SNOW
+        return 'rock', 'grass', (140, 210), SNOW     # either side of Chesburg's hill
+    return 'rock', 'grass', (180, 250), SNOW
 
 
 def free_ground(x, z, r):
@@ -818,7 +818,7 @@ for (x, z, nx, nz, tx, tz) in R.stations(RANGE_LINE, VALLEY_SIGN, (24, 34), rr):
     ground = BASIN_Y if z < -112 else 0.0
     for attempt in range(5):
         h = rr.uniform(*hts) * (1 - 0.1 * attempt)
-        pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, rr.uniform(28.0, 36.0), ground, set_back=6.0 * attempt)
+        pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, rr.uniform(34.0, 44.0), ground, set_back=6.0 * attempt)
         if clear_of_routes(pk):
             if not on_town_floor(pk):
                 put_group(pk, RG, 'Peak', body, cap, snow)
@@ -839,8 +839,8 @@ for (x, z, nx, nz, tx, tz) in R.stations(RANGE_LINE, VALLEY_SIGN, (34, 58), rr, 
 far = [(-8.0 + 440.0 * math.cos(a * math.tau / 72), -20.0 + 470.0 * math.sin(a * math.tau / 72)) for a in range(73)]   # a wide, plain ring
 for (x, z, nx, nz, tx, tz) in R.stations(far, R.loop_sign(far[:-1]), (55, 75), rr):
     body, cap, _, snow = range_style(x, z)
-    h = rr.uniform(150, 240)
-    pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, rr.uniform(100.0, 135.0), -4.0, depth=(80.0, 140.0), strata=0)
+    h = rr.uniform(300, 480)
+    pk = R.range_peak(rr, x, z, nx, nz, tx, tz, h, rr.uniform(120.0, 160.0), -4.0, depth=(80.0, 140.0), strata=0)
     if not on_town_floor(pk):
         put_group(pk, BG, 'FarPeak', body, cap, snow + 40, collide=False)
 for (x0, x1, z0, z1) in subtract([(-600.0, 600.0, -640.0, 600.0)], CHESBURG_FLOOR):   # Chesburg has its own ground
