@@ -10,6 +10,10 @@ extends Interactable
 ## a story flag, so after that it still opens and closes like normal but
 ## only says it's empty.
 ##
+## If the bag is full, nothing is lost: whatever doesn't fit stays in the chest
+## (how many are left is kept in the story flag "chest_<chest_id>_left"), it keeps
+## glowing, and opening it again later hands the rest over.
+##
 ## Placing one: instance world/chest.tscn, give it a unique `chest_id` and a
 ## `loot_id` — an equipment id (EquipmentLibrary) or an item id (ItemLibrary).
 ## Its collision box is built automatically; rotate the node so +Z (the
@@ -43,6 +47,8 @@ enum State { CLOSED, OPENING, OPEN, CLOSING }
 ## roughly in the editor is enough.
 @export var snap_to_ground := true
 @export var empty_text := "It's empty."
+@export var full_text := "Your bag is full. You leave the %s in the chest."
+@export var partly_full_text := "Your bag is full. The rest stays in the chest (%d more)."
 
 var _state := State.CLOSED
 var _anim: AnimationPlayer
@@ -76,6 +82,13 @@ func _flag() -> StringName:
 
 func is_looted() -> bool:
 	return Game.flag(_flag())
+
+func _left_flag() -> StringName:
+	return StringName("chest_" + String(chest_id) + "_left")
+
+## How many are still inside (all of `loot_count` until some were taken).
+func _left() -> int:
+	return int(Game.flag(_left_flag(), loot_count))
 
 # --- Interaction -------------------------------------------------------------
 
@@ -112,6 +125,8 @@ func _close() -> void:
 	await _play_and_wait(ANIM_CLOSING)
 	_state = State.CLOSED
 	_play(ANIM_CLOSE_IDLE)
+	if has_loot():
+		_glow.fade_to(1.0, GLOW_FADE_OUT)   # left inside (the bag was full): it still shines
 
 func _give_loot() -> void:
 	if loot_id == &"" or is_looted():
@@ -122,13 +137,25 @@ func _give_loot() -> void:
 		push_warning("Chest '%s': unknown loot_id '%s'" % [chest_id, loot_id])
 		Events.notice.emit(empty_text)
 		return
-	# The flag is set now (so it can't be looted twice) but only saved once the
+	# The flags are set now (so it can't be looted twice) but only saved once the
 	# item is actually in the player's hands — ItemGet runs `Game.save` then.
-	Game.set_flag(_flag())
 	if gear != null:
+		Game.set_flag(_flag())
 		ItemGet.give_gear(gear, Game.save)
+		return
+	var item := ItemLibrary.by_id(loot_id)
+	var left := _left()
+	var take := mini(left, Game.inventory.room_for(loot_id))
+	if take <= 0:
+		Events.notice.emit(full_text % item.display_name)   # nothing taken: it all stays inside
+		return
+	if take < left:
+		Game.set_flag(_left_flag(), left - take)
+		Events.notice.emit(partly_full_text % (left - take))
 	else:
-		ItemGet.give(loot_id, loot_count, Game.save)
+		Game.set_flag(_flag())
+		Game.set_flag(_left_flag(), 0)
+	ItemGet.give(loot_id, take, Game.save)
 
 # --- Pieces ------------------------------------------------------------------
 

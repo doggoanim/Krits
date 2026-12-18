@@ -118,16 +118,21 @@ func next_hold_size(index: int) -> float:
 ## True if `amount` of `id` would fit right now (room in existing stacks +
 ## empty slots).
 func can_fit(id: StringName, amount := 1) -> bool:
+	return room_for(id) >= amount
+
+## How many of `id` would fit right now (room in existing stacks + empty slots).
+## Key items take no bag space, so any number fits.
+func room_for(id: StringName) -> int:
 	var item := ItemLibrary.by_id(id)
 	if item == null:
-		return false
+		return 0
 	if item.category == ItemData.Category.KEY:
-		return true   # key items take no bag space
+		return 1 << 30
 	var room := free_slots() * item.max_stack
 	for s in stacks:
 		if s["id"] == id:
 			room += item.max_stack - s["count"]
-	return room >= amount
+	return room
 
 ## Shop: buys one `item` if it's for sale, affordable and fits.
 func buy_item(item: ItemData) -> bool:

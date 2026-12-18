@@ -58,6 +58,11 @@ editor since. Once you start hand-editing a level in Godot, treat the scene as t
 these scripts as a reference for how it was laid out. Everything is seeded, so a run without
 code changes gives the same level. Run with `python3 tools/level_gen/outskirts.py` (needs numpy).
 
+The Outskirts keeps its hand edits: `outskirts_edits.py` lists nodes removed or moved in the
+editor (found by parent and original position, so renumbering doesn't matter) and
+`outskirts.py` applies them as it writes the scene, reporting any it can no longer find. Add an
+edit there to keep it across reruns.
+
 ## The Gatewood
 
 `gatewood.py` builds the walled-in wood between Chesburg's gate and the valley, inside
