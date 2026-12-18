@@ -21,6 +21,15 @@ extends Node
 @export_range(0.0, 1.0) var night_lantern := 1.0   ## how much brighter the player's hip lantern is at night (1 = same as the level's own boost)
 @export var night_lantern_boost := 2.2
 
+@export_group("Low Light Shadows")
+## The sun/moon's shadows fade out as it sinks toward the horizon and are switched off
+## below shadow_off_elevation (see SunLight). A light that low drags the shadow cascades
+## across the whole landscape between it and the camera — by far the most expensive time
+## to draw them — and it is dim and warm by then anyway. Elevations in degrees.
+@export_range(0.0, 45.0) var shadow_off_elevation := 18.0
+@export_range(0.0, 60.0) var shadow_full_elevation := 26.0
+@export_group("")
+
 # [hour, Color or float]. Hours wrap, so the last stop blends back into the first.
 const SUN_COLOR := [
 	[0.0, Color(0.50, 0.62, 1.0)], [5.0, Color(0.50, 0.62, 1.0)], [6.5, Color(1.0, 0.58, 0.32)],
@@ -88,6 +97,11 @@ func _process(_delta: float) -> void:
 		_apply_sky(h)
 	_apply_lantern()
 
+func _exit_tree() -> void:
+	# The sun outlives the level: hand it back with full shadows for whatever loads next.
+	if _sun is SunLight and is_instance_valid(_sun):
+		(_sun as SunLight).horizon_fade = 1.0
+
 func _find_environment() -> Environment:
 	for node in get_tree().root.find_children("*", "WorldEnvironment", true, false):
 		var env := (node as WorldEnvironment).environment
@@ -108,6 +122,8 @@ func _apply_sun(h: float) -> void:
 	_sun.rotation_degrees = Vector3(-elevation, sun_yaw + (progress - 0.5) * sun_sweep, 0.0)
 	_sun.light_color = _sample_color(SUN_COLOR, h)
 	_sun.light_energy = _sample_float(SUN_ENERGY, h)
+	if _sun is SunLight:
+		(_sun as SunLight).horizon_fade = inverse_lerp(shadow_off_elevation, maxf(shadow_full_elevation, shadow_off_elevation + 0.01), elevation)
 
 func _apply_ambient(h: float) -> void:
 	_env.ambient_light_color = _sample_color(AMBIENT_COLOR, h)

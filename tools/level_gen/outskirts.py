@@ -176,7 +176,8 @@ S.node('AmbienceLayers', type_='Node', props={'script': K.scr('ambience_layers')
 S.node('TimeOfDay', type_='Node', props={'script': K.scr('time_of_day')})
 S.node('Terrain', type_='Node3D', groups=['batch_terrain'])
 for g in ('Ground', 'Road', 'Ramps', 'Gorge', 'Lake', 'Cliffs', 'Canyon', 'Mountains', 'Range', 'Backdrop', 'Landforms', 'Climbs'):
-    S.node(g, 'Terrain', type_='Node3D')
+    # the far mountain ring is never inside the shadow range; its shadows only reached play with the sun low
+    S.node(g, 'Terrain', type_='Node3D', props={'script': K.scr('shadowless')} if g == 'Backdrop' else None)
 S.node('Bounds', type_='Node3D')
 S.node('Spawnpoints', type_='Node3D')
 S.node('Props', type_='Node3D')

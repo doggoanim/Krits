@@ -93,7 +93,7 @@ var encounters: EncounterManager
 var level: Node3D   ## the currently active level root — see _swap_level()
 
 ## See _build_environment()/_apply_environment_config()/_apply_level_lighting().
-var _sun: DirectionalLight3D
+var _sun: SunLight
 var _env: Environment
 var _reverb: LevelReverb
 
@@ -424,7 +424,7 @@ func _respawn_in_dungeon() -> bool:
 ## wearing env_config's outdoor look; _apply_level_lighting() takes it from
 ## here the moment a level is actually in hand.
 func _build_environment() -> void:
-	var sun := DirectionalLight3D.new()
+	var sun := SunLight.new()
 	add_child(sun)
 
 	var env := Environment.new()
@@ -469,7 +469,7 @@ func _apply_environment_config(cfg: EnvironmentConfig) -> void:
 	_sun.rotation_degrees = cfg.sun_rotation_degrees
 	_sun.light_color = cfg.sun_color
 	_sun.light_energy = cfg.sun_energy
-	_sun.shadow_enabled = cfg.sun_shadows and Settings.get_value(&"graphics/shadows")
+	_sun.shadows_allowed = cfg.sun_shadows and Settings.get_value(&"graphics/shadows")   # TimeOfDay fades them near the horizon
 	_sun.shadow_blur = cfg.sun_shadow_blur
 	# Shadow map only covers what's near the player: the same texture budget over
 	# a shorter range = much sharper, less jagged edges (and cheaper to render).

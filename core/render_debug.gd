@@ -109,7 +109,11 @@ func _apply(effect: StringName, on: bool) -> void:
 		&"ssao": env.ssao_enabled = on
 		&"glow": env.glow_enabled = on
 		&"volumetric fog": env.volumetric_fog_enabled = on
-		&"sun shadows": sun.shadow_enabled = on
+		&"sun shadows":
+			if sun is SunLight:
+				(sun as SunLight).shadows_allowed = on
+			else:
+				sun.shadow_enabled = on
 		&"distance haze": env.fog_enabled = on
 		&"color grading": env.adjustment_enabled = on
 		&"spot/omni shadows":
